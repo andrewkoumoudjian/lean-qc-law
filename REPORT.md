@@ -369,7 +369,11 @@ actually lives reveals four concrete, zero-effect remedies ([tools/gen_viz.py](t
 * **6 load-bearing hub articles (`a. 1`, `1015`, `1000`, `835`, `395`, `130`):** absorb 302 citations from 60 other
   laws (`I-3,R.1`, `A-6.002`, `R-5`, `T-0.1`, `I-4`, `R-9`, `N-1.1`), while `I-3` itself holds 99 counted faults.
 
-![Diagnosing Quebec’s Tax Code (I-3): Where Complexity Lives & How to Cut It](docs/figures/tax_code_citations.png)
+![Inside Quebec’s Taxation Act (I-3) — What Formal Verification Reveals](docs/figures/tax_code_citations.png)
+
+Interactive white-paper explorers for `I-3`:
+* **[results/tax_explorer.html](results/tax_explorer.html)**: click any of 2,325 full French articles (plus a 232-row division table for all 8,778 articles) to inspect its official text, external citations, 99 faults, held-apart repealed refs, and L2 `$`/`%` quotes.
+* **[results/tax_graph.html](results/tax_graph.html)**: zoomable article-to-article citation graph across all 86 connected laws/regulations; click any edge to read the exact French citing sentence.
 
 ## Beyond linking: L2 quantity lifting and L3 executable rules
 

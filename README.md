@@ -55,9 +55,13 @@ Exported datasets (CSV, JSONL, SQLite) and an interactive explorer are in [resul
   social-security regulations → 1, 30 dead/spent/foldable statutes, 13 no-basis regulations, 142 stubs) and **~4,209
   provisions** without changing any live rule.
 
-### Diagnosing the Quebec Tax Code (`I-3`, *Loi sur les impôts*): Where Complexity Lives & How to Cut It
+### Inside the Quebec Tax Code (`I-3`, *Loi sur les impôts*)
 
-![Diagnosing Quebec’s Tax Code (I-3): Where Complexity Lives & How to Cut It](docs/figures/tax_code_citations.png)
+![Inside Quebec’s Taxation Act (I-3) — What Formal Verification Reveals](docs/figures/tax_code_citations.png)
+
+Two interactive white-paper HTML tools let you inspect every article and cross-law citation directly:
+* **[results/tax_explorer.html](results/tax_explorer.html)** ([tools/gen_tax_explorer.py](tools/gen_tax_explorer.py)): 2,325 full French articles, 232-row division table covering all 8,778 articles, all external citations with plain law names, 99 faults, 634+636 held-apart repealed refs, and 3,121 L2 `$`/`%` rules with exact French quotes.
+* **[results/tax_graph.html](results/tax_graph.html)** ([tools/gen_tax_graph.py](tools/gen_tax_graph.py)): zoomable article-to-article citation graph (all 2,822 cross-statute citations + 634 held-apart repealed refs); filter by external law, direction, or `I-3` article, and click any edge to read the exact French citing sentence.
 
 ## Status
 
