@@ -7,6 +7,7 @@ import QcLaw.Lois.I_3.S19
 import QcLaw.Lois.I_3.S21
 import QcLaw.Lois.I_3.S8
 import QcLaw.Lois.I_3.S9
+import QcLaw.Regl.I_3_R_1.S1
 
 /-! References read from the French words of I-3, each to a provision that exists and is in force. -/
 
@@ -14,6 +15,10 @@ namespace QcLaw.Lois.I_3.Refs49
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al3", some 7⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al4", some 11⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1000», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al2", some 4⟩, ⟨QcLaw.Lois.I_3.«a1025», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al2", some 4⟩, ⟨QcLaw.Lois.I_3.«a1026», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al2", some 4⟩, ⟨QcLaw.Lois.I_3.«a1027», "al1/a", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.16.1.4», "al2", some 4⟩, ⟨QcLaw.Lois.I_3.«a1145», "", none⟩⟩,
@@ -407,13 +412,9 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al2/c", some 30⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.14», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al2/c", some 30⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al1/k", some 21⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al2/c", some 30⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al3", some 33⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al2/c/ii", some 32⟩, ⟨QcLaw.Regl.I_3_R_1.«a130r149», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al3", some 33⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al2/c", some 30⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al4", some 37⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al4/a", some 38⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al1/k", some 21⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al4/a", some 38⟩, ⟨QcLaw.Lois.I_3.«a222», "al1/1", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al4/b", some 39⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al1/d", some 6⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al4/b", some 39⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al1/e", some 7⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al4/b", some 39⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al1/h", some 14⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al4", some 37⟩, ⟨QcLaw.Lois.I_3.«a1029.8.21.16.3», "al1", some 0⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs49

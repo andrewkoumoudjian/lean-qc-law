@@ -1,4 +1,3 @@
-import QcLaw.Lois.C_12.S0
 import QcLaw.Lois.R_10.S0
 import QcLaw.Lois.R_10.S1
 import QcLaw.Lois.R_12_1.S0
@@ -9,9 +8,6 @@ namespace QcLaw.Lois.R_10.Refs3
 open QcLaw
 
 noncomputable def refs : List Ref := [
-  ⟨⟨QcLaw.Lois.R_10.«a223.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a98», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.R_10.«a223.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a115.4», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.R_10.«a223.1», "al1", some 0⟩, ⟨QcLaw.Lois.C_12.«a10», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a223.1», "al3", some 2⟩, ⟨QcLaw.Lois.R_10.«a98», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a225», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a158», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a230», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a17», "", none⟩⟩,

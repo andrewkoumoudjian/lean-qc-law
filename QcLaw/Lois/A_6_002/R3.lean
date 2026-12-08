@@ -14,8 +14,10 @@ import QcLaw.Lois.I_3.S18
 import QcLaw.Lois.I_3.S4
 import QcLaw.Lois.I_3.S5
 import QcLaw.Lois.I_3.S6
+import QcLaw.Lois.P_44_1.S0
 import QcLaw.Lois.R_9.S0
 import QcLaw.Lois.T_0_1.S2
+import QcLaw.Lois.T_11_2.S0
 
 /-! References read from the French words of A-6.002, each to a provision that exists and is in force. -/
 
@@ -23,6 +25,11 @@ namespace QcLaw.Lois.A_6_002.Refs3
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al1/n", some 21⟩, ⟨QcLaw.Lois.T_0_1.«a358», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al1/n", some 21⟩, ⟨QcLaw.Lois.T_0_1.«a360», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al1/o", some 22⟩, ⟨QcLaw.Lois.P_44_1.«a83», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al1/o", some 22⟩, ⟨QcLaw.Lois.P_44_1.«a84», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al1/p", some 23⟩, ⟨QcLaw.Lois.T_11_2.«a288», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al3", some 25⟩, ⟨QcLaw.Lois.C_25_01.«a536», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al3", some 25⟩, ⟨QcLaw.Lois.A_6_002.«a93.2», "al1/a/ii", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.A_6_002.«a93.2», "al3", some 25⟩, ⟨QcLaw.Lois.A_6_002.«a93.2», "al1/b", some 4⟩⟩,

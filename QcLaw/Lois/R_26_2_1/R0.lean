@@ -5,6 +5,7 @@ import QcLaw.Lois.R_15_1.S0
 import QcLaw.Lois.R_15_1.S1
 import QcLaw.Lois.R_26_2_1.S0
 import QcLaw.Lois.S_2_1_1.S0
+import QcLaw.Regl.R_15_1_R_6.S0
 
 /-! References read from the French words of R-26.2.1, each to a provision that exists and is in force. -/
 
@@ -121,6 +122,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.R_26_2_1.«a93», "al1", some 0⟩, ⟨QcLaw.Lois.R_26_2_1.«a4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_26_2_1.«a94», "al1", some 0⟩, ⟨QcLaw.Lois.R_26_2_1.«a4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_26_2_1.«a94», "al1", some 0⟩, ⟨QcLaw.Lois.R_26_2_1.«a93», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.R_26_2_1.«a94», "al1", some 0⟩, ⟨QcLaw.Regl.R_15_1_R_6.«a13.0.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_26_2_1.«a95», "al1", some 0⟩, ⟨QcLaw.Lois.R_26_2_1.«a23», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.R_26_2_1.«a98», "al1", some 0⟩, ⟨QcLaw.Lois.S_2_1_1.«a51», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel

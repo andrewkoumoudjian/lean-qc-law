@@ -2,6 +2,7 @@ import QcLaw.Lois.C_26.S0
 import QcLaw.Lois.C_26.S1
 import QcLaw.Lois.C_48_1.S0
 import QcLaw.Lois.R_18_1.S0
+import QcLaw.Regl.C_26_R_2.S0
 
 /-! References read from the French words of C-48.1, each to a provision that exists and is in force. -/
 
@@ -27,8 +28,10 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.C_48_1.«a34», "al1/3", some 3⟩, ⟨QcLaw.Lois.C_48_1.«a41», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_48_1.«a34», "al1/7", some 7⟩, ⟨QcLaw.Lois.C_48_1.«a42», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_48_1.«a34», "al1/10", some 10⟩, ⟨QcLaw.Lois.C_48_1.«a43», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.C_48_1.«a37», "al1", some 0⟩, ⟨QcLaw.Regl.C_26_R_2.«a1.25», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_48_1.«a42», "al2/1", some 9⟩, ⟨QcLaw.Lois.C_48_1.«a56», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_48_1.«a42», "al2/2", some 10⟩, ⟨QcLaw.Lois.C_26.«a94», "al1/q", some 18⟩⟩,
+  ⟨⟨QcLaw.Lois.C_48_1.«a42», "al2/2", some 10⟩, ⟨QcLaw.Regl.C_26_R_2.«a1.25», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_48_1.«a42», "al3", some 11⟩, ⟨QcLaw.Lois.C_48_1.«a56», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_48_1.«a44», "al1/1", some 1⟩, ⟨QcLaw.Lois.C_48_1.«a44», "al1/2", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.C_48_1.«a44», "al1/1", some 1⟩, ⟨QcLaw.Lois.C_48_1.«a44», "al1/4", some 4⟩⟩,

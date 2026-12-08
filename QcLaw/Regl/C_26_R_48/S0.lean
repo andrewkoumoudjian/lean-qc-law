@@ -1,0 +1,137 @@
+import QcLaw.Kernel.Basic
+import QcLaw.Kernel.Index
+
+namespace QcLaw.Regl.C_26_R_48
+open QcLaw
+
+noncomputable def «a1.01» : Sec := ⟨"/qc/rc/C-26,R.48/a1.01", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed), ("al1/c", .repealed), ("al1/d", .repealed), ("al1/e", .repealed), ("al1/f", .repealed), ("al1/g", .repealed), ("al1/h", .repealed), ("al1/h/i", .repealed), ("al1/h/ii", .repealed), ("al1/h/iii", .repealed), ("al1/h/iv", .repealed), ("al1/i", .repealed), ("al1/i/i", .repealed), ("al1/i/ii", .repealed), ("al1/i/iii", .repealed), ("al1/i/iv", .repealed), ("al1/i/v", .repealed), ("al1/i/vi", .repealed), ("al1/i/vii", .repealed), ("al1/i/viii", .repealed), ("al1/i/ix", .repealed), ("al1/i/x", .repealed), ("al1/i/xi", .repealed), ("al1/i/xii", .repealed), ("al1/j", .repealed), ("al1/k", .repealed), ("al1/l", .repealed), ("al1/m", .repealed), ("al1/n", .repealed), ("al1/o", .repealed)], ["", "al1", "al1/a", "al1/b", "al1/c", "al1/d", "al1/e", "al1/f", "al1/g", "al1/h", "al1/h/i", "al1/h/ii", "al1/h/iii", "al1/h/iv", "al1/i", "al1/i/i", "al1/i/ii", "al1/i/iii", "al1/i/iv", "al1/i/v", "al1/i/vi", "al1/i/vii", "al1/i/viii", "al1/i/ix", "al1/i/x", "al1/i/xi", "al1/i/xii", "al1/j", "al1/k", "al1/l", "al1/m", "al1/n", "al1/o"]⟩
+noncomputable def «a1.02» : Sec := ⟨"/qc/rc/C-26,R.48/a1.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a1.03» : Sec := ⟨"/qc/rc/C-26,R.48/a1.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a1.04» : Sec := ⟨"/qc/rc/C-26,R.48/a1.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a1.05» : Sec := ⟨"/qc/rc/C-26,R.48/a1.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a1.06» : Sec := ⟨"/qc/rc/C-26,R.48/a1.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.01» : Sec := ⟨"/qc/rc/C-26,R.48/a2.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.02» : Sec := ⟨"/qc/rc/C-26,R.48/a2.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.03» : Sec := ⟨"/qc/rc/C-26,R.48/a2.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.04» : Sec := ⟨"/qc/rc/C-26,R.48/a2.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.05» : Sec := ⟨"/qc/rc/C-26,R.48/a2.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.06» : Sec := ⟨"/qc/rc/C-26,R.48/a2.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.07» : Sec := ⟨"/qc/rc/C-26,R.48/a2.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.08» : Sec := ⟨"/qc/rc/C-26,R.48/a2.08", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.09» : Sec := ⟨"/qc/rc/C-26,R.48/a2.09", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.10» : Sec := ⟨"/qc/rc/C-26,R.48/a2.10", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.11» : Sec := ⟨"/qc/rc/C-26,R.48/a2.11", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.12» : Sec := ⟨"/qc/rc/C-26,R.48/a2.12", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2.13» : Sec := ⟨"/qc/rc/C-26,R.48/a2.13", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.01.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.01.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.01.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.01.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.01.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.01.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.01.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.01.04", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed)], ["", "al1", "al1/a", "al1/b"]⟩
+noncomputable def «a3.01.05» : Sec := ⟨"/qc/rc/C-26,R.48/a3.01.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.01.06» : Sec := ⟨"/qc/rc/C-26,R.48/a3.01.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.01.07» : Sec := ⟨"/qc/rc/C-26,R.48/a3.01.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.05» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.06» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.07» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.08» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.08", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.09» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.09", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.10» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.10", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.11» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.11", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.12» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.12", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.13» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.13", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.13.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.13.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.13.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.13.02", .repealed, [("al1", .repealed), ("al2", .repealed), ("al3", .repealed), ("al4", .repealed)], ["", "al1", "al2", "al3", "al4"]⟩
+noncomputable def «a3.02.13.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.13.03", .repealed, [("al1", .repealed), ("al2", .repealed), ("al3", .repealed)], ["", "al1", "al2", "al3"]⟩
+noncomputable def «a3.02.13.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.13.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.14» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.14", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.15» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.15", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.16» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.16", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.17» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.17", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.02.18» : Sec := ⟨"/qc/rc/C-26,R.48/a3.02.18", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed), ("al1/c", .repealed), ("al1/d", .repealed), ("al1/e", .repealed)], ["", "al1", "al1/a", "al1/b", "al1/c", "al1/d", "al1/e"]⟩
+noncomputable def «a3.03.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.03.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.03.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.03.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.03.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.03.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.03.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.03.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.03.05» : Sec := ⟨"/qc/rc/C-26,R.48/a3.03.05", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed), ("al1/c", .repealed)], ["", "al1", "al1/a", "al1/b", "al1/c"]⟩
+noncomputable def «a3.03.06» : Sec := ⟨"/qc/rc/C-26,R.48/a3.03.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.04.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.04.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.04.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.04.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.03", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed), ("al1/b/i", .repealed), ("al1/b/ii", .repealed), ("al1/b/iii", .repealed), ("al1/c", .repealed), ("al2", .repealed)], ["", "al1", "al1/a", "al1/b", "al1/b/i", "al1/b/ii", "al1/b/iii", "al1/c", "al2"]⟩
+noncomputable def «a3.05.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.05» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.06» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.07» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.08» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.08", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.09» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.09", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.05.09.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.05.09.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.06.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.06.01", .repealed, [("al1", .repealed), ("al2", .repealed)], ["", "al1", "al2"]⟩
+noncomputable def «a3.06.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.06.02", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/2", .repealed), ("al1/3", .repealed)], ["", "al1", "al1/1", "al1/2", "al1/3"]⟩
+noncomputable def «a3.06.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.06.03", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/1/a", .repealed), ("al1/1/b", .repealed), ("al1/1/c", .repealed), ("al1/1/d", .repealed), ("al1/1/e", .repealed), ("al1/1/f", .repealed), ("al1/1/g", .repealed), ("al1/2", .repealed)], ["", "al1", "al1/1", "al1/1/a", "al1/1/b", "al1/1/c", "al1/1/d", "al1/1/e", "al1/1/f", "al1/1/g", "al1/2"]⟩
+noncomputable def «a3.06.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.06.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.06.05» : Sec := ⟨"/qc/rc/C-26,R.48/a3.06.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.06.06» : Sec := ⟨"/qc/rc/C-26,R.48/a3.06.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.07.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.01", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/2", .repealed)], ["", "al1", "al1/1", "al1/2"]⟩
+noncomputable def «a3.07.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.02", .repealed, [("al1", .repealed), ("al2", .repealed)], ["", "al1", "al2"]⟩
+noncomputable def «a3.07.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.07.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.04", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/2", .repealed), ("al1/3", .repealed)], ["", "al1", "al1/1", "al1/2", "al1/3"]⟩
+noncomputable def «a3.07.05» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.05", .repealed, [("al1", .repealed), ("al2", .repealed)], ["", "al1", "al2"]⟩
+noncomputable def «a3.07.06» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.07.07» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.07.08» : Sec := ⟨"/qc/rc/C-26,R.48/a3.07.08", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.01» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.02» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.02", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed), ("al1/c", .repealed), ("al1/d", .repealed), ("al1/e", .repealed)], ["", "al1", "al1/a", "al1/b", "al1/c", "al1/d", "al1/e"]⟩
+noncomputable def «a3.08.03» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.04» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.05» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.06» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.07» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.08» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.08", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.09» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.09", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3.08.10» : Sec := ⟨"/qc/rc/C-26,R.48/a3.08.10", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.01.01» : Sec := ⟨"/qc/rc/C-26,R.48/a4.01.01", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed), ("al1/c", .repealed), ("al1/d", .repealed), ("al1/e", .repealed), ("al1/f", .repealed), ("al1/g", .repealed), ("al1/h", .repealed)], ["", "al1", "al1/a", "al1/b", "al1/c", "al1/d", "al1/e", "al1/f", "al1/g", "al1/h"]⟩
+noncomputable def «a4.01.02» : Sec := ⟨"/qc/rc/C-26,R.48/a4.01.02", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/2", .repealed), ("al1/3", .repealed)], ["", "al1", "al1/1", "al1/2", "al1/3"]⟩
+noncomputable def «a4.01.03» : Sec := ⟨"/qc/rc/C-26,R.48/a4.01.03", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/2", .repealed), ("al1/3", .repealed)], ["", "al1", "al1/1", "al1/2", "al1/3"]⟩
+noncomputable def «a4.01.04» : Sec := ⟨"/qc/rc/C-26,R.48/a4.01.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.01.05» : Sec := ⟨"/qc/rc/C-26,R.48/a4.01.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.01» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.01.1» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.01.1", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.02» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.03» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.04» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.05» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.06» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.07» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.08» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.08", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.09» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.09", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.02.10» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.10", .repealed, [("al1", .repealed), ("al1/a", .repealed), ("al1/b", .repealed), ("al1/c", .repealed), ("al1/d", .repealed)], ["", "al1", "al1/a", "al1/b", "al1/c", "al1/d"]⟩
+noncomputable def «a4.02.11» : Sec := ⟨"/qc/rc/C-26,R.48/a4.02.11", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4.03.01» : Sec := ⟨"/qc/rc/C-26,R.48/a4.03.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.01» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.02» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.03» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.04» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.04", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/2", .repealed), ("al2", .repealed)], ["", "al1", "al1/1", "al1/2", "al2"]⟩
+noncomputable def «a5.01.05» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.05", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.06» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.06", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.07» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.07", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.08» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.08", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a5.01.09» : Sec := ⟨"/qc/rc/C-26,R.48/a5.01.09", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a6.01.01» : Sec := ⟨"/qc/rc/C-26,R.48/a6.01.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a6.01.02» : Sec := ⟨"/qc/rc/C-26,R.48/a6.01.02", .repealed, [("al1", .repealed), ("al2", .repealed)], ["", "al1", "al2"]⟩
+noncomputable def «a6.01.03» : Sec := ⟨"/qc/rc/C-26,R.48/a6.01.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a7.01» : Sec := ⟨"/qc/rc/C-26,R.48/a7.01", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a7.02» : Sec := ⟨"/qc/rc/C-26,R.48/a7.02", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a7.03» : Sec := ⟨"/qc/rc/C-26,R.48/a7.03", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a7.04» : Sec := ⟨"/qc/rc/C-26,R.48/a7.04", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+
+/-- This file's part of the index of C-26,R.48. -/
+noncomputable def index0 : IndexPart := ⟨false, "/qc/rc/C-26,R.48/a", "", "",
+  [«a1.01», «a1.02», «a1.03», «a1.04», «a1.05», «a1.06», «a2.01», «a2.02», «a2.03», «a2.04», «a2.05», «a2.06», «a2.07», «a2.08», «a2.09», «a2.10», «a2.11», «a2.12», «a2.13», «a3.01.01», «a3.01.02», «a3.01.03», «a3.01.04», «a3.01.05», «a3.01.06», «a3.01.07», «a3.02.01», «a3.02.02», «a3.02.03», «a3.02.04», «a3.02.05», «a3.02.06», «a3.02.07», «a3.02.08», «a3.02.09», «a3.02.10», «a3.02.11», «a3.02.12», «a3.02.13», «a3.02.13.01», «a3.02.13.02», «a3.02.13.03», «a3.02.13.04», «a3.02.14», «a3.02.15», «a3.02.16», «a3.02.17», «a3.02.18», «a3.03.01», «a3.03.02», «a3.03.03», «a3.03.04», «a3.03.05», «a3.03.06», «a3.04.01», «a3.04.02», «a3.05.01», «a3.05.02», «a3.05.03», «a3.05.04», «a3.05.05», «a3.05.06», «a3.05.07», «a3.05.08», «a3.05.09», «a3.05.09.01», «a3.06.01», «a3.06.02», «a3.06.03», «a3.06.04», «a3.06.05», «a3.06.06», «a3.07.01», «a3.07.02», «a3.07.03», «a3.07.04», «a3.07.05», «a3.07.06», «a3.07.07», «a3.07.08», «a3.08.01», «a3.08.02», «a3.08.03», «a3.08.04», «a3.08.05», «a3.08.06», «a3.08.07», «a3.08.08», «a3.08.09», «a3.08.10», «a4.01.01», «a4.01.02», «a4.01.03», «a4.01.04», «a4.01.05», «a4.02.01», «a4.02.01.1», «a4.02.02», «a4.02.03», «a4.02.04», «a4.02.05», «a4.02.06», «a4.02.07», «a4.02.08», «a4.02.09», «a4.02.10», «a4.02.11», «a4.03.01», «a5.01.01», «a5.01.02», «a5.01.03», «a5.01.04», «a5.01.05», «a5.01.06», «a5.01.07», «a5.01.08», «a5.01.09», «a6.01.01», «a6.01.02», «a6.01.03», «a7.01», «a7.02», «a7.03», «a7.04»],
+  [⟨"1", ["1.01", "1.02", "1.03", "1.04", "1.05", "1.06"]⟩, ⟨"2", ["2.01", "2.02", "2.03", "2.04", "2.05", "2.06", "2.07", "2.08", "2.09", "2.10", "2.11", "2.12", "2.13"]⟩, ⟨"3", ["3.01.01", "3.01.02", "3.01.03", "3.01.04", "3.01.05", "3.01.06", "3.01.07", "3.02.01", "3.02.02", "3.02.03", "3.02.04", "3.02.05", "3.02.06", "3.02.07", "3.02.08", "3.02.09", "3.02.10", "3.02.11", "3.02.12", "3.02.13", "3.02.13.01", "3.02.13.02", "3.02.13.03", "3.02.13.04", "3.02.14", "3.02.15", "3.02.16", "3.02.17", "3.02.18", "3.03.01", "3.03.02", "3.03.03", "3.03.04", "3.03.05", "3.03.06", "3.04.01", "3.04.02", "3.05.01", "3.05.02", "3.05.03", "3.05.04", "3.05.05", "3.05.06", "3.05.07", "3.05.08", "3.05.09", "3.05.09.01", "3.06.01", "3.06.02", "3.06.03", "3.06.04", "3.06.05", "3.06.06", "3.07.01", "3.07.02", "3.07.03", "3.07.04", "3.07.05", "3.07.06", "3.07.07", "3.07.08", "3.08.01", "3.08.02", "3.08.03", "3.08.04", "3.08.05", "3.08.06", "3.08.07", "3.08.08", "3.08.09", "3.08.10"]⟩, ⟨"4", ["4.01.01", "4.01.02", "4.01.03", "4.01.04", "4.01.05", "4.02.01", "4.02.01.1", "4.02.02", "4.02.03", "4.02.04", "4.02.05", "4.02.06", "4.02.07", "4.02.08", "4.02.09", "4.02.10", "4.02.11", "4.03.01"]⟩, ⟨"5", ["5.01.01", "5.01.02", "5.01.03", "5.01.04", "5.01.05", "5.01.06", "5.01.07", "5.01.08", "5.01.09"]⟩, ⟨"6", ["6.01.01", "6.01.02", "6.01.03"]⟩, ⟨"7", ["7.01", "7.02", "7.03", "7.04"]⟩], by decide +kernel⟩
+
+end QcLaw.Regl.C_26_R_48

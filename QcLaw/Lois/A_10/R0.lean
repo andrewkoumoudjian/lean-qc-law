@@ -1,6 +1,7 @@
 import QcLaw.Lois.A_10.S0
 import QcLaw.Lois.J_3.S0
 import QcLaw.Lois.P_40_1.S1
+import QcLaw.Regl.A_10_R_1.S0
 
 /-! References read from the French words of A-10, each to a provision that exists and is in force. -/
 
@@ -18,6 +19,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_10.«a10», "al2", some 6⟩, ⟨QcLaw.Lois.A_10.«a10», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.A_10.«a12», "al1/d", some 4⟩, ⟨QcLaw.Lois.P_40_1.«a314», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_10.«a13», "al1", some 0⟩, ⟨QcLaw.Lois.J_3.«a5», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_10.«a13.2», "al1", some 0⟩, ⟨QcLaw.Regl.A_10_R_1.«a11.8», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_10.«a13.2», "al2", some 1⟩, ⟨QcLaw.Lois.A_10.«a12.1», "al1/b", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.A_10.«a16», "al1", some 0⟩, ⟨QcLaw.Lois.A_10.«a36», "al1/c", some 6⟩⟩,
   ⟨⟨QcLaw.Lois.A_10.«a16», "al1", some 0⟩, ⟨QcLaw.Lois.A_10.«a36», "al1/c.1", some 7⟩⟩,

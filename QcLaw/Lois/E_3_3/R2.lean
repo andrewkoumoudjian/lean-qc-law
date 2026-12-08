@@ -13,6 +13,7 @@ namespace QcLaw.Lois.E_3_3.Refs2
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.E_3_3.«a567», "al1", some 0⟩, ⟨QcLaw.Lois.E_3_3.«a564.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_3_3.«a567», "al1", some 0⟩, ⟨QcLaw.Lois.E_3_3.«a87», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_3_3.«a567», "al1", some 0⟩, ⟨QcLaw.Lois.E_3_3.«a90», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_3_3.«a567», "al1", some 0⟩, ⟨QcLaw.Lois.E_3_3.«a91», "", none⟩⟩,

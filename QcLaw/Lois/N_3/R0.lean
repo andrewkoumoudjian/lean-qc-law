@@ -121,8 +121,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.N_3.«a92.2», "al4", some 3⟩, ⟨QcLaw.Lois.N_3.«a92.2», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.N_3.«a97», "al1", some 0⟩, ⟨QcLaw.Lois.C_26.«a95.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.N_3.«a97», "al1", some 0⟩, ⟨QcLaw.Lois.N_3.«a95», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.N_3.«a97», "al1", some 0⟩, ⟨QcLaw.Lois.N_3.«a96», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.N_3.«a107», "al1", some 0⟩, ⟨QcLaw.Lois.N_3.«a1», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.N_3.«a97», "al1", some 0⟩, ⟨QcLaw.Lois.N_3.«a96», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.N_3.Refs0

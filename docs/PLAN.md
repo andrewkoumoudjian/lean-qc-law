@@ -86,8 +86,16 @@ reference for readers (`official_url` in results); the open-data XML is the mach
   to an *alinéa* by its rank ("le deuxième alinéa de l'article 12"), ~6,000 "paragraphe 3°".
 * Regulations name their enabling provision in `EnablingIdentification` ("chapitre S-0.1, a. 9, 1er al."): the
   counterpart of a CFR Authority note.
-* Statutes: 117,537 articles in French and 117,537 in English. Regulations: 93,303 in French, 83,602 in English (to be
-  explained: some regulations are French-only, others may be incomplete in English).
+* Statutes: 117,537 articles in French and 117,537 in English. Regulations: 93,303 in French, 83,602 in English. The
+  gap, measured in phase 3: 113 current regulations have an English file with no text at all (each counted once), and
+  the English of others lags the French (M-35.1, r. 239: 320 articles in French, 202 in English).
+* A `Subsection` is not always one *alinéa*. The publisher sometimes puts several alinéas in one `Subsection` as
+  unnumbered text provisions (`pv-nb`, format "text"), for example after a table, or "Il doit s'assurer notamment:"
+  as a second alinéa with its list. It also gives a formula its own `Subsection`, although the text counts it in the
+  alinéa before. `rlrq_parse.py` (`split_alineas`) re-cuts the alinéas as the text counts them, keeping as part of an
+  alinéa: tables, formulas and headings (no lower-case letter), definition entries, what a text ending with ":"
+  introduces, and text inside a list whose numbering goes on. About 370 articles are re-cut; their two versions are
+  not compared, since the two files do not always encode them alike.
 
 ## 3. Licence and terms of use
 
@@ -221,7 +229,8 @@ texts of Quebec law.
 ## 8. Open questions
 
 1. Licence and permission to reproduce (section 3).
-2. Why regulations have ~10% fewer articles in English than in French.
+2. ~~Why regulations have ~10% fewer articles in English than in French.~~ Answered in section 2: regulations with no
+   English text, and English that lags the French.
 3. What `Statutes_External` holds (24 PDFs: D-13.1, E-3.3, F-4.1, Q-2, ...): probably schedules published as images.
 4. Point-in-time versions: Données Québec publishes the current snapshot only; keeping each snapshot we download gives
    history from now on.

@@ -16,6 +16,7 @@ import QcLaw.Lois.S_2_4.S0
 import QcLaw.Lois.S_3_4.S0
 import QcLaw.Lois.S_40_1.S0
 import QcLaw.Lois.T_15_1.S0
+import QcLaw.Regl.N_1_1_R_3.S0
 
 /-! References read from the French words of A-3.001, each to a provision that exists and is in force. -/
 
@@ -26,6 +27,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_3_001.«a2», "al1/df.fonds", some 18⟩, ⟨QcLaw.Lois.S_2_1.«a136.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a2.1», "al1", some 0⟩, ⟨QcLaw.Lois.A_3_001.«a2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a5», "al2", some 1⟩, ⟨QcLaw.Lois.A_3_001.«a316», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_3_001.«a6», "al2", some 1⟩, ⟨QcLaw.Regl.N_1_1_R_3.«a3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a6», "al2", some 1⟩, ⟨QcLaw.Lois.N_1_1.«a52», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_44_1.«a40», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a8.1», "al1", some 0⟩, ⟨QcLaw.Lois.S_2_1.«a170», "al1", some 0⟩⟩,
@@ -144,6 +146,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_3_001.«a79», "al1", some 0⟩, ⟨QcLaw.Lois.A_3_001.«a10», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a80», "al1", some 0⟩, ⟨QcLaw.Lois.A_3_001.«a10», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a80», "al1", some 0⟩, ⟨QcLaw.Lois.A_3_001.«a11», "al1/3", some 4⟩⟩,
+  ⟨⟨QcLaw.Lois.A_3_001.«a80», "al1/1", some 1⟩, ⟨QcLaw.Regl.N_1_1_R_3.«a3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a80», "al2", some 4⟩, ⟨QcLaw.Lois.A_3_001.«a80», "al1/1", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a80», "al2", some 4⟩, ⟨QcLaw.Lois.A_3_001.«a80», "al1/2", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a80», "al2", some 4⟩, ⟨QcLaw.Lois.A_3_001.«a65», "", none⟩⟩,
@@ -420,9 +423,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_3_001.«a327», "al1/1", some 1⟩, ⟨QcLaw.Lois.A_3_001.«a27», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a327», "al1/2", some 2⟩, ⟨QcLaw.Lois.A_3_001.«a31», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_3_001.«a327», "al2", some 5⟩, ⟨QcLaw.Lois.A_3_001.«a327», "al1/1", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.A_3_001.«a327», "al2", some 5⟩, ⟨QcLaw.Lois.A_3_001.«a327», "al1/2", some 2⟩⟩,
-  ⟨⟨QcLaw.Lois.A_3_001.«a327», "al2", some 5⟩, ⟨QcLaw.Lois.A_3_001.«a327», "al1/4", some 4⟩⟩,
-  ⟨⟨QcLaw.Lois.A_3_001.«a327», "al2", some 5⟩, ⟨QcLaw.Lois.A_3_001.«a27», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.A_3_001.«a327», "al2", some 5⟩, ⟨QcLaw.Lois.A_3_001.«a327», "al1/2", some 2⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.A_3_001.Refs0

@@ -5,6 +5,7 @@ import QcLaw.Lois.Q_2.S0
 import QcLaw.Lois.R_25_03.S0
 import QcLaw.Lois.S_30_01.S0
 import QcLaw.Lois.S_37_01.S0
+import QcLaw.Regl.Q_2_R_23_1.S0
 
 /-! References read from the French words of R-25.03, each to a provision that exists and is in force. -/
 
@@ -31,6 +32,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.R_25_03.«a14», "al3", some 2⟩, ⟨QcLaw.Lois.R_25_03.«a14», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.R_25_03.«a15», "al4", some 6⟩, ⟨QcLaw.Lois.R_25_03.«a15», "al3", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.R_25_03.«a22.1», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a31.1», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.R_25_03.«a22.1», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_25_03.«a22.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_25_03.«a1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_25_03.«a22.1», "al2", some 3⟩, ⟨QcLaw.Lois.Q_2.«a22», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_25_03.«a22.2», "al1", some 0⟩, ⟨QcLaw.Lois.R_25_03.«a2», "", none⟩⟩,

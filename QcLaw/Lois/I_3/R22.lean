@@ -6,7 +6,6 @@ import QcLaw.Lois.I_3.S13
 import QcLaw.Lois.I_3.S14
 import QcLaw.Lois.I_3.S15
 import QcLaw.Lois.I_3.S16
-import QcLaw.Lois.I_3.S17
 import QcLaw.Lois.I_3.S18
 import QcLaw.Lois.I_3.S9
 
@@ -16,6 +15,11 @@ namespace QcLaw.Lois.I_3.Refs22
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a572.2.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a572.2.2», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a572.2.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a572.2.3», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a572.2.1», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a572.2.2», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a572.2.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a572.2.2», "al2", some 3⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a572.2.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a580», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a572.2.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a583», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a572.2.2», "al1/b", some 2⟩, ⟨QcLaw.Lois.I_3.«a572.2.2», "al2", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a572.2.2», "al2", some 3⟩, ⟨QcLaw.Lois.I_3.«a572.2.2», "al1", some 0⟩⟩,
@@ -410,12 +414,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a595», "al1/a/iii", some 4⟩, ⟨QcLaw.Lois.I_3.«a597.1», "al1/c", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a595», "al1/a/iii", some 4⟩, ⟨QcLaw.Lois.I_3.«a688.0.0.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a595», "al1/a/iv", some 5⟩, ⟨QcLaw.Lois.I_3.«a733.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a595», "al1/b", some 9⟩, ⟨QcLaw.Lois.I_3.«a146», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a595», "al1/b", some 9⟩, ⟨QcLaw.Lois.I_3.«a146.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a595», "al1/b/i", some 10⟩, ⟨QcLaw.Lois.I_3.«a772.2», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a595», "al1/b/ii/2", some 13⟩, ⟨QcLaw.Lois.I_3.«a772.2», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a595», "al1/c/i", some 15⟩, ⟨QcLaw.Lois.I_3.«a785.1», "al1/b/i", some 5⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a595», "al1/c/i", some 15⟩, ⟨QcLaw.Lois.I_3.«a785.1», "al1/b/iv", some 8⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a595», "al1/b", some 9⟩, ⟨QcLaw.Lois.I_3.«a146», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs22

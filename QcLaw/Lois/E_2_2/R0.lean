@@ -13,6 +13,7 @@ import QcLaw.Lois.E_3_3.S0
 import QcLaw.Lois.E_3_3.S1
 import QcLaw.Lois.M_22_1.S0
 import QcLaw.Lois.O_9.S0
+import QcLaw.Regl.C_24_2_R_34.S0
 
 /-! References read from the French words of E-2.2, each to a provision that exists and is in force. -/
 
@@ -191,6 +192,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.E_2_2.«a213.2», "al1/3/b/i", some 6⟩, ⟨QcLaw.Lois.E_2_2.«a215», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a213.2», "al1/3/b/iii", some 8⟩, ⟨QcLaw.Lois.E_2_2.«a131», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a213.2», "al1/3/b/iv", some 9⟩, ⟨QcLaw.Lois.E_2_2.«a215», "al3", some 2⟩⟩,
+  ⟨⟨QcLaw.Lois.E_2_2.«a213.2», "al2", some 11⟩, ⟨QcLaw.Regl.C_24_2_R_34.«a7.8», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a213.2», "al2", some 11⟩, ⟨QcLaw.Lois.E_3_3.«a335.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a213.2», "al3", some 12⟩, ⟨QcLaw.Lois.E_2_2.«a213.2», "al1/2", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a213.2», "al3", some 12⟩, ⟨QcLaw.Lois.E_2_2.«a213.2», "al1/3", some 3⟩⟩,
@@ -418,8 +420,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.E_2_2.«a450», "al2/df.depenseelectoraleagentofficiel", some 2⟩, ⟨QcLaw.Lois.E_2_2.«a459», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a450», "al2/df.depenseelectoraleagentofficiel", some 2⟩, ⟨QcLaw.Lois.E_2_2.«a460», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a450», "al2/df.depenseelectoraleagentofficiel", some 2⟩, ⟨QcLaw.Lois.E_2_2.«a461», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.E_2_2.«a450», "al2/df.depenseelectoraleagentofficiel", some 2⟩, ⟨QcLaw.Lois.E_2_2.«a463», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.E_2_2.«a450», "al2/df.depenseelectoraleagentofficiel", some 2⟩, ⟨QcLaw.Lois.E_2_2.«a453», "al1/9", some 10⟩⟩]
+  ⟨⟨QcLaw.Lois.E_2_2.«a450», "al2/df.depenseelectoraleagentofficiel", some 2⟩, ⟨QcLaw.Lois.E_2_2.«a463», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.E_2_2.Refs0

@@ -12,6 +12,7 @@ namespace QcLaw.Lois.E_2_2.Refs1
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.E_2_2.«a450», "al2/df.depenseelectoraleagentofficiel", some 2⟩, ⟨QcLaw.Lois.E_2_2.«a453», "al1/9", some 10⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a455», "al1", some 0⟩, ⟨QcLaw.Lois.E_2_2.«a385», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a455», "al1", some 0⟩, ⟨QcLaw.Lois.E_2_2.«a456», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a455», "al4", some 3⟩, ⟨QcLaw.Lois.E_2_2.«a452», "", none⟩⟩,
@@ -410,8 +411,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.E_2_2.«a659», "al3", some 2⟩, ⟨QcLaw.Lois.A_2_1.«a68», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a659.0.1», "al1", some 0⟩, ⟨QcLaw.Lois.E_2_2.«a659», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_2.«a659.0.1», "al2", some 1⟩, ⟨QcLaw.Lois.E_2_2.«a121», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.E_2_2.«a659.0.1», "al2", some 1⟩, ⟨QcLaw.Lois.E_2_2.«a106», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.E_2_2.«a659.0.1», "al2", some 1⟩, ⟨QcLaw.Lois.E_2_2.«a109», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.E_2_2.«a659.0.1», "al2", some 1⟩, ⟨QcLaw.Lois.E_2_2.«a106», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.E_2_2.Refs1

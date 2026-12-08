@@ -34,6 +34,7 @@ import QcLaw.Lois.R_9_3.S0
 import QcLaw.Lois.S_30_01.S0
 import QcLaw.Lois.S_31_1.S0
 import QcLaw.Lois.T_8_1.S0
+import QcLaw.Regl.Q_2_R_22.S0
 
 /-! References read from the French words of C-19, each to a provision that exists and is in force. -/
 
@@ -90,6 +91,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.C_19.«a71», "al3", some 2⟩, ⟨QcLaw.Lois.C_19.«a71», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a71», "al3", some 2⟩, ⟨QcLaw.Lois.A_19_1.«a119», "al1/7", some 7⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a71», "al3", some 2⟩, ⟨QcLaw.Lois.C_47_1.«a35», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.C_19.«a71», "al3", some 2⟩, ⟨QcLaw.Regl.Q_2_R_22.«a4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a72», "al1", some 0⟩, ⟨QcLaw.Lois.C_19.«a71», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a72», "al1", some 0⟩, ⟨QcLaw.Lois.C_19.«a71», "al3", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a72», "al2", some 1⟩, ⟨QcLaw.Lois.P_13_1.«a89», "", none⟩⟩,
@@ -439,8 +441,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.C_19.«a487», "al4", some 6⟩, ⟨QcLaw.Lois.C_19.«a487», "al2/3", some 4⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a487.1», "al1", some 0⟩, ⟨QcLaw.Lois.F_2_1.«a244.29», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a487.1», "al1", some 0⟩, ⟨QcLaw.Lois.F_2_1.«a244.64.10», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.C_19.«a487.1», "al2", some 1⟩, ⟨QcLaw.Lois.F_2_1.«a244.49.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.C_19.«a487.1», "al3/2", some 4⟩, ⟨QcLaw.Lois.F_2_1.«a263», "al1/2", some 2⟩⟩]
+  ⟨⟨QcLaw.Lois.C_19.«a487.1», "al2", some 1⟩, ⟨QcLaw.Lois.F_2_1.«a244.49.1», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.C_19.Refs0

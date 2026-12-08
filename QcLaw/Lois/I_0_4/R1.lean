@@ -11,8 +11,6 @@ namespace QcLaw.Lois.I_0_4.Refs1
 open QcLaw
 
 noncomputable def refs : List Ref := [
-  ⟨⟨QcLaw.Lois.I_0_4.«a16.14», "al1", some 0⟩, ⟨QcLaw.Lois.I_0_4.«a16.11», "al2/1/a", some 3⟩⟩,
-  ⟨⟨QcLaw.Lois.I_0_4.«a16.14», "al1", some 0⟩, ⟨QcLaw.Lois.I_0_4.«a16.13», "al2/1/a", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.I_0_4.«a16.14», "al1", some 0⟩, ⟨QcLaw.Lois.I_0_4.«a16.13.0.2», "al2/1/a", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.I_0_4.«a16.14», "al1", some 0⟩, ⟨QcLaw.Lois.I_0_4.«a16.13.2», "al2/1/a", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.I_0_4.«a16.14», "al1", some 0⟩, ⟨QcLaw.Lois.I_0_4.«a16.13.4», "al2/1/a", some 3⟩⟩,

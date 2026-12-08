@@ -20,6 +20,12 @@ namespace QcLaw.Lois.I_3.Refs39
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a776.43», "al2", some 1⟩, ⟨QcLaw.Lois.I_3.«a776.42», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.43», "al3", some 2⟩, ⟨QcLaw.Lois.I_3.«a776.46», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a776.42», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a429», "al2", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a681», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a782», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a1003», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/d.1/i", some 6⟩, ⟨QcLaw.Lois.I_3.«a1000», "al1/2.2/a", some 25⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/d.1/i", some 6⟩, ⟨QcLaw.Lois.I_3.«a1000», "al1/2.2/e", some 29⟩⟩,
@@ -413,13 +419,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/a/iv", some 14⟩, ⟨QcLaw.Lois.I_3.«a879», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/a/vi", some 16⟩, ⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/b/i", some 24⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/a/vi", some 16⟩, ⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/b/ii", some 25⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/b/i", some 24⟩, ⟨QcLaw.Lois.I_3.«a47.16», "al1/j", some 12⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/b/i", some 24⟩, ⟨QcLaw.Lois.I_3.«a47.16», "al1/k", some 13⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/c", some 26⟩, ⟨QcLaw.Lois.I_3.«a48», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/h", some 39⟩, ⟨QcLaw.Lois.I_3.«a311», "al1/b", some 2⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/h", some 39⟩, ⟨QcLaw.Lois.I_3.«a311», "al1/e", some 7⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/j", some 41⟩, ⟨QcLaw.Lois.I_3.«a692.5», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/j", some 41⟩, ⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/h", some 39⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a785.0.1», "al1/df.droit/b/i", some 24⟩, ⟨QcLaw.Lois.I_3.«a47.16», "al1/j", some 12⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs39

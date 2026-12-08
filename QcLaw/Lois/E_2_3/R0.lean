@@ -7,6 +7,7 @@ import QcLaw.Lois.E_2_3.S1
 import QcLaw.Lois.E_3_3.S0
 import QcLaw.Lois.E_3_3.S1
 import QcLaw.Lois.I_13_3.S0
+import QcLaw.Regl.C_24_2_R_34.S0
 
 /-! References read from the French words of E-2.3, each to a provision that exists and is in force. -/
 
@@ -115,6 +116,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.E_2_3.«a112.2», "al1/3/b/i", some 6⟩, ⟨QcLaw.Lois.E_2_3.«a114», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_3.«a112.2», "al1/3/b/iii", some 8⟩, ⟨QcLaw.Lois.E_2_3.«a58.3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_3.«a112.2», "al1/3/b/iv", some 9⟩, ⟨QcLaw.Lois.E_2_3.«a114», "al2", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.E_2_3.«a112.2», "al2", some 11⟩, ⟨QcLaw.Regl.C_24_2_R_34.«a7.8», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_3.«a112.2», "al2", some 11⟩, ⟨QcLaw.Lois.E_3_3.«a335.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_3.«a112.2», "al3", some 12⟩, ⟨QcLaw.Lois.E_2_3.«a112.2», "al1/2", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.E_2_3.«a112.2», "al3", some 12⟩, ⟨QcLaw.Lois.E_2_3.«a112.2», "al1/3", some 3⟩⟩,

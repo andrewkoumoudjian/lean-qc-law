@@ -27,8 +27,9 @@ ORD = {"premier": 1, "première": 1, "deuxième": 2, "second": 2, "seconde": 2, 
        "cinquième": 5, "sixième": 6, "septième": 7, "huitième": 8, "neuvième": 9, "dixième": 10, "onzième": 11,
        "douzième": 12, "dernier": "last"}
 ORDW = "|".join(sorted(ORD, key=len, reverse=True))
-NUM = r"\d+(?:\.\d+)*"
-SEP = r"(?:\s*,\s*|\s+et\s+|\s+ou\s+|\s+à\s+)(?:du\s+|des\s+|de\s+l[’']\s*|le\s+|la\s+|les\s+|au\s+|aux\s+|à\s+l[’']\s*)?"
+NUM = r"\d+(?:\.(?:\d+|[A-Z](?=\.\d)))*(?:R\d+(?:\.\d+)*)?"   # 350.62R17, 434R0.5 (tax regulations), 1.3.5.B.1 (P-29, r. 1)
+ANUM = rf"{NUM}(?:\s*\(\d+\))?"                      # "207 (3)": a federal section and subsection, in a list
+SEP = r"(?:\s*,\s*(?:et\s+|ou\s+)?|\s+et\s+|\s+ou\s+|\s+à\s+)(?:du\s+|des\s+|de\s+l[’']\s*|le\s+|la\s+|les\s+|au\s+|aux\s+|à\s+l[’']\s*)?"
 PD = r"(?:\d+(?:\.\d+)*\s?°?|[a-z](?:\.\d+)*)"                   # paragraphe 3°, or b, e.1 (older statutes)
 SPD = r"(?:[a-z](?:\.\d+)?\)?|[ivx]+|\d+(?:\.\d+)*\s?°)"    # sous-paragraphe a, i or 1°
 
@@ -37,7 +38,7 @@ LEVELS = [
     ("p", re.compile(rf"(?<!sous-)(?<!\bce )\bparagraphes?\s+(?P<v>{PD}(?:{SEP}{PD})*)(?![\d\w’'])(?!\s+(?:été|pour|lieu|trait|eu|droit|fait)\b)")),
     ("al", re.compile(rf"\b(?P<v>(?:{ORDW})(?:{SEP}(?:{ORDW}))*)\s+alinéas?\b")),
     ("alprev", re.compile(r"\balinéa\s+précédent\b")),
-    ("a", re.compile(rf"(?<!\bcet )(?<!\bces )\barticles?\s+(?P<v>{NUM}(?:{SEP}{NUM})*)(?![\d°\w])")),
+    ("a", re.compile(rf"(?<!\bcet )(?<!\bces )\barticles?\s+(?P<v>{ANUM}(?:{SEP}{ANUM})*)(?![\d°\w%])")),
 ]
 RANK = {"sp": 0, "p": 1, "al": 2, "alprev": 2, "a": 3}
 LINK = re.compile(rf"^\s*(?:du|des|de\s+l{AP}|de\s+la|de|de\s+l{AP}un\s+des|de\s+chacun\s+des|de\s+l{AP}une\s+des)\s*$")
@@ -45,8 +46,8 @@ COORD = re.compile(rf"^\s*(?:,|et|ou|ainsi\s+que|,\s*et|,\s*ou)\s*(?:du|des|de\s
 SAME = re.compile(rf"^\s*(?:et\s+suivants\s+)?(?:de\s+la\s+présente\s+(?:loi|charte)|du\s+présent\s+(?:code|règlement|tarif))\b", re.I)
 SELF = re.compile(r"^\s*du\s+présent\s+article\b")
 ANTE_ART = re.compile(r"^\s*de\s+cet\s+article\b")
-ANTE_DOC = re.compile(rf"^\s*(?:et\s+suivants\s+)?(?:de\s+ces\s+articles|de\s+l{AP}annexe|du\s+chapitre\s+\d|de\s+la\s+partie\s+[IVX\d]|du\s+titre\s+[IVX\d]|de\s+la\s+définition|de\s+cette\s+définition|de\s+ce\s+(?:paragraphe|sous-paragraphe)|de\s+cet\s+alinéa|de\s+ces\s+(?:paragraphes|alinéas)|de\s+cette\s+(?:loi|charte)|de\s+ce\s+(?:code|règlement|décret|tarif|programme)|de\s+cet\s+(?:arrêté|accord)|de\s+cette\s+(?:entente|convention|annexe)|de\s+celle-ci|de\s+celui-ci|de\s+ladite\s+loi|de\s+ces\s+lois)\b")
-EXT = re.compile(rf"^\s*(?:et\s+suivants\s+)?(?:de\s+la|du|de\s+l{AP}|des)\s+(?=(?:Loi|Code|Charte|Règlement|Tarif|Convention|Constitution|Déclaration|Acte|Décret|décret|Entente|Accord)\b)")
+ANTE_DOC = re.compile(rf"^\s*(?:et\s+suivants\s+)?(?:de\s+ces\s+articles|de\s+l{AP}annexe|du\s+chapitre\s+[IVXLC\d][\w.]*|de\s+la\s+partie\s+[IVXLC\d][\w.]*|du\s+titre\s+[IVXLC\d][\w.]*|de\s+la\s+définition|de\s+cette\s+définition|de\s+ce\s+(?:paragraphe|sous-paragraphe)|de\s+cet\s+alinéa|de\s+ces\s+(?:paragraphes|alinéas)|de\s+cette\s+(?:loi|charte)|de\s+ce\s+(?:code|règlement|décret|tarif|programme|chapitre)|de\s+cet\s+(?:arrêté|accord)|de\s+cette\s+(?:entente|convention|annexe)|de\s+celle-ci|de\s+celui-ci|de\s+ladite\s+loi|de\s+ces\s+lois)\b")
+EXT = re.compile(rf"^\s*(?:et\s+suivants\s+)?(?:de\s+la|du|de\s+l{AP}|des)\s+(?=(?:Loi|Code|Charte|Règlement|Tarif|Convention|Constitution|Déclaration|Acte|Décret|décret|Entente|Accord|Norme|Normes|norme|normes|Directive|directive)\b)")
 FEDERAL = re.compile(r"Loi constitutionnelle|L\.R\.C\.|L\.C\.\s|Code criminel|Lois révisées du Canada|Loi sur le divorce|Loi de l’impôt sur le revenu \(L")
 CHAP = re.compile(r"\(chapitre\s+([A-Z][\w.\-]*(?:\s*,\s*r\.\s*[\w.\-]+)?)\s*[),;]")
 QUOTE = re.compile(r"«[^»]*»")
@@ -55,6 +56,11 @@ QUOTE = re.compile(r"«[^»]*»")
 # 297 de l'ancien code" (the Civil Code of Lower Canada, outside the RLRQ); lower case "code" there only
 NEW_CODE = re.compile(r"^\s*(?:et\s+suivants\s+)?(?:du|au)\s+nouveau\s+code\b")
 OLD_CODE = re.compile(rf"^\s*(?:et\s+suivants\s+)?(?:de\s+l{AP}|à\s+l{AP})\s*ancien\s+code\b")
+# the statute a regulation is made under, named without its title ("de la loi", "de ce Code", "du Code"); for a
+# statute, the statute itself
+ENABLING = re.compile(r"^\s*(?:et\s+suivants\s+)?(?:de\s+la\s+(?:même\s+)?loi\b|de\s+cette\s+Loi\b|de\s+ce\s+Code\b|du\s+Code\b(?!\s+(?:civil|de|des|du|d[’']|criminel|canadien|national|municipal)\b)(?!\s*\())")
+# a division named before the text it belongs to: "du chapitre VIII du Code de construction (chapitre B-1.1, r. 2)"
+DIVISION = re.compile(r"^\s*(?:du|de\s+la)\s+(?:chapitre|titre|partie|section|sous-section)\s+[IVXLC\d][\w.]*\s+(?=(?:de\s+la|du|de\s+l[’']|des)\s)")
 NOSTOP = r"(?:[^.;]|\.(?=\d))"         # within one sentence (a point inside a number does not end it)
 APPLIES = re.compile(rf"\(chapitre\s+([A-Z][\w.\-]*(?:\s*,\s*r\.\s*[\w.\-]+)?)\)(?:{NOSTOP}*?\bs{AP}appliquen?t?\b)?{NOSTOP}*?"
                      rf"(?:à\s+l{AP}exception|sauf|à\s+l{AP}exclusion|exception\s+faite){NOSTOP}*$")
@@ -81,13 +87,13 @@ class Cite:
 
 def _vals(level, v):
     """The designations of a level and whether the list is a range: [(value, is_range_end)]."""
-    parts = re.split(r"(\s*,\s*|\s+et\s+|\s+ou\s+|\s+à\s+)", v)
+    parts = re.split(r"(\s*,\s*(?:et\s+|ou\s+)?|\s+et\s+|\s+ou\s+|\s+à\s+)", v)
     out, rng = [], False
     for x in parts:
         if re.fullmatch(r"\s+à\s+", x or ""):
             rng = True
             continue
-        if re.fullmatch(r"(\s*,\s*|\s+et\s+|\s+ou\s+)", x or ""):
+        if re.fullmatch(r"(\s*,\s*(?:et\s+|ou\s+)?|\s+et\s+|\s+ou\s+)", x or ""):
             rng = False
             continue
         x = re.sub(r"^(?:du|des|de\s+l[’']|le|la|les|au|aux|à\s+l[’'])\s*", "", x.strip())
@@ -100,7 +106,7 @@ def _vals(level, v):
         elif level == "sp":
             out.append((x.rstrip(")"), rng))
         else:
-            out.append((x, rng))
+            out.append((re.sub(r"\s*\(\d+\)$", "", x), rng))
         rng = False
     return out
 
@@ -155,8 +161,19 @@ def extract(words, here_article, here_path):
             art_marker = "self"
         elif ANTE_ART.match(tail):
             art_marker = "ante"
+        if (dv := DIVISION.match(tail)) and EXT.match(tail[dv.end():]):
+            tail = tail[dv.end():]
         if SAME.match(tail):
             pass
+        elif (me := ENABLING.match(tail)):
+            ctx_kind, ctx_doc = "unresolved", "enabling"
+            if "loi" in me.group(0):
+                # lower case "la loi" is the statute last named before, if the words name one; else not resolved
+                before = list(CHAP.finditer(w[:g[0][0][0]]))
+                if before:
+                    ctx_kind, ctx_doc = "external", re.sub(r"\s*,\s*r\.\s*", ",R.", before[-1].group(1)).upper().replace(" ", "")
+                else:
+                    ctx_doc = ""
         elif NEW_CODE.match(tail):
             ctx_kind, ctx_doc = "external", "CCQ-1991"
         elif OLD_CODE.match(tail):

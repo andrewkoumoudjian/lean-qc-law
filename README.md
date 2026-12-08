@@ -15,40 +15,55 @@ Once verified, the formalization serves two ends (docs/PLAN.md, *Objectives*):
 
 ## Status
 
-Phase 1 (pilot) and phase 2 (structure and references of every statute) are built.
+Phases 1 to 3 are built: the structure and references of every statute and every regulation, and the enabling
+authority of every current regulation.
 
-| | |
-|---|---:|
-| Statutes (RLRQ, *lois*) | 1,004 chapters (543 current, 302 repealed, 159 replaced) |
-| Articles | 117,372 |
-| Citations read in the French text | 111,830 |
-| References **proved** to name a provision that exists and is in force | 99,121 |
-| Faults proved from the official record | 174 `dormant`, 179 `versionMissing` |
-| Reference candidates (the check could not prove the reference) | 3,375: 1,157 misread, 1,397 intended, 821 fault |
-| Reference faults counted, each proved in Lean | 174: 100 `refToInactive`, 65 `danglingRef`, 9 `wrongReference` |
-| Faults held apart, not counted ([data/held.jsonl](data/held.jsonl)) | 647: 643 in the Taxation Act, 4 ranges |
+| | Statutes (*lois*) | Regulations (*règlements*) |
+|---|---:|---:|
+| Chapters | 1,004 (543 current, 302 repealed, 159 replaced) | 3,760 (2,502 current, 383 repealed, 875 replaced) |
+| Articles | 117,372 | 93,049 |
+| References **proved** to name a provision that exists and is in force | 99,158 | 60,656 |
+| Enabling provisions **proved** to exist and be in force | | 3,587 of 3,759 read |
+| Candidates the check could not prove, each judged on its words | 3,341: 1,113 misread, 1,400 intended, 828 fault | 2,476: 1,650 misread, 359 intended, 467 fault |
+| Reference faults counted, each proved in Lean | 181: 108 `refToInactive`, 65 `danglingRef`, 8 `wrongReference` | 444: 295 `refToInactive`, 104 `danglingRef`, 23 `wrongReference`, 21 `authorityInactive`, 1 `authorityMissing` |
+| Faults from the official record | 174 `dormant`, 172 `versionMissing` | 1 `dormant`, 1,359 `versionMissing` (113 of them a regulation with no English text) |
+| Held apart, not counted ([data/held.jsonl](data/held.jsonl)) | 647 | 23 |
 
-Each candidate was judged on its words (docs/TRIAGE.md) before it could become a fault; samples of the verdicts were
-read again. The kernel proves the evidence: that the provision cited is missing or not in force. The reading decides
-that this is an error, not a transitional or historical reference.
+181,034 citations were read in all. Each candidate was judged on its words (docs/TRIAGE.md) before it could become a
+fault, and samples of the verdicts were read again. The kernel proves the evidence: that the provision cited is
+missing or not in force. The reading decides that this is an error, not a transitional or historical reference.
 
 Faults are **held apart** when the consolidated text cannot settle them:
-* *Taxation Act.* Citations of its repealed provisions, from inside the Act or from other statutes. Its repeals usually
+* *Taxation Act.* Citations of its repealed provisions, from inside the Act or from other texts. Its repeals usually
   apply only to taxation years after a date that the amending act fixes. For earlier years the repealed provision still
   governs (Interpretation Act, s. 12). The recapture taxes in Parts III.x are an example: they still cite the 2021
   repealed credits for that reason.
 * *Ranges.* A range whose end is repealed while articles within it are still in force.
 
+Two kinds of counted fault deserve a caution:
+* *Citations of a replaced statute* (V-1.2 by V-1.3, C-25 by C-25.01, F-4.1 by A-18.1) are stale and a drafter would
+  update them, but the replacing act may read old references as references to its own provisions.
+* *`versionMissing` in regulations* proves the two versions differ. Whether that is a legal defect depends on whether
+  s. 133 of the Constitution Act, 1867 applies to the regulation: it does to the government's (*Blaikie No. 2*), not
+  to every body's.
+
+An `authorityInactive` fault is a current regulation whose enabling provisions are all repealed, with no successor
+power found in the statute. Examples: the two regulations of the Commission de la fonction publique (Public Service
+Act, ss. 113 to 121 repealed), and the arbitration regulation under R-15.1 (ss. 243.4 to 243.19 repealed in 2015).
+
 Source: Données Québec, *Lois et règlements codifiés du Québec*, snapshot of 21 Nov 2026 (current to 15 Oct 2026).
 
 ## Layers
 
-1. **Structure** (`QcLaw/Lois/<chapter>/S*.lean`, generated): every article as a Lean value with its status and every
+1. **Structure** (`QcLaw/Lois/<chapter>/S*.lean`, `QcLaw/Regl/<regulation>/S*.lean`, generated): every article as a Lean value with its status and every
    subdivision (*alinéa*, *paragraphe*, *sous-paragraphe*, definitions) in French, with the English version's
    subdivisions beside them; each chapter's index of article numbers is checked by the kernel.
-2. **References** (`QcLaw/Lois/<chapter>/R*.lean`, generated): every citation read from the French words ("le
+2. **References** (`QcLaw/{Lois,Regl}/<chapter>/R*.lean`, generated): every citation read from the French words ("le
    paragraphe 3° du deuxième alinéa de l'article 24", "l'article 9 de la Loi sur ... (chapitre A-2.1)"), each list
    with a theorem, checked by the kernel, that every reference names a provision that exists and is in force.
+   **Enabling authority** (`QcLaw/Authority/<statute>.lean`, generated): for each regulation, a reference from it to
+   every provision its note names as enabling ("(chapitre S-2.1, a. 223, 1er al., par. 24)"), proved to exist and be
+   in force.
 3. **Faults** (`QcLaw/Faults`, generated): six families (reference, numbering, wording, logic, outdated, and
    **language**, for the two versions), each fault with evidence the kernel checks where the official record allows.
 4. **Rules**: to come (phase 7).

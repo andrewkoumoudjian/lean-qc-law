@@ -201,7 +201,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.S_34_1.«a282», "al1", some 0⟩, ⟨QcLaw.Lois.S_34_1.«a143», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_34_1.«a283», "al1", some 0⟩, ⟨QcLaw.Lois.M_13_1.«a304», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_34_1.«a283», "al1", some 0⟩, ⟨QcLaw.Lois.S_34_1.«a142», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.S_34_1.«a284», "al1", some 0⟩, ⟨QcLaw.Lois.S_34_1.«a124», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_34_1.«a285», "al1", some 0⟩, ⟨QcLaw.Lois.S_34_1.«a144», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_34_1.«a285», "al2", some 1⟩, ⟨QcLaw.Lois.S_34_1.«a285», "al1", some 0⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel

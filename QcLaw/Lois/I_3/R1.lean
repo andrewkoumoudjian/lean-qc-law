@@ -17,6 +17,7 @@ import QcLaw.Lois.I_3.S5
 import QcLaw.Lois.I_3.S6
 import QcLaw.Lois.I_3.S8
 import QcLaw.Lois.I_3.S9
+import QcLaw.Regl.I_3_R_1.S0
 
 /-! References read from the French words of I-3, each to a provision that exists and is in force. -/
 
@@ -217,6 +218,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.beneficiaireaparticipationmajoritaire", some 2⟩, ⟨QcLaw.Lois.I_3.«a21.0.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.capitauxpropres", some 3⟩, ⟨QcLaw.Lois.I_3.«a1129.70», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.fiduciedeplacementdeterminee/a", some 6⟩, ⟨QcLaw.Lois.I_3.«a1120», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.fiduciedeplacementdeterminee/a", some 6⟩, ⟨QcLaw.Regl.I_3_R_1.«a1120r1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.fiduciedeplacementdeterminee/a", some 6⟩, ⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.fiduciedeplacementdeterminee/b", some 7⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.fiduciedeplacementdeterminee/b/vi/4", some 17⟩, ⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.fiduciedeplacementdeterminee/b/ii", some 9⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.filiale/b/ii", some 24⟩, ⟨QcLaw.Lois.I_3.«a21.0.5», "al1/df.filiale/b/i", some 23⟩⟩,
@@ -422,8 +424,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a21.4.2.1», "al1/df.dispositiondeterminee", some 1⟩, ⟨QcLaw.Lois.I_3.«a736.0.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a21.4.2.1», "al1/df.dispositiondeterminee", some 1⟩, ⟨QcLaw.Lois.I_3.«a736.0.3.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a21.4.2.1», "al1/df.dispositiondeterminee", some 1⟩, ⟨QcLaw.Lois.I_3.«a772.13», "al1/f", some 6⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a21.4.2.1», "al1/df.dispositiondeterminee", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.166.49», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a21.4.2.1», "al1/df.dispositiondeterminee", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.166.50», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a21.4.2.1», "al1/df.dispositiondeterminee", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.166.49», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs1

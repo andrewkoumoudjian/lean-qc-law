@@ -13,6 +13,7 @@ import QcLaw.Lois.I_3.S4
 import QcLaw.Lois.I_3.S5
 import QcLaw.Lois.R_20_1.S0
 import QcLaw.Lois.R_5.S0
+import QcLaw.Regl.R_5_R_1.S0
 
 /-! References read from the French words of R-5, each to a provision that exists and is in force. -/
 
@@ -20,6 +21,9 @@ namespace QcLaw.Lois.R_5.Refs1
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.R_5.«a34.1.12.1», "al4", some 17⟩, ⟨QcLaw.Lois.R_5.«a34.1.12.1», "al2", some 13⟩⟩,
+  ⟨⟨QcLaw.Lois.R_5.«a34.1.13», "al1", some 0⟩, ⟨QcLaw.Lois.R_5.«a34.1.12», "al1/c", some 3⟩⟩,
+  ⟨⟨QcLaw.Lois.R_5.«a34.1.13», "al1", some 0⟩, ⟨QcLaw.Lois.R_5.«a34.1.12.1», "al1/a/iii", some 4⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.13», "al1", some 0⟩, ⟨QcLaw.Lois.R_5.«a34.1.12.1», "al1/c/iii", some 12⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.13», "al2", some 1⟩, ⟨QcLaw.Lois.R_5.«a34.1.13», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.13», "al2", some 1⟩, ⟨QcLaw.Lois.R_5.«a34.1.12», "al1/c", some 3⟩⟩,
@@ -66,11 +70,13 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.R_5.«a34.1.16», "al1", some 0⟩, ⟨QcLaw.Lois.R_5.«a34.1.12», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.16», "al2", some 1⟩, ⟨QcLaw.Lois.I_3.«a312», "al1/f", some 20⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.16», "al2", some 1⟩, ⟨QcLaw.Lois.R_5.«a34.1.16», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.R_5.«a34.1.17», "al1", some 0⟩, ⟨QcLaw.Regl.R_5_R_1.«a4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.17», "al2", some 1⟩, ⟨QcLaw.Lois.R_5.«a34.1.17», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.17», "al2/a", some 2⟩, ⟨QcLaw.Lois.R_5.«a34», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.17», "al2/b", some 3⟩, ⟨QcLaw.Lois.R_5.«a34», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.18», "al1", some 0⟩, ⟨QcLaw.Lois.R_5.«a34.1.17», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.18.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_5.«a34.1.18.1», "al2", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.R_5.«a34.1.18.1», "al1", some 0⟩, ⟨QcLaw.Regl.R_5_R_1.«a3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.18.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_5.«a34.1.18.1», "al3", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.18.1», "al2", some 1⟩, ⟨QcLaw.Lois.R_5.«a34.1.18.1», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.R_5.«a34.1.18.1», "al3", some 2⟩, ⟨QcLaw.Lois.R_5.«a34.1.18.1», "al1", some 0⟩⟩,

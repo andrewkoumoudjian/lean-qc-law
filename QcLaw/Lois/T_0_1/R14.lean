@@ -10,12 +10,6 @@ namespace QcLaw.Lois.T_0_1.Refs14
 open QcLaw
 
 noncomputable def refs : List Ref := [
-  ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/32.1", some 74⟩, ⟨QcLaw.Lois.T_0_1.«a332.1», "al1/2", some 6⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33", some 75⟩, ⟨QcLaw.Lois.T_0_1.«a346», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33.1", some 76⟩, ⟨QcLaw.Lois.T_0_1.«a346.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33.1.1", some 77⟩, ⟨QcLaw.Lois.T_0_1.«a350.0.2», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33.1.2", some 78⟩, ⟨QcLaw.Lois.T_0_1.«a350.12.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33.2", some 79⟩, ⟨QcLaw.Lois.T_0_1.«a350.51», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33.2", some 79⟩, ⟨QcLaw.Lois.T_0_1.«a350.51.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33.3", some 80⟩, ⟨QcLaw.Lois.T_0_1.«a350.52», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a677», "al1/33.3", some 80⟩, ⟨QcLaw.Lois.T_0_1.«a350.52.2», "", none⟩⟩,

@@ -20,7 +20,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from qcref import extract
+from qcref import extract, Cite
+from qcauth import parse as parse_authority
 
 B, SRC = Path(sys.argv[1]), Path(sys.argv[2])
 DORMANT_YEARS = 10
@@ -82,8 +83,18 @@ def emit(kind, **kw):
     stats["cand " + kind] += 1
 
 
+def no_english(t):
+    return not t.get("en_only_articles") and not any(x.get("en") for x in t["secs"])
+
+
 def alineas(sec):
     return sorted({int(m.group(1)) for p, _ in sec["subs"] for m in [re.match(r"al(\d+)$", p)] if m})
+
+
+TITLE_WORDS = r"sur|concernant|de|du|des|d[’']|relative|relatif|instituant|portant|modifiant|visant|assurant|" \
+              r"favorisant|constituant|constitutive|électorale|civil|criminel|minier|municipal|canadienne|fédérale|" \
+              r"québécoise|type|uniforme"
+BARE_LOI = re.compile(rf"^(?:Loi|Code)\b(?!\s+(?:{TITLE_WORDS})\b)(?!\s*\()")
 
 
 def resolve(c, here_doc, here=None):
@@ -92,8 +103,14 @@ def resolve(c, here_doc, here=None):
         return None, "federal law (outside the build)"
     doc = here_doc
     if c.kind == "unresolved":
-        if c.doc.startswith("title:"):
+        if c.doc == "enabling":
+            doc = ((docs[here_doc].get("enabling") or {}).get("id") or "").upper() \
+                if docs.get(here_doc, {}).get("kind") == "rc" else here_doc
+        elif c.doc.startswith("title:"):
             d = by_title(c.doc[6:])
+            if not d and docs.get(here_doc, {}).get("kind") == "rc" and BARE_LOI.match(c.doc[6:]):
+                # in a regulation, "la Loi" ("le Code") without a title is the statute it was made under
+                d = ((docs[here_doc].get("enabling") or {}).get("id") or "").upper() or None
             if not d:
                 return None, "chapter named by a title not found"
             doc = d
@@ -106,9 +123,16 @@ def resolve(c, here_doc, here=None):
     if not c.art:
         return None, "no article"
     t = docs[doc]
-    sec = t["by"].get(c.art)
+    sec = t["by"].get(c.art) or t["by"].get(c.art.lower())
+    if sec is None and re.search(r"\dR\d+$", c.art) and t["kind"] == "lc":
+        # "article 99R1" in a statute: the article of its regulation numbered after the statute's (I-3, r. 1)
+        hits = [r for r in docs if r.startswith(doc + ",R.") and c.art.lower() in docs[r]["by"]]
+        if len(hits) == 1:
+            doc, t = hits[0], docs[hits[0]]
+            sec = t["by"][c.art.lower()]
     if sec is None:
-        return (doc, c.art, None), "missing article"
+        return (doc, c.art.lower(), None), "missing article"
+    c.art = sec["num"]
     al = c.al
     if isinstance(al, tuple):
         al = al[1] - 1 if al[1] and al[1] > 1 else None
@@ -194,7 +218,15 @@ for d, t in docs.items():
         # the two versions: one candidate per article, at the first path the versions disagree on (definitions are
         # keyed by their term, which differs between the languages: compared later, by shape)
         en = set(sec.get("en") or [])
-        if t.get("has_en"):
+        if t.get("has_en") and no_english(t):
+            # an English file with no text: one finding for the whole text, at its first article
+            if sec is t["secs"][0]:
+                emit("version-missing", target={"doc": d, "art": sec["num"], "path": ""}, fr_only=True, doc=d,
+                     art=sec["num"], path="", phrase="", words=sec.get("own", ""), diff=["no English text at all"],
+                     whole_text=True)
+        elif t.get("has_en") and sec.get("recut"):
+            stats["version check: alinéas re-cut from text blocks, versions not compared"] += 1
+        elif t.get("has_en"):
             if "" not in en:
                 emit("version-missing", target={"doc": d, "art": sec["num"], "path": ""}, fr_only=True, doc=d,
                      art=sec["num"], path="", phrase="", words=sec.get("own", ""), diff=["article"])
@@ -221,6 +253,56 @@ for d, t in docs.items():
                      words=sec["words"].get(p, sec.get("own", "")))
             else:
                 stats["not in force, recent"] += 1
+
+# the enabling provisions of every current regulation (the note under its title): each must exist and be in force.
+# The note records the authority the regulation was made under; a provision since repealed or replaced may leave the
+# regulation standing (Interpretation Act, s. 13), so a candidate here is judged before it becomes a fault.
+auth = open(B / "auth.jsonl", "w", encoding="utf-8")
+for d, t in docs.items():
+    if t["kind"] != "rc" or t.get("doc_status") != "J" or not t.get("enabling") or not t["secs"]:
+        continue
+    site = t["secs"][0]["num"]
+    for w in t["enabling"]["words"]:
+        cites, rest = parse_authority(w)
+        stats["authority: segments not read"] += len(rest)
+        for a in cites:
+            stats["authority: provisions read"] += 1
+            base = {"doc": d, "art": site, "path": "", "phrase": w, "words": w, "regulation": d}
+            if a.doc not in docs:
+                stats["authority: chapter outside the build"] += 1
+                continue
+            td = docs[a.doc]
+            if not a.art:
+                # the statute as a whole: it must be current; if not, its first article carries the evidence
+                if td.get("doc_status") == "J":
+                    stats["authority: statute current (whole statute named)"] += 1
+                elif td["secs"]:
+                    emit("authority-inactive", target={"doc": a.doc, "art": td["secs"][0]["num"], "path": ""},
+                         target_status=td["secs"][0]["status"], whole_statute=True, **base)
+                else:
+                    stats["authority: statute repealed, no article to show it"] += 1
+                continue
+            r, why = resolve(Cite(kind="external", doc=a.doc, art=a.art, al=a.al, p=a.p, sp=a.sp), d)
+            if r is None:
+                stats["authority: not checked: " + why] += 1
+                continue
+            doc, art, tp = r
+            target = {"doc": doc, "art": art, "path": tp}
+            if why == "missing article":
+                emit("authority-missing", target=target, **base)
+                continue
+            tsec = docs[doc]["by"][art]
+            paths = {p: st for p, st in tsec["subs"]}
+            if tp and tp not in paths:
+                emit("authority-missing", target=target, **base)
+                continue
+            st = tsec["status"] if tsec["status"] != "inForce" else (paths.get(tp, "inForce") if tp else "inForce")
+            if st != "inForce":
+                emit("authority-inactive", target=target, target_status=st, **base)
+                continue
+            stats["authority: proved"] += 1
+            auth.write(json.dumps({"reg": d, "dst": [doc, art, tp or ""], "words": w}, ensure_ascii=False) + "\n")
+auth.close()
 
 json.dump(dict(stats), open(B / "ref_stats.json", "w"), ensure_ascii=False, indent=1)
 for k, v in sorted(stats.items(), key=lambda x: -x[1]):

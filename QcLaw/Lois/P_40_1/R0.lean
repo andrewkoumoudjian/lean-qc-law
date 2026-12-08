@@ -31,10 +31,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.P_40_1.«a6», "al1/b", some 2⟩, ⟨QcLaw.Lois.P_40_1.«a6.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a6», "al2", some 3⟩, ⟨QcLaw.Lois.P_40_1.«a6», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a6», "al2", some 3⟩, ⟨QcLaw.Lois.P_40_1.«a238.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_40_1.«a264», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_40_1.«a267», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_40_1.«a276.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_40_1.«a290.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_40_1.«a350», "al1/c", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_40_1.«a350», "al1/k", some 42⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a6.1», "al1", some 0⟩, ⟨QcLaw.Lois.P_40_1.«a350», "al1/r", some 51⟩⟩,
@@ -407,7 +403,11 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/a", some 2⟩, ⟨QcLaw.Lois.P_40_1.«a38.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/a", some 2⟩, ⟨QcLaw.Lois.P_40_1.«a38.8», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/b", some 3⟩, ⟨QcLaw.Lois.P_40_1.«a159», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/b", some 3⟩, ⟨QcLaw.Lois.P_40_1.«a155», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/b", some 3⟩, ⟨QcLaw.Lois.P_40_1.«a155», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/c", some 4⟩, ⟨QcLaw.Lois.P_40_1.«a164», "al2", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/c", some 4⟩, ⟨QcLaw.Lois.P_40_1.«a164», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/d", some 5⟩, ⟨QcLaw.Lois.P_40_1.«a228.1», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/e", some 6⟩, ⟨QcLaw.Lois.P_40_1.«a38.1», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.P_40_1.Refs0

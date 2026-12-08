@@ -21,7 +21,10 @@ STATUS = {"inForce", "repealed", "replaced", "renumbered", "revoked", "spent", "
 
 
 def modname(doc):
-    return re.sub(r"[^A-Za-z0-9]", "_", doc).replace("__", "_")
+    """A Lean module name for a chapter id; one that begins with a digit (a regulation under a sessional law, such as
+    "2018C23, r. 1") takes a leading "Y"."""
+    m = re.sub(r"[^A-Za-z0-9]", "_", doc).replace("__", "_")
+    return "Y" + m if m[0].isdigit() else m
 
 
 def lit(s):
@@ -141,6 +144,45 @@ for doc, rs in refs.items():
             [f"import {m}" for m in sorted(imps)] + ["", f"/-! References read from the French words of {doc}, each to a provision that exists and is in force. -/", "",
              f"namespace {ns}", "open QcLaw", "", "noncomputable def refs : List Ref := [", ",\n".join(body) + "]",
              "theorem refs_ok : refs.all Ref.ok = true := by decide +kernel", "", f"end {ns}", ""]), encoding="utf-8")
+
+# the enabling provisions of the regulations: a `Ref` from the regulation (its first article, under which the note is
+# printed) to each provision of the statute it was made under, grouped by statute, with the theorem that each exists
+# and is in force
+adir = L / "QcLaw/Authority"
+adir.mkdir(parents=True, exist_ok=True)
+for old in adir.glob("*.lean"):
+    old.unlink()
+auth = defaultdict(list)
+if (B / "auth.jsonl").exists():
+    seen = set()
+    for ln in open(B / "auth.jsonl", encoding="utf-8"):
+        a = json.loads(ln)
+        k = (a["reg"], tuple(a["dst"]))
+        if k not in seen and docs[a["reg"]]["secs"]:
+            seen.add(k)
+            auth[a["dst"][0]].append(a)
+amods = []
+for doc, rs in sorted(auth.items()):
+    for k in range(0, len(rs), PER_REFS):
+        chunk = rs[k:k + PER_REFS]
+        imps, body = set(), []
+        for a in chunk:
+            first = docs[a["reg"]]["secs"][0]["num"]
+            m1, x = loc(a["reg"], first, "")
+            m2, y = loc(*a["dst"])
+            imps.update([m1, m2])
+            body.append((f"  ⟨{x}, {y}⟩", f"{a['reg']}: {' '.join(a['words'].split())}"))
+        name = f"{modname(doc)}{'' if k == 0 else '_' + str(k // PER_REFS)}"
+        ns = f"QcLaw.Authority.{name}"
+        (adir / f"{name}.lean").write_text("\n".join(
+            [f"import {m}" for m in sorted(imps)] + ["", f"/-! The regulations made under {doc} ({docs[doc]['title']}): each provision named as enabling",
+             "exists and is in force. -/", "", f"namespace {ns}", "open QcLaw", "",
+             "noncomputable def auth : List Ref := ["]
+            + [f"{x}{',' if i < len(body) - 1 else ''}  -- {c}" for i, (x, c) in enumerate(body)] + ["]",
+             "theorem auth_ok : auth.all Ref.ok = true := by decide +kernel", "", f"end {ns}", ""]), encoding="utf-8")
+        amods.append(ns)
+(L / "QcLaw/Authority.lean").write_text("".join(f"import {m}\n" for m in amods) or "import QcLaw.Kernel.Basic\n",
+                                        encoding="utf-8")
 
 # the umbrella module of the structure layer
 mods = []

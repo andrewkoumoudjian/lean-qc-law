@@ -2,7 +2,7 @@
 
     python3 triage_merge.py <build dir>
 
-For each build/triage/in/batch_NNN.jsonl, the judgments in build/triage/out/batch_NNN.jsonl must have one line per
+For each round (build/triage/<round>/) and each in/batch_NNN.jsonl of it, the judgments in out/batch_NNN.jsonl must have one line per
 candidate with the same cid, and a verdict fault | misread | intended. A batch that does not check is reported and left
 out; its candidates stay untriaged.
 """
@@ -12,10 +12,10 @@ from pathlib import Path
 
 B = Path(sys.argv[1])
 ok, counts, bad = [], Counter(), []
-for fin in sorted((B / "triage/in").glob("batch_*.jsonl")):
-    fout = B / "triage/out" / fin.name
+for fin in sorted((B / "triage").glob("*/in/batch_*.jsonl")):
+    fout = fin.parent.parent / "out" / fin.name
     if not fout.exists():
-        bad.append((fin.name, "no judgments"))
+        bad.append((f"{fin.parent.parent.name}/{fin.name}", "no judgments"))
         continue
     ins = [json.loads(l)["cid"] for l in open(fin, encoding="utf-8") if l.strip()]
     try:

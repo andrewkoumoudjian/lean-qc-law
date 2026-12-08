@@ -20,6 +20,11 @@ namespace QcLaw.Lois.I_3.Refs25
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.auteur/b/ii", some 6⟩, ⟨QcLaw.Lois.I_3.«a658», "al2/df.auteur/b/i", some 5⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.beneficiaireprivilegie/a/i", some 9⟩, ⟨QcLaw.Lois.I_3.«a752.0.14», "al1/a", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.beneficiaireprivilegie/a/i", some 9⟩, ⟨QcLaw.Lois.I_3.«a752.0.14», "al1/c", some 6⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.beneficiaireprivilegie/a/ii/2", some 12⟩, ⟨QcLaw.Lois.I_3.«a659», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.revenuaccumule/a", some 18⟩, ⟨QcLaw.Lois.I_3.«a653», "al1/a", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.revenuaccumule/a", some 18⟩, ⟨QcLaw.Lois.I_3.«a653», "al1/a.1", some 6⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.revenuaccumule/a", some 18⟩, ⟨QcLaw.Lois.I_3.«a656.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a658», "al2/df.revenuaccumule/a", some 18⟩, ⟨QcLaw.Lois.I_3.«a656.3.1», "", none⟩⟩,
@@ -414,12 +419,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a691.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a688», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a691.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a688.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a691.2», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a692.5», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a692», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a688», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a692», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a688.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a692», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a692», "al2", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a692», "al2", some 1⟩, ⟨QcLaw.Lois.I_3.«a692», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a692», "al2/b", some 3⟩, ⟨QcLaw.Lois.I_3.«a785.2», "al1/b/i", some 6⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a692», "al2/b", some 3⟩, ⟨QcLaw.Lois.I_3.«a785.2», "al1/b/iii", some 8⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a692», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a688», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs25

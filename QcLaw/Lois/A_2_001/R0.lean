@@ -8,6 +8,9 @@ import QcLaw.Lois.I_8_3.S0
 import QcLaw.Lois.M_28.S0
 import QcLaw.Lois.Q_2.S0
 import QcLaw.Lois.Q_2.S1
+import QcLaw.Regl.Q_2_R_17_1.S0
+import QcLaw.Regl.Q_2_R_17_1.S1
+import QcLaw.Regl.Q_2_R_23_1.S0
 
 /-! References read from the French words of A-2.001, each to a provision that exists and is in force. -/
 
@@ -74,6 +77,8 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_2_001.«a18», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a16», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a18», "al2", some 3⟩, ⟨QcLaw.Lois.E_25.«a38», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a19», "al1", some 0⟩, ⟨QcLaw.Lois.M_28.«a9», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a23», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_17_1.«a3», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a23», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_17_1.«a4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a24», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a30», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a24», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a27», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a24», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a34», "", none⟩⟩,
@@ -90,7 +95,11 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_2_001.«a27», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a24», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a28», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a24», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a28», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a23», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a28», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_17_1.«a41», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a29», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a28», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a30», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_17_1.«a14», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a30», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_17_1.«a42», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a30», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_17_1.«a44», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a30», "al2", some 1⟩, ⟨QcLaw.Lois.Q_2.«a22», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a30», "al2", some 1⟩, ⟨QcLaw.Lois.Q_2.«a30», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a32», "al2", some 3⟩, ⟨QcLaw.Lois.A_2_001.«a32», "al1", some 0⟩⟩,
@@ -121,6 +130,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_2_001.«a40», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a39», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a41», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a57», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a41», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a31.1», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a41», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a42», "al1/1", some 1⟩, ⟨QcLaw.Lois.Q_2.«a6.6», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a42», "al1/3", some 3⟩, ⟨QcLaw.Lois.Q_2.«a31.3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a42», "al1/3", some 3⟩, ⟨QcLaw.Lois.A_2_001.«a52», "", none⟩⟩,
@@ -150,15 +160,23 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.A_2_001.«a51», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a31.3.5», "al4", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a51», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a31.3.5», "al5", some 4⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a51», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a31.3.5», "al6", some 8⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a52», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a5», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a52», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a31.3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a52», "al1/1", some 1⟩, ⟨QcLaw.Lois.A_2_001.«a52», "al1/1", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a52», "al1/1", some 1⟩, ⟨QcLaw.Lois.A_2_001.«a52», "al1/3", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a52», "al1/1", some 1⟩, ⟨QcLaw.Lois.A_2_001.«a52», "al1/5", some 5⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a52», "al2", some 7⟩, ⟨QcLaw.Lois.A_2_001.«a52», "al1/3", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a52», "al2", some 7⟩, ⟨QcLaw.Lois.A_2_001.«a52», "al1/5", some 5⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a53», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a9», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a53», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a43», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a54», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a18», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a54», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a45», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a55», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a19», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a55», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a19», "al2", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a56», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a14», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a56», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a15», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a57», "al1", some 0⟩, ⟨QcLaw.Lois.Q_2.«a31.1», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.A_2_001.«a57», "al1", some 0⟩, ⟨QcLaw.Regl.Q_2_R_23_1.«a2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a57», "al2", some 1⟩, ⟨QcLaw.Lois.Q_2.«a22», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a57», "al2", some 1⟩, ⟨QcLaw.Lois.Q_2.«a30», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.A_2_001.«a62», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_001.«a61», "", none⟩⟩,

@@ -1,17 +1,18 @@
 """Pack the untriaged reference candidates into batches for a reading.
 
-    python3 triage_prep.py <build dir> [batch size]
+    python3 triage_prep.py <build dir> <round> [batch size]
 
-Reads build/untriaged.jsonl (gen_faults.py) and the parsed chapters; writes build/triage/in/batch_NNN.jsonl, one
+Reads build/untriaged.jsonl (gen_faults.py) and the parsed chapters; writes build/triage/<round>/in/batch_NNN.jsonl, one
 candidate a line, with what a reader needs to judge it (docs/TRIAGE.md): the citing words, the words cited, and the
-target article's status, structure and words. The judgments go to build/triage/out/batch_NNN.jsonl and are merged by
+target article's status, structure and words. The judgments go to build/triage/<round>/out/batch_NNN.jsonl and are merged by
 triage_merge.py into build/triage.jsonl.
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 B = Path(sys.argv[1])
-N = int(sys.argv[2]) if len(sys.argv) > 2 else 120
+R = B / "triage" / sys.argv[2]
+N = int(sys.argv[3]) if len(sys.argv) > 3 else 120
 docs = {}
 
 
@@ -40,8 +41,11 @@ for ln in open(B / "untriaged.jsonl", encoding="utf-8"):
         "target_chapter_title": td["title"] if td else "",
         "target_chapter_status": {"J": "current", "A": "repealed", "R": "replaced"}.get(td["doc_status"], "?") if td else "",
     }
-    if c["kind"] == "dangling-article":
-        nums = sorted(td["by"], key=lambda n: [int(x) if x.isdigit() else x for x in n.replace(".", " . ").split()])
+    if c["kind"].startswith("authority"):
+        item["enabling_note"] = c["words"]
+        item["regulation_status"] = "in force (current)"
+    if c["kind"] == "dangling-article" or (c["kind"] == "authority-missing" and not t.get("path")):
+        nums = sorted(td["by"], key=lambda n: [(0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"(\d+)", n) if x])
         near = [n for n in nums if n.split(".")[0] == t["art"].split(".")[0]][:20]
         item["target_article_exists"] = False
         item["articles_nearby"] = near
@@ -51,12 +55,14 @@ for ln in open(B / "untriaged.jsonl", encoding="utf-8"):
         item["target_words"] = " | ".join(f"{p}: {w}" for p, w in ts["words"].items())[:1800] or ts.get("own", "")[:600]
         item["target_history"] = ts["hist"][-4:]
     out.append(item)
-(B / "triage/in").mkdir(parents=True, exist_ok=True)
-(B / "triage/out").mkdir(parents=True, exist_ok=True)
-for old in (B / "triage/in").glob("*.jsonl"):
+if (R / "out").exists() and any((R / "out").iterdir()):
+    sys.exit(f"{R}/out already has judgments: use a new round")
+(R / "in").mkdir(parents=True, exist_ok=True)
+(R / "out").mkdir(parents=True, exist_ok=True)
+for old in (R / "in").glob("*.jsonl"):
     old.unlink()
 for k in range(0, len(out), N):
-    with open(B / f"triage/in/batch_{k // N:03d}.jsonl", "w", encoding="utf-8") as f:
+    with open(R / f"in/batch_{k // N:03d}.jsonl", "w", encoding="utf-8") as f:
         for x in out[k:k + N]:
             f.write(json.dumps(x, ensure_ascii=False) + "\n")
 print(f"{len(out)} candidates in {(len(out) + N - 1) // N} batches")

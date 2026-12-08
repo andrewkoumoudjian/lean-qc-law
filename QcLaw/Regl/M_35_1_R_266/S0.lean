@@ -1,0 +1,31 @@
+import QcLaw.Kernel.Basic
+import QcLaw.Kernel.Index
+
+namespace QcLaw.Regl.M_35_1_R_266
+open QcLaw
+
+noncomputable def «a1» : Sec := ⟨"/qc/rc/M-35.1,R.266/a1", .replaced, [("al1", .replaced), ("al1/a", .replaced), ("al1/b", .replaced), ("al1/c", .replaced)], []⟩
+noncomputable def «a10» : Sec := ⟨"/qc/rc/M-35.1,R.266/a10", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a11» : Sec := ⟨"/qc/rc/M-35.1,R.266/a11", .replaced, [("al1", .replaced), ("al2", .replaced)], []⟩
+noncomputable def «a12» : Sec := ⟨"/qc/rc/M-35.1,R.266/a12", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a13» : Sec := ⟨"/qc/rc/M-35.1,R.266/a13", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a14» : Sec := ⟨"/qc/rc/M-35.1,R.266/a14", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a15» : Sec := ⟨"/qc/rc/M-35.1,R.266/a15", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a16» : Sec := ⟨"/qc/rc/M-35.1,R.266/a16", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a17» : Sec := ⟨"/qc/rc/M-35.1,R.266/a17", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a18» : Sec := ⟨"/qc/rc/M-35.1,R.266/a18", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a2» : Sec := ⟨"/qc/rc/M-35.1,R.266/a2", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a3» : Sec := ⟨"/qc/rc/M-35.1,R.266/a3", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a4» : Sec := ⟨"/qc/rc/M-35.1,R.266/a4", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a5» : Sec := ⟨"/qc/rc/M-35.1,R.266/a5", .replaced, [("al1", .replaced), ("al2", .replaced)], []⟩
+noncomputable def «a6» : Sec := ⟨"/qc/rc/M-35.1,R.266/a6", .replaced, [("al1", .replaced), ("al2", .replaced)], []⟩
+noncomputable def «a7» : Sec := ⟨"/qc/rc/M-35.1,R.266/a7", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a8» : Sec := ⟨"/qc/rc/M-35.1,R.266/a8", .replaced, [("al1", .replaced)], []⟩
+noncomputable def «a9» : Sec := ⟨"/qc/rc/M-35.1,R.266/a9", .replaced, [("al1", .replaced)], []⟩
+
+/-- This file's part of the index of M-35.1,R.266. -/
+noncomputable def index0 : IndexPart := ⟨false, "/qc/rc/M-35.1,R.266/a", "", "",
+  [«a1», «a10», «a11», «a12», «a13», «a14», «a15», «a16», «a17», «a18», «a2», «a3», «a4», «a5», «a6», «a7», «a8», «a9»],
+  [⟨"1", ["1"]⟩, ⟨"10", ["10"]⟩, ⟨"11", ["11"]⟩, ⟨"12", ["12"]⟩, ⟨"13", ["13"]⟩, ⟨"14", ["14"]⟩, ⟨"15", ["15"]⟩, ⟨"16", ["16"]⟩, ⟨"17", ["17"]⟩, ⟨"18", ["18"]⟩, ⟨"2", ["2"]⟩, ⟨"3", ["3"]⟩, ⟨"4", ["4"]⟩, ⟨"5", ["5"]⟩, ⟨"6", ["6"]⟩, ⟨"7", ["7"]⟩, ⟨"8", ["8"]⟩, ⟨"9", ["9"]⟩], by decide +kernel⟩
+
+end QcLaw.Regl.M_35_1_R_266

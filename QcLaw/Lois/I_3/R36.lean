@@ -21,6 +21,12 @@ namespace QcLaw.Lois.I_3.Refs36
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.3», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.3», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.4», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.5», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.4.2», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.3», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a771.2.1.6», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a771.2.1.4.2», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a771.1», "al1", some 0⟩⟩,
@@ -414,13 +420,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a772.11», "al2/b/i", some 13⟩, ⟨QcLaw.Lois.I_3.«a725», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a772.11», "al2/b/ii", some 14⟩, ⟨QcLaw.Lois.I_3.«a488», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a772.12», "al1/b", some 2⟩, ⟨QcLaw.Lois.I_3.«a772.6», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a772.12», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1/c", some 3⟩, ⟨QcLaw.Lois.I_3.«a549», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1/c", some 3⟩, ⟨QcLaw.Lois.I_3.«a544», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1/c", some 3⟩, ⟨QcLaw.Lois.I_3.«a544», "al1/5", some 9⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1/d", some 4⟩, ⟨QcLaw.Lois.I_3.«a556», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1/d", some 4⟩, ⟨QcLaw.Lois.I_3.«a772.13», "al1/f/i", some 7⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1/d", some 4⟩, ⟨QcLaw.Lois.I_3.«a564.5», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a772.13», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a772.12», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs36

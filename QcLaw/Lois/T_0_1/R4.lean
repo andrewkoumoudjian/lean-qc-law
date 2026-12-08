@@ -12,6 +12,7 @@ namespace QcLaw.Lois.T_0_1.Refs4
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.T_0_1.«a297», "al1/df.associe", some 1⟩, ⟨QcLaw.Lois.T_0_1.«a295», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a297.0.1», "al1/1/c", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a297.0.1», "al1/1/b", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a297.0.2.1», "al2", some 1⟩, ⟨QcLaw.Lois.T_0_1.«a297.0.2.1», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a297.0.2.1», "al3", some 2⟩, ⟨QcLaw.Lois.T_0_1.«a297.0.2.1», "al1", some 0⟩⟩,
@@ -410,8 +411,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.T_0_1.«a327.2.1», "al1/1/a", some 2⟩, ⟨QcLaw.Lois.T_0_1.«a327.1», "al1/1/a", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a327.2.1», "al1/1/a", some 2⟩, ⟨QcLaw.Lois.T_0_1.«a327.1», "al1/1/c", some 4⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a327.2.1», "al1/1/b", some 3⟩, ⟨QcLaw.Lois.T_0_1.«a327.1», "al1/1/d", some 5⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a327.2.1», "al1/2", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a327.1», "al1/2", some 8⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a327.2.1», "al1/2", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a327.2», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.T_0_1.«a327.2.1», "al1/2", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a327.1», "al1/2", some 8⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.T_0_1.Refs4

@@ -13,6 +13,7 @@ import QcLaw.Lois.I_3.S20
 import QcLaw.Lois.I_3.S8
 import QcLaw.Lois.I_3.S9
 import QcLaw.Lois.I_4.S0
+import QcLaw.Regl.I_3_R_1.S1
 
 /-! References read from the French words of I-3, each to a provision that exists and is in force. -/
 
@@ -20,6 +21,11 @@ namespace QcLaw.Lois.I_3.Refs14
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a339.0.1», "al1/b", some 2⟩, ⟨QcLaw.Lois.I_3.«a737.22.0.4.7», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a339.0.1», "al1/b", some 2⟩, ⟨QcLaw.Lois.I_3.«a737.22.0.7», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a339.0.1», "al1/b", some 2⟩, ⟨QcLaw.Lois.I_3.«a737.22.0.10», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a339.5», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a310», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a339.5», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a317», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a339.5», "al1/b/ii", some 4⟩, ⟨QcLaw.Lois.I_3.«a310», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a339.5», "al1/b/ii", some 4⟩, ⟨QcLaw.Lois.I_3.«a312», "al1/c.2", some 13⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a339.5», "al1/b/ii", some 4⟩, ⟨QcLaw.Lois.I_3.«a317», "", none⟩⟩,
@@ -130,9 +136,9 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a350.3.1», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a82», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a350.3.1», "al1/b", some 2⟩, ⟨QcLaw.Lois.I_3.«a752.0.11», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a350.3.1», "al1/d", some 4⟩, ⟨QcLaw.Lois.I_3.«a350.3.1», "al1/c", some 3⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a350.3.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a350», "al1/a", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a350.3.2», "al1", some 0⟩, ⟨QcLaw.Regl.I_3_R_1.«a350.2r4», "al1/a", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a350.3.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a350.2», "al1/a", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a350.3.3», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a350», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a350.3.3», "al1", some 0⟩, ⟨QcLaw.Regl.I_3_R_1.«a350.2r4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a350.4», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a350.2», "al1/b/ii", some 4⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a350.4», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a421.2», "al1/d.1", some 5⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a350.4», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a42», "al1/a/i", some 2⟩⟩,
@@ -414,12 +420,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a395», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a397», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a408», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a410», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a418.1.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a418.1.2», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a418.2», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a418.4», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a359.19», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a359.2», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a359.18», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a410», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs14

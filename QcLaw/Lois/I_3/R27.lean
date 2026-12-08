@@ -18,6 +18,11 @@ namespace QcLaw.Lois.I_3.Refs27
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b/i", some 8⟩, ⟨QcLaw.Lois.I_3.«a49.4», "al2", some 9⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b/iii", some 13⟩, ⟨QcLaw.Lois.I_3.«a49.4», "al3", some 10⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b/iv", some 14⟩, ⟨QcLaw.Lois.I_3.«a49.4», "al1/b", some 8⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b/iv", some 14⟩, ⟨QcLaw.Lois.I_3.«a49.4», "al3", some 10⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b/iv", some 14⟩, ⟨QcLaw.Lois.I_3.«a49.4», "al2", some 9⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b.1", some 15⟩, ⟨QcLaw.Lois.I_3.«a51», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b.1", some 15⟩, ⟨QcLaw.Lois.I_3.«a52.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a725.2», "al1/b.1/i", some 16⟩, ⟨QcLaw.Lois.I_3.«a646», "al2", some 1⟩⟩,
@@ -412,12 +417,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/ii/2", some 23⟩, ⟨QcLaw.Lois.I_3.«a147.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/ii/2", some 23⟩, ⟨QcLaw.Lois.I_3.«a176.3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iii/2", some 26⟩, ⟨QcLaw.Lois.I_3.«a733.0.0.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iv", some 27⟩, ⟨QcLaw.Lois.I_3.«a371», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iv", some 27⟩, ⟨QcLaw.Lois.I_3.«a401», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iv", some 27⟩, ⟨QcLaw.Lois.I_3.«a413», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iv", some 27⟩, ⟨QcLaw.Lois.I_3.«a414», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iv", some 27⟩, ⟨QcLaw.Lois.I_3.«a418.1.10», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iv", some 27⟩, ⟨QcLaw.Lois.I_3.«a418.7», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a726.6», "al1/a.2/df.fraisdeplacement/iv", some 27⟩, ⟨QcLaw.Lois.I_3.«a371», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs27

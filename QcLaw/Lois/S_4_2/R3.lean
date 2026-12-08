@@ -127,7 +127,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.S_4_2.«a555», "al1", some 0⟩, ⟨QcLaw.Lois.S_4_2.«a554», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_4_2.«a555», "al1", some 0⟩, ⟨QcLaw.Lois.S_4_2.«a619.54», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_4_2.«a555», "al1", some 0⟩, ⟨QcLaw.Lois.S_4_2.«a619.60», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.S_4_2.«a581», "al1", some 0⟩, ⟨QcLaw.Lois.S_4_2.«a5», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_4_2.«a595», "al2", some 1⟩, ⟨QcLaw.Lois.S_4_2.«a339», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_4_2.«a596», "al1", some 0⟩, ⟨QcLaw.Lois.S_4_2.«a119», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.S_4_2.«a596», "al1", some 0⟩, ⟨QcLaw.Lois.S_4_2.«a125», "", none⟩⟩,

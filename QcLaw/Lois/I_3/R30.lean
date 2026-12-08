@@ -21,6 +21,11 @@ namespace QcLaw.Lois.I_3.Refs30
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al6", some 34⟩, ⟨QcLaw.Lois.I_3.«a737.18.17.6», "al5/b/i", some 21⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al6", some 34⟩, ⟨QcLaw.Lois.I_3.«a737.18.17.6», "al5/d/i", some 25⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al6", some 34⟩, ⟨QcLaw.Lois.I_3.«a771.0.2.3.1», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al6", some 34⟩, ⟨QcLaw.Lois.I_3.«a771.0.2.4», "al1/c", some 11⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al7/a", some 36⟩, ⟨QcLaw.Lois.I_3.«a737.18.17.5», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al7/a", some 36⟩, ⟨QcLaw.Lois.I_3.«a733.0.5.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al7/b", some 37⟩, ⟨QcLaw.Lois.I_3.«a737.18.17.5», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a737.18.17.6», "al8", some 38⟩, ⟨QcLaw.Lois.I_3.«a737.18.17.6», "al5/e", some 27⟩⟩,
@@ -415,12 +420,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al1/b/i", some 3⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al1/b", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al1/b/ii", some 4⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al1/b/i", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al2", some 5⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al5", some 12⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al2", some 5⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al2/b", some 7⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al2/b", some 7⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al2/a", some 6⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al2/b", some 7⟩, ⟨QcLaw.Lois.I_3.«a737.19», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al2/b", some 7⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al1/b/i", some 3⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al3", some 8⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al3", some 8⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al2", some 5⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a737.20.1», "al2", some 5⟩, ⟨QcLaw.Lois.I_3.«a737.20.1», "al2/b", some 7⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs30

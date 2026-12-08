@@ -37,6 +37,7 @@ namespace QcLaw.Lois.C_19.Refs1
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.C_19.«a487.1», "al3/2", some 4⟩, ⟨QcLaw.Lois.F_2_1.«a263», "al1/2", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a487.2», "al2", some 1⟩, ⟨QcLaw.Lois.F_2_1.«a244.29», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a487.2», "al2", some 1⟩, ⟨QcLaw.Lois.C_19.«a487.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a488.0.1», "al1", some 0⟩, ⟨QcLaw.Lois.C_24_2.«a10», "", none⟩⟩,
@@ -169,7 +170,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.C_19.«a569», "al1/5", some 12⟩, ⟨QcLaw.Lois.C_25_01.«a535», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a569», "al1/5/a", some 13⟩, ⟨QcLaw.Lois.C_19.«a569», "al1/1.1", some 6⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a569», "al1/5/b", some 14⟩, ⟨QcLaw.Lois.C_19.«a569», "al1/3", some 9⟩⟩,
-  ⟨⟨QcLaw.Lois.C_19.«a569», "al1/5/b", some 14⟩, ⟨QcLaw.Lois.C_19.«a12», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a569», "al1/5/c", some 15⟩, ⟨QcLaw.Lois.C_19.«a569», "al1/4.1", some 11⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a569.2», "al2", some 1⟩, ⟨QcLaw.Lois.F_2_1.«a244.4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_19.«a569.2», "al3", some 2⟩, ⟨QcLaw.Lois.F_2_1.«a244.4», "", none⟩⟩,

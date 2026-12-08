@@ -1,3 +1,5 @@
+import QcLaw.Faults.AuthorityInactive
+import QcLaw.Faults.AuthorityMissing
 import QcLaw.Faults.DanglingRef
 import QcLaw.Faults.Dormant
 import QcLaw.Faults.RefToInactive

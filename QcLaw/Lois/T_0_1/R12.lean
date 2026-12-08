@@ -14,7 +14,6 @@ namespace QcLaw.Lois.T_0_1.Refs12
 open QcLaw
 
 noncomputable def refs : List Ref := [
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.26.1», "al3", some 2⟩, ⟨QcLaw.Lois.T_0_1.«a541.26.1», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.27», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.25», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.27», "al2", some 1⟩, ⟨QcLaw.Lois.T_0_1.«a541.24», "al1/1", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.27», "al2", some 1⟩, ⟨QcLaw.Lois.T_0_1.«a541.24», "al1/2.1", some 3⟩⟩,
@@ -45,8 +44,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.2», "al2/df.boissonsalcooliquescarburant", some 3⟩, ⟨QcLaw.Lois.T_1.«a1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.2», "al4/df.fournituretaxableapportee", some 6⟩, ⟨QcLaw.Lois.T_0_1.«a18», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.2», "al4/df.fournituretaxableapportee", some 6⟩, ⟨QcLaw.Lois.T_0_1.«a18.0.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.2», "al7/df.textedebande", some 12⟩, ⟨QcLaw.Lois.T_0_1.«a10», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.3», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a12», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.4», "al1/2", some 2⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.5», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.5», "al1/1", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.5», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.5», "al1/2", some 7⟩⟩,
@@ -69,7 +66,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/1/a", some 2⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.10», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/1/b", some 3⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.11», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/1/c", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.12», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/2/a", some 6⟩, ⟨QcLaw.Lois.T_0_1.«a10», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/2/a", some 6⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/1/a", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/2/a", some 6⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/1/b", some 3⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.8», "al1/2/a", some 6⟩, ⟨QcLaw.Lois.T_0_1.«a16», "", none⟩⟩,
@@ -101,12 +97,11 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.12», "al1/4/a", some 7⟩, ⟨QcLaw.Lois.T_0_1.«a473», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.12», "al1/4/a", some 7⟩, ⟨QcLaw.Lois.T_0_1.«a17», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.12», "al1/4/b", some 8⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.12», "al1/4/a", some 7⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.12», "al3/1", some 13⟩, ⟨QcLaw.Lois.T_0_1.«a17», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.12», "al3/2/b", some 16⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.12», "al3/2/a", some 15⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.12», "al2/1", some 12⟩, ⟨QcLaw.Lois.T_0_1.«a17», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.12», "al2/2/b", some 15⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.12», "al2/2/a", some 14⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.13», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.4», "al1/2", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.13», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.1», "al1/2", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.13», "al1/1", some 1⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.14», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.13», "al1/2/a", some 3⟩, ⟨QcLaw.Lois.T_0_1.«a10», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.13», "al1/2/a", some 3⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.13», "al1/1", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.13», "al1/2/c", some 5⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.17», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.14», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.18», "", none⟩⟩,
@@ -115,7 +110,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.1», "al1/3", some 4⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.1», "al1/6", some 7⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1/2", some 2⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.18», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1/3/a", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a10», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1/3/a", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1/1", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1/3/c", some 6⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.17», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a541.47.15», "al2", some 8⟩, ⟨QcLaw.Lois.T_0_1.«a541.47.15», "al1/3/a", some 4⟩⟩,
@@ -413,7 +407,13 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.T_0_1.«a670.33», "al2/2", some 3⟩, ⟨QcLaw.Lois.T_0_1.«a378.6», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a670.33», "al2/3", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a16», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.T_0_1.«a670.33», "al3", some 5⟩, ⟨QcLaw.Lois.T_0_1.«a670.33», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.T_0_1.«a670.33», "al3", some 5⟩, ⟨QcLaw.Lois.T_0_1.«a670.4», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.T_0_1.«a670.33», "al3", some 5⟩, ⟨QcLaw.Lois.T_0_1.«a670.4», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a670.34», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a670.41», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a670.34», "al1", some 0⟩, ⟨QcLaw.Lois.T_0_1.«a670.35», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a670.34», "al1/3", some 3⟩, ⟨QcLaw.Lois.T_0_1.«a16», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a670.34», "al1/4", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a383», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a670.34», "al1/4", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a388», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.T_0_1.«a670.34», "al1/4", some 4⟩, ⟨QcLaw.Lois.T_0_1.«a389», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.T_0_1.Refs12

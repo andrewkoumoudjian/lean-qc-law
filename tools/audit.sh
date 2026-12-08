@@ -9,7 +9,10 @@ if grep -rnE '\bsorry\b|native_decide|^\s*axiom\s|implemented_by|@\[extern' --in
 fi
 echo "no sorry, native_decide, axiom, implemented_by or extern in $(find QcLaw -name '*.lean' | wc -l) files"
 imports=""; prints=""
-for f in $(ls QcLaw/Lois/*/R0.lean QcLaw/Lois/*/Index.lean QcLaw/Faults/*.lean 2>/dev/null | head -4); do
+# one file of each layer: statute references, a statute index, regulation references, enabling authority; every fault
+# file
+for f in $( (ls QcLaw/Lois/*/R0.lean | head -1; ls QcLaw/Lois/*/Index.lean | head -1; ls QcLaw/Regl/*/R0.lean | head -1;
+             ls QcLaw/Authority/*.lean | head -1; ls QcLaw/Faults/*.lean) 2>/dev/null); do
   ns=$(grep -m1 '^namespace ' "$f" | cut -d' ' -f2)
   th=$(grep -m1 -oE '^theorem [A-Za-z0-9_]+' "$f" | cut -d' ' -f2)
   m=$(echo "${f%.lean}" | tr / .)

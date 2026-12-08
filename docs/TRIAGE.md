@@ -40,6 +40,33 @@ it). For `misread` and `intended`, leave `t` empty.
 Be strict: when unsure whether a citation is a fault, prefer `misread` or `intended` and say why. A fault must be
 something a drafter would agree needs fixing.
 
+## Regulations
+
+Regulations (ids such as `A-2.1,R.2`, "chapitre A-2.1, r. 2") are read like statutes, with three conventions:
+* "la Loi" or "le Code", with a capital and no title, is the statute the regulation was made under. The check reads it
+  that way, so a misreading there is a `misread`. Lower case "la loi" is the statute named just before, if any.
+* Articles of the tax regulations are numbered after the Act's: "350.62R17" is article 350.62R17 of the regulation,
+  not of the Act.
+* Many regulations apply standards outside the RLRQ (CSA, CAN/BNQ, ISO, "le Code national du bâtiment", European
+  directives), and the check cannot see them. A citation of an article of such a standard is a `misread`.
+
+## Enabling authority (`authority-missing`, `authority-inactive`)
+
+Every regulation carries a note under its title naming the provisions it was made under, for example
+"(chapitre S-2.1, a. 223, 1er al., par. 24)". `words` is that note and `citing` the regulation. The check found that
+the provision named does not exist or is not in force.
+
+* `fault`: the power the regulation was made under appears to be gone. The provision was repealed and nothing in the
+  statute gives the same power now, yet the regulation is still in force. Use `t` = `authorityMissing` or
+  `authorityInactive`. A regulation whose whole enabling statute is repealed or replaced belongs here, unless the
+  repealing statute visibly continues it.
+* `intended`: the note records the provision as it read when the regulation was made, and the power continues under a
+  new number or structure, or in the statute that replaced it (Interpretation Act, s. 13). Say where the power is now.
+* `misread`: the check read the note wrong.
+
+To find whether the power continues, look at the statute itself: `build/rlrq/lc/<ID>.json` has every article (`secs`,
+each with `num`, `status`, `words` and `hist`). Quote the article that carries the power now.
+
 ## After the reading
 
 `tools/triage_merge.py` checks every output batch against its input. It also merges `build/triage/manual.jsonl`: hand

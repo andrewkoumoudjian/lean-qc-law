@@ -18,6 +18,12 @@ namespace QcLaw.Lois.I_3.Refs56
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.53.20.9», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.53.20.4», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.53.20.9», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.53.20.2», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.53.20.9», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.53.20.3», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al1/df.depensedeconstructionadmissible/a/ii", some 13⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al3/a", some 56⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al1/df.depensedeconstructionadmissible/a/ii", some 13⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al3/a.1", some 57⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al1/df.depensedeconstructionadmissible/b/i", some 15⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.55», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al1/df.depensedeconstructionadmissible/b/ii", some 16⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.55», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al1/df.depensedeconstructionadmissible/c", some 17⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al1/df.depensedeconstructionadmissible/b", some 14⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.54», "al1/df.depensedeconstructionadmissible/c", some 17⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.55», "", none⟩⟩,
@@ -344,8 +350,9 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1», "al7/b.1/ii", some 129⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.1.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1», "al7/c/b", some 132⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.1.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1», "al8", some 134⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al3", some 4⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al1/b", some 2⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al4", some 8⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al2", some 3⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al2", some 3⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al1/b", some 2⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al3", some 7⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al2", some 3⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al3", some 7⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al2/b", some 5⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.1», "al1/a", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.3», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.1.4», "", none⟩⟩,
@@ -410,14 +417,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al3", some 24⟩, ⟨QcLaw.Lois.I_3.«a1175», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al3", some 24⟩, ⟨QcLaw.Lois.I_3.«a1175.19», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al3/a", some 25⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al4", some 27⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al4/c", some 30⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al2", some 21⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al4/c", some 30⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.4», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al4/c", some 30⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.4.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.2», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.1», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.1», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.2», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.1», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3.3», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al4", some 27⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.72.82.3», "al1", some 0⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs56

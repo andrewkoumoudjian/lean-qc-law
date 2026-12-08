@@ -20,6 +20,12 @@ namespace QcLaw.Lois.I_3.Refs38
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.I_3.«a776.1.18.9», "al1/df.aidenongouvernementale", some 2⟩, ⟨QcLaw.Lois.I_3.«a1029.6.0.0.1», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.1.18.9», "al1/df.depensedemain", some 3⟩, ⟨QcLaw.Lois.I_3.«a1029.8.36.0.3.18», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.1.18.9», "al1/df.partieinutiliseeducreditdimpot", some 4⟩, ⟨QcLaw.Lois.I_3.«a776.1.18.10», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.1.18.9», "al1/df.partieinutiliseeducreditdimpot", some 4⟩, ⟨QcLaw.Lois.I_3.«a776.1.18.11», "al2", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.1.18.10», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a776.1.18.11», "al2", some 1⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a776.1.18.10», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a776.1.18.10», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.1.18.10», "al2", some 1⟩, ⟨QcLaw.Lois.I_3.«a776.1.18.10», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.1.18.12», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a776.1.18.11», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.1.18.12», "al2", some 1⟩, ⟨QcLaw.Lois.I_3.«a776.1.18.11», "", none⟩⟩,
@@ -413,13 +419,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a776.43», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a776.42», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.43», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a22», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a776.43», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a25», "al2", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a776.43», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a26», "al2", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a776.43», "al2", some 1⟩, ⟨QcLaw.Lois.I_3.«a776.42», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a776.43», "al3", some 2⟩, ⟨QcLaw.Lois.I_3.«a776.46», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a776.42», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a429», "al2", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a681», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a776.45», "al1/a", some 1⟩, ⟨QcLaw.Lois.I_3.«a782», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.I_3.«a776.43», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a26», "al2", some 1⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.I_3.Refs38

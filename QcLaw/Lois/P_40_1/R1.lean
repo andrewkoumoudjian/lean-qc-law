@@ -14,10 +14,6 @@ namespace QcLaw.Lois.P_40_1.Refs1
 open QcLaw
 
 noncomputable def refs : List Ref := [
-  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/c", some 4⟩, ⟨QcLaw.Lois.P_40_1.«a164», "al2", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/c", some 4⟩, ⟨QcLaw.Lois.P_40_1.«a164», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/d", some 5⟩, ⟨QcLaw.Lois.P_40_1.«a228.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/e", some 6⟩, ⟨QcLaw.Lois.P_40_1.«a38.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/e", some 6⟩, ⟨QcLaw.Lois.P_40_1.«a159», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/e", some 6⟩, ⟨QcLaw.Lois.P_40_1.«a164», "al2", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.P_40_1.«a228.3», "al2/e", some 6⟩, ⟨QcLaw.Lois.P_40_1.«a228.2», "", none⟩⟩,

@@ -89,6 +89,113 @@ def ref_text(r):
     return out
 
 
+def _text_block(e):
+    return e.tag == "Provision" and e.get("format-ref") == "text" and "pv-nb" in (e.get("Code") or "")
+
+
+def _formula(e):
+    """A text with no lower-case letter: a formula ("A - B + C.", "[(A − B) × C × (D/E)] − F + G.") or a heading inside
+    the article ("CAS DIVERS", "ACTIONS D'UNE SOCIÉTÉ"); neither is an alinéa."""
+    w = " ".join("".join(e.itertext()).split())
+    return bool(w) and not re.search(r"[a-zà-ÿœ]", w)
+
+
+def _definition(e):
+    """A text that opens with the term it defines ("<DefinedTerm>banque</DefinedTerm>: une banque..."): an entry of a
+    list of definitions, not an alinéa."""
+    t = e.find("Text")
+    return t is not None and not (t.text or "").strip() and len(t) and t[0].tag == "DefinedTerm"
+
+
+def _plabel(e):
+    """The designation of a Paragraph ("f", "3", "e.1"), from its code."""
+    toks = TOKEN.findall(e.get("Code") or "")
+    return toks[-1][1].replace("_", ".") if toks else ""
+
+
+def _follows(a, b):
+    """Designation b comes right after a in one list: e -> f, e -> e.1, 3 -> 4, 3 -> 3.1, 3.1 -> 4."""
+    a0, b0 = a.split(".")[0], b.split(".")[0]
+    if b.startswith(a + ".") or (a0 == b0 and b > a):
+        return True
+    if a0.isdigit() and b0.isdigit():
+        return int(b0) == int(a0) + 1
+    return len(a0) == len(b0) == 1 and a0.isalpha() and ord(b0) == ord(a0) + 1
+
+
+def _formula_only(ss):
+    """A Subsection that holds only a formula (no lower-case letter, no paragraph): part of the alinéa before it."""
+    txt = " ".join(" ".join("".join(x.itertext()).split()) for x in ss if x.tag in ("Text", "Provision"))
+    return bool(txt.strip()) and not re.search(r"[a-zà-ÿœ]", txt) and not any(x.tag == "Paragraph" for x in ss)
+
+
+def split_alineas(root):
+    """Make every alinéa one Subsection, as the text counts them. The publisher's Subsections do not always match:
+
+    * several alinéas in one Subsection, as unnumbered text provisions (`pv-nb`, format "text") after a first text or
+      a table: "Il doit s'assurer notamment:" then 1°, 2°... is the second alinéa of C-4.1 s. 168, and Q-2, r. 4.1,
+      s. 65 counts the text after each table as an alinéa ("un appareil visé au troisième alinéa"). Each such text,
+      with what follows it up to the next, becomes a Subsection of its own. Not so: a table (it stays with the alinéa
+      before it), a text with no lower-case letter (a formula, "A - B + C.", or a heading), an entry of a list of
+      definitions, a text that follows a text ending with ":" (what that text introduces), or a text inside a list
+      whose numbering goes on after it (D-2 s. 22: a to e, a text, then f to m);
+    * a Subsection that holds only a formula, which belongs to the alinéa before it ("Dans la formule prévue au
+      premier alinéa" is then the second).
+
+    The Subsections of the article are numbered again in order, and the codes below them follow. Returns the numbers
+    of the articles re-cut."""
+    recut = set()
+    for sec in root.iter("Section"):
+        subs = [c for c in sec if c.tag == "Subsection"]
+        if not any(sum(1 for c in ss if c.tag == "Text" or _text_block(c)) > 1 for ss in subs) \
+                and not any(_formula_only(ss) for ss in subs[1:]):
+            continue
+        new = []          # [(Subsection, [(child, old Subsection code)])]
+        for k, ss in enumerate(subs):
+            old = ss.get("Code") or ""
+            if k and new and _formula_only(ss):
+                new[-1][1].extend((ch, old) for ch in list(ss))
+                continue
+            cur, seen, last, prevp = (ss.attrib, []), False, None, None
+            kids = list(ss)
+            for n, ch in enumerate(kids):
+                blank = not " ".join("".join(ch.itertext()).split())
+                nextp = next((_plabel(x) for x in kids[n + 1:] if x.tag == "Paragraph"), None)
+                inside_list = prevp is not None and nextp is not None and _follows(prevp, nextp)
+                if _text_block(ch) and seen and not _definition(ch) and not _formula(ch) and not inside_list \
+                        and not (last is not None and last.endswith(":")):
+                    new.append(cur)
+                    cur = (ss.attrib, [])
+                if ch.tag == "Text" or _text_block(ch):
+                    seen = True
+                if not blank and ch.tag not in ("HistoricalNote", "Label"):
+                    last = " ".join("".join(ch.itertext()).split()) if (ch.tag == "Text" or _text_block(ch)) else ""
+                if ch.tag == "Paragraph":
+                    prevp = _plabel(ch)
+                cur[1].append((ch, old))
+            new.append(cur)
+        if len(new) == len(subs):
+            continue
+        cp = code_path(sec.get("Code"))
+        if cp:
+            recut.add(cp[0])
+        at = list(sec).index(subs[0])
+        for ss in subs:
+            sec.remove(ss)
+        base = sec.get("Code") or ""
+        for k, (attrib, children) in enumerate(new, 1):
+            ss = ET.Element("Subsection", dict(attrib))
+            ss.set("Code", f"{base}-ss:{k}")
+            for ch, old in children:
+                for e in ch.iter():
+                    c = e.get("Code")
+                    if c and old and c.startswith(old + "-"):
+                        e.set("Code", f"{base}-ss:{k}" + c[len(old):])
+                ss.append(ch)
+            sec.insert(at + k - 1, ss)
+    return recut
+
+
 def date_status(v, asof):
     if not v:
         return None
@@ -103,7 +210,7 @@ def statuses(path):
     for ln in open(path, encoding="utf-8-sig"):
         f = [x.strip().strip('"') for x in ln.split('", "')]
         if len(f) >= 4:
-            out[f[0]] = {"status": f[2], "asof": int(f[3]), "label": f[1]}
+            out[f[0].replace(" ", "")] = {"status": f[2], "asof": int(f[3]), "label": f[1]}
     return out
 
 
@@ -200,6 +307,7 @@ def main():
             asof = info["asof"] or 20261015
             fr = ET.fromstring(z.read(langs["FR"]))
             en = ET.fromstring(z.read(langs["EN"])) if "EN" in langs else None
+            recut = split_alineas(fr) | (split_alineas(en) if en is not None else set())
             title = " ".join("".join(fr.find(".//Identification/LongTitle").itertext()).split()) \
                 if fr.find(".//Identification/LongTitle") is not None else ""
             secs = parse_fr(fr, asof)
@@ -212,6 +320,8 @@ def main():
             enmap = parse_en(en) if en is not None else {}
             for s in secs:
                 s["en"] = enmap.get(s["num"], [])
+                if s["num"] in recut:
+                    s["recut"] = True       # alinéas re-cut from text blocks: the versions are not compared
             en_only = sorted(set(enmap) - {s["num"] for s in secs})
             enabling = None
             ei = fr.find(".//EnablingIdentification")

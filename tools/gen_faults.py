@@ -22,6 +22,7 @@ from pathlib import Path
 B, L = Path(sys.argv[1]), Path(sys.argv[2])
 DORMANT_YEARS = 10
 KIND = {"dangling-article": "danglingRef", "dangling-sub": "danglingRef", "ref-to-inactive": "refToInactive",
+        "authority-missing": "authorityMissing", "authority-inactive": "authorityInactive",
         "version-missing": "versionMissing", "dormant": "dormant"}
 RECORD = {"dormant", "version-missing"}
 # Judged faults held apart, not counted: the consolidated text cannot settle them. The Taxation Act's repeals mostly
@@ -53,8 +54,10 @@ def status(doc, num):
 def reclass(c):
     """A subdivision of a repealed article does not exist: the citation is of a repealed provision."""
     tg = c["target"]
-    if c["kind"] == "dangling-sub" and status(tg["doc"], tg["art"]) not in (None, "inForce"):
-        c["kind"], c["target_status"], c["whole_article"] = "ref-to-inactive", status(tg["doc"], tg["art"]), True
+    if c["kind"] in ("dangling-sub", "authority-missing") and tg.get("path") \
+            and status(tg["doc"], tg["art"]) not in (None, "inForce"):
+        c["kind"] = "ref-to-inactive" if c["kind"] == "dangling-sub" else "authority-inactive"
+        c["target_status"], c["whole_article"] = status(tg["doc"], tg["art"]), True
 
 
 def held_why(c):
@@ -81,6 +84,11 @@ def lit(s):
 def loc(doc, num, path):
     m, name, paths = index[doc][num]
     return m, (f"⟨{name}, \"\", none⟩" if not path else f"⟨{name}, {lit(path)}, some {paths.index(path)}⟩")
+
+
+def modname(doc):
+    m = re.sub(r"[^A-Za-z0-9]", "_", doc).replace("__", "_")
+    return "Y" + m if m[0].isdigit() else m       # as gen_struct.py
 
 
 def top(doc):
@@ -117,7 +125,10 @@ for c in faults:
     m, site = loc(c["doc"], c["art"], c["path"])
     imps.add(m)
     k = c["kind"]
-    if k == "dangling-article":
+    # the evidence an authority finding needs is a reference's: missing article, missing subdivision, not in force
+    ek = {"authority-missing": "dangling-sub" if tg.get("path") else "dangling-article",
+          "authority-inactive": "ref-to-inactive"}.get(k, k)
+    if ek == "dangling-article":
         d, num = tg["doc"], tg["art"]
         ps = parts[d]
         kk = key(num)
@@ -125,20 +136,21 @@ for c in faults:
         n = 0
         while i + n < len(ps) and ps[i + n][2] <= kk:
             n += 1
-        imps.add(f"QcLaw.{top(d)}.{re.sub(r'[^A-Za-z0-9]', '_', d).replace('__', '_')}.Index")
-        ev = f".notAmong {lit(num)} {lit(d)} QcLaw.{top(d)}.{re.sub(r'[^A-Za-z0-9]', '_', d).replace('__', '_')}.Idx.index {i} {n}"
+        imps.add(f"QcLaw.{top(d)}.{modname(d)}.Index")
+        ev = f".notAmong {lit(num)} {lit(d)} QcLaw.{top(d)}.{modname(d)}.Idx.index {i} {n}"
         note = f"cites article {num} of {d}, which does not exist"
-    elif k in ("dangling-sub", "ref-to-inactive"):
+    elif ek in ("dangling-sub", "ref-to-inactive"):
         m2, _ = loc(tg["doc"], tg["art"], "")
         imps.add(m2)
         evp = "" if c.get("whole_article") else (tg["path"] or "")
-        ev = f".{'missing' if k == 'dangling-sub' else 'inactive'} {index[tg['doc']][tg['art']][1]} {lit(evp)}"
-        note = (f"cites {tg['doc']} a. {tg['art']} {tg['path']}, which does not exist" if k == "dangling-sub"
+        ev = f".{'missing' if ek == 'dangling-sub' else 'inactive'} {index[tg['doc']][tg['art']][1]} {lit(evp)}"
+        note = (f"cites {tg['doc']} a. {tg['art']} {tg['path']}, which does not exist" if ek == "dangling-sub"
                 else f"cites {tg['doc']} a. {tg['art']} {tg['path'] or ''}, which is {c.get('target_status')}"
                 + (" (the whole article)" if c.get("whole_article") else ""))
     elif k == "version-missing":
         ev = f".versionMissing {index[c['doc']][c['art']][1]} {lit(tg['path'])} {'true' if c['fr_only'] else 'false'}"
-        note = f"{'in the French version only' if c['fr_only'] else 'in the English version only'}"
+        note = ("the regulation has no English text at all" if c.get("whole_text") else
+                f"{'in the French version only' if c['fr_only'] else 'in the English version only'}")
     elif k == "dormant":
         ev = f".dormant {site} {c['enacted']} {c['asof'] // 10000} {DORMANT_YEARS}"
         note = f"not in force, no date fixed; last enacted or amended in {c['enacted']} ({'; '.join(c['hist'])})"

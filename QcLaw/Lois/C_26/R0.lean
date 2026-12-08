@@ -171,6 +171,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.C_26.«a46.1», "al1/8", some 13⟩, ⟨QcLaw.Lois.C_26.«a45.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a46.1», "al1/8", some 13⟩, ⟨QcLaw.Lois.C_26.«a51», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a46.1», "al1/8", some 13⟩, ⟨QcLaw.Lois.C_26.«a55», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.C_26.«a46.1», "al1/8", some 13⟩, ⟨QcLaw.Lois.C_26.«a55.1», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a46.1», "al2", some 15⟩, ⟨QcLaw.Lois.C_26.«a46.1», "al1/7", some 12⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a46.1», "al2", some 15⟩, ⟨QcLaw.Lois.C_26.«a46.1», "al1/8", some 13⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a46.1», "al3", some 16⟩, ⟨QcLaw.Lois.C_26.«a187.1», "al1", some 0⟩⟩,
@@ -414,8 +415,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.C_26.«a113», "al1", some 0⟩, ⟨QcLaw.Lois.C_26.«a90», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a114», "al1", some 0⟩, ⟨QcLaw.Lois.C_26.«a90», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a114», "al2", some 1⟩, ⟨QcLaw.Lois.C_26.«a114», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.C_26.«a115.7», "al1/6", some 6⟩, ⟨QcLaw.Lois.C_26.«a59.1», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.C_26.«a115.11», "al1", some 0⟩, ⟨QcLaw.Lois.C_26.«a117.2», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.C_26.«a115.7», "al1/6", some 6⟩, ⟨QcLaw.Lois.C_26.«a59.1», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.C_26.Refs0

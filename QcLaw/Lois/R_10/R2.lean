@@ -1,4 +1,5 @@
 import QcLaw.Lois.A_2_1.S0
+import QcLaw.Lois.C_12.S0
 import QcLaw.Lois.C_25_01.S0
 import QcLaw.Lois.C_27.S0
 import QcLaw.Lois.G_1_02.S0
@@ -21,8 +22,6 @@ namespace QcLaw.Lois.R_10.Refs2
 open QcLaw
 
 noncomputable def refs : List Ref := [
-  ⟨⟨QcLaw.Lois.R_10.«a128.3», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a77.0.1», "al1", some 0⟩⟩,
-  ⟨⟨QcLaw.Lois.R_10.«a128.3», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a77.0.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a130», "al2", some 1⟩, ⟨QcLaw.Lois.R_10.«a127», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a130», "al3", some 4⟩, ⟨QcLaw.Lois.R_10.«a98», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a131», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a101», "", none⟩⟩,
@@ -245,7 +244,6 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.R_10.«a173», "al3", some 2⟩, ⟨QcLaw.Lois.R_12_1.«a196.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a173», "al4", some 3⟩, ⟨QcLaw.Lois.R_10.«a173», "al3", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a173», "al4", some 3⟩, ⟨QcLaw.Lois.R_10.«a165», "al2", some 9⟩⟩,
-  ⟨⟨QcLaw.Lois.R_10.«a173», "al4", some 3⟩, ⟨QcLaw.Lois.R_10.«a3.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a173», "al4", some 3⟩, ⟨QcLaw.Lois.R_11.«a28.5.12», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a174», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a163», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a177», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a174», "al1", some 0⟩⟩,
@@ -420,7 +418,10 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.R_10.«a221.1», "al4", some 3⟩, ⟨QcLaw.Lois.R_10.«a221.1», "al3", some 2⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a221.1», "al5", some 4⟩, ⟨QcLaw.Lois.R_10.«a221.1», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.R_10.«a222.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a13», "", none⟩⟩,
-  ⟨⟨QcLaw.Lois.R_10.«a223», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_1.«a53», "", none⟩⟩]
+  ⟨⟨QcLaw.Lois.R_10.«a223», "al1", some 0⟩, ⟨QcLaw.Lois.A_2_1.«a53», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.R_10.«a223.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a98», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.R_10.«a223.1», "al1", some 0⟩, ⟨QcLaw.Lois.R_10.«a115.4», "", none⟩⟩,
+  ⟨⟨QcLaw.Lois.R_10.«a223.1», "al1", some 0⟩, ⟨QcLaw.Lois.C_12.«a10», "", none⟩⟩]
 theorem refs_ok : refs.all Ref.ok = true := by decide +kernel
 
 end QcLaw.Lois.R_10.Refs2

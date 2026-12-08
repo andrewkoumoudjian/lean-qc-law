@@ -18,6 +18,7 @@ namespace QcLaw.Lois.C_26.Refs1
 open QcLaw
 
 noncomputable def refs : List Ref := [
+  ⟨⟨QcLaw.Lois.C_26.«a115.11», "al1", some 0⟩, ⟨QcLaw.Lois.C_26.«a117.2», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a115.11», "al3", some 2⟩, ⟨QcLaw.Lois.J_3.«a184», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a115.11», "al3", some 2⟩, ⟨QcLaw.Lois.J_3.«a192», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.C_26.«a115.11», "al4", some 3⟩, ⟨QcLaw.Lois.J_3.«a186», "", none⟩⟩,

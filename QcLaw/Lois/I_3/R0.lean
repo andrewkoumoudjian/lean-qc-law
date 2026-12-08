@@ -18,6 +18,7 @@ import QcLaw.Lois.I_3.S6
 import QcLaw.Lois.I_3.S7
 import QcLaw.Lois.I_3.S8
 import QcLaw.Lois.I_3.S9
+import QcLaw.Regl.I_3_R_1.S0
 
 /-! References read from the French words of I-3, each to a provision that exists and is in force. -/
 
@@ -327,7 +328,7 @@ noncomputable def refs : List Ref := [
   ⟨⟨QcLaw.Lois.I_3.«a1», "al1/df.transportmaritimeinternationalexploitant/i", some 515⟩, ⟨QcLaw.Lois.I_3.«a11.1.1.4», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1», "al1/df.vehiculezeroemission/d/ii", some 527⟩, ⟨QcLaw.Lois.I_3.«a130», "al1/a", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1», "al1/df.vehiculezeroemission/d/ii", some 527⟩, ⟨QcLaw.Lois.I_3.«a130.1», "al2", some 1⟩⟩,
-  ⟨⟨QcLaw.Lois.I_3.«a1», "al1/df.vehiculezeroemission/e", some 528⟩, ⟨QcLaw.Lois.I_3.«a1», "al1", some 0⟩⟩,
+  ⟨⟨QcLaw.Lois.I_3.«a1», "al1/df.vehiculezeroemission/e", some 528⟩, ⟨QcLaw.Regl.I_3_R_1.«a130r3», "al1", some 0⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1.2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a618», "al1/a", some 1⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a1.6», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a93.6», "", none⟩⟩,
   ⟨⟨QcLaw.Lois.I_3.«a2», "al1", some 0⟩, ⟨QcLaw.Lois.I_3.«a1», "", none⟩⟩,
