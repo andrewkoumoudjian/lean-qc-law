@@ -7,7 +7,7 @@
 <rect x="0" y="0" width="1400" height="1080" fill="#FCFBF7"/>
 <rect x="28" y="28" width="1344" height="1024" fill="none" stroke="#DDD6C7" stroke-width="1"/>
 <text x="64" y="82" class="serif" font-size="29" font-weight="700" fill="#1C1B18">What Lean 4 Found Across 210,421 Articles of Quebec Law</text>
-<text x="64" y="108" class="sans" font-size="13.5" fill="#5A554C">2,811 L1 errors + 59 L2 boundary faults traced to their enacting acts — and 222 whole texts + ~4,209 provisions removable without changing live law.</text>
+<text x="64" y="108" class="sans" font-size="13.5" fill="#5A554C">2,811 L1 errors + 59 L2 boundary faults traced to their enacting acts — and 471 whole texts (15.5%) + ~4,209 provisions removable without changing live law.</text>
 <line x1="64" y1="124" x2="1336" y2="124" stroke="#1C1B18" stroke-width="1.2"/>
 <text x="64" y="160" class="serif" font-size="17" font-weight="700" fill="#1C1B18">1. Bilingual drift &amp; stale references dominate</text>
 <rect x="64" y="174" width="10" height="10" fill="#1D4E89"/><text x="79" y="183" class="sans" font-size="11" fill="#5A554C">Lean proof (645)</text>
@@ -128,27 +128,27 @@
 <line x1="1203.0" y1="306.9" x2="1215.0" y2="262.9" stroke="#9B2226" stroke-width="0.8"/>
 <text x="1335" y="266.9" text-anchor="end" class="sans" font-size="10.5" font-weight="600" fill="#9B2226">2015 (70): c. 25 (29 dormant A-2.2 arts)</text>
 <line x1="64" y1="564" x2="1336" y2="564" stroke="#1C1B18" stroke-width="1"/>
-<text x="64" y="600" class="serif" font-size="17" font-weight="700" fill="#1C1B18">3. 222 whole texts removable (7.3% of 3,045) with zero rule change</text>
-<text x="64" y="620" class="sans" font-size="11.5" fill="#5A554C">80 legislative/regulatory cleanups + 142 empty publisher stubs (zero overlap)</text>
-<text x="64" y="650" class="sans" font-size="12" font-weight="600" fill="#1C1B18">Duplicate reg. families merged (14)</text>
-<text x="650" y="650" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#1C1B18">66</text>
+<text x="64" y="600" class="serif" font-size="17" font-weight="700" fill="#1C1B18">3. 471 whole texts removable (15.5% of 3,045) with zero rule change</text>
+<text x="64" y="620" class="sans" font-size="11.5" fill="#5A554C">329 legislative/regulatory reductions (Pass 1 + Pass 2) + 142 empty stubs (zero overlap)</text>
+<text x="64" y="650" class="sans" font-size="12" font-weight="600" fill="#1C1B18">Same-authority micro-reg &amp; near-dup consolidation</text>
+<text x="650" y="650" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#1C1B18">220</text>
 <rect x="64" y="657" width="586" height="14" fill="#EFEAE0"/>
-<rect x="64" y="657" width="272.4" height="14" fill="#1D4E89"/>
-<text x="64" y="686" class="sans" font-size="10.5" fill="#6B655B">23 training-committee regs → 1; 26 CNESST tables → 3; 10 accounts regs → 1</text>
-<text x="64" y="724" class="sans" font-size="12" font-weight="600" fill="#1C1B18">Repealed enabling authority (noBasis)</text>
-<text x="650" y="724" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#1C1B18">13</text>
+<rect x="64" y="657" width="586.0" height="14" fill="#1D4E89"/>
+<text x="64" y="686" class="sans" font-size="10.5" fill="#6B655B">66 ecological reserves → 1; 27 national parks → 1; 12 social-security regs → 1</text>
+<text x="64" y="724" class="sans" font-size="12" font-weight="600" fill="#1C1B18">Verbatim duplicate reg. families merged (14)</text>
+<text x="650" y="724" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#1C1B18">66</text>
 <rect x="64" y="731" width="586" height="14" fill="#EFEAE0"/>
-<rect x="64" y="731" width="53.6" height="14" fill="#9B2226"/>
-<text x="64" y="760" class="sans" font-size="10.5" fill="#6B655B">Current regulations whose statutory authority was repealed</text>
-<text x="64" y="798" class="sans" font-size="12" font-weight="600" fill="#1C1B18">Dead statute (S-7, Loi sur les shérifs)</text>
-<text x="650" y="798" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#1C1B18">1</text>
+<rect x="64" y="731" width="175.8" height="14" fill="#2A7B6F"/>
+<text x="64" y="760" class="sans" font-size="10.5" fill="#6B655B">23 training-committee regs → 1; 26 CNESST tables → 3; 10 accounts regs → 1</text>
+<text x="64" y="798" class="sans" font-size="12" font-weight="600" fill="#1C1B18">Dead / spent / foldable statutes &amp; noBasis regs</text>
+<text x="650" y="798" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#1C1B18">43</text>
 <rect x="64" y="805" width="586" height="14" fill="#EFEAE0"/>
-<rect x="64" y="805" width="4.1" height="14" fill="#1C1B18"/>
-<text x="64" y="834" class="sans" font-size="10.5" fill="#6B655B">0 articles in force (kernel-proved via chapter index)</text>
+<rect x="64" y="805" width="114.5" height="14" fill="#9B2226"/>
+<text x="64" y="834" class="sans" font-size="10.5" fill="#6B655B">30 statutes (S-7, 3 spent shells, 14 commemorative, 12 folds) + 13 noBasis regs</text>
 <text x="64" y="872" class="sans" font-size="12" font-weight="600" fill="#1C1B18">Publisher stubs (0 live articles)</text>
 <text x="650" y="872" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#1C1B18">142</text>
 <rect x="64" y="879" width="586" height="14" fill="#EFEAE0"/>
-<rect x="64" y="879" width="586.0" height="14" fill="#8C7A5B"/>
+<rect x="64" y="879" width="378.2" height="14" fill="#8C7A5B"/>
 <text x="64" y="908" class="sans" font-size="10.5" fill="#6B655B">Listed as current, containing only a moved/replaced note</text>
 <text x="715" y="600" class="serif" font-size="17" font-weight="700" fill="#1C1B18">4. ~4,209 provisions removable or mergeable (3.5% of live)</text>
 <text x="715" y="620" class="sans" font-size="11.5" fill="#5A554C">Every merge confirmed by two independent blind readings &amp; enabling-power check</text>

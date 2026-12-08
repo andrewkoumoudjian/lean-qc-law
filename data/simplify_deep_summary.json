@@ -1,0 +1,155 @@
+{
+ "corpus": {
+  "current_statutes": 543,
+  "current_regulations": 2502,
+  "excluded_family_members": 89,
+  "excluded_dead_or_stub": 156
+ },
+ "microRegConsolidation": {
+  "groups": 17,
+  "regulations": 174,
+  "articles_in_groups": 317,
+  "articles_repeated_in_groups": 8,
+  "whole_texts_saved": 157,
+  "articles_saved": 0
+ },
+ "nearDuplicateFamily": {
+  "clusters": 21,
+  "regulations": 121,
+  "articles_in_clusters": 1372,
+  "articles_repeated_in_clusters": 615,
+  "already_counted_members": 45,
+  "whole_texts_saved": 63,
+  "articles_saved": 0
+ },
+ "microStatute": {
+  "read": 63,
+  "spentShell": 3,
+  "foldable": 27,
+  "keep": 33,
+  "fold_into_one_new_act": {
+   "new:commemorative-days": 15
+  },
+  "whole_texts_saved": 29,
+  "articles_saved": 0,
+  "unread": []
+ },
+ "totals": {
+  "additional_whole_texts_saved": 249,
+  "additional_articles_saved": 0,
+  "of_which_statutes": 29,
+  "of_which_regulations": 220
+ },
+ "double_counting": {
+  "overlaps": [
+   {
+    "id": "D2a8bb6b3e43c",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "C-26,R.125",
+     "C-26,R.142",
+     "C-26,R.15",
+     "C-26,R.169",
+     "C-26,R.185",
+     "C-26,R.214",
+     "C-26,R.228",
+     "C-26,R.245",
+     "C-26,R.260",
+     "C-26,R.83",
+     "C-26,R.99"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   },
+   {
+    "id": "D9d7c89e401b4",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "A-3.001,R.15(2011)",
+     "A-3.001,R.15(2012)",
+     "A-3.001,R.15(2014)",
+     "A-3.001,R.15(2015)",
+     "A-3.001,R.15(2016)",
+     "A-3.001,R.15(2017)",
+     "A-3.001,R.15(2018)",
+     "A-3.001,R.15(2019)",
+     "A-3.001,R.15(2020)",
+     "A-3.001,R.15(2021)",
+     "A-3.001,R.15(2022)",
+     "A-3.001,R.15(2024)",
+     "A-3.001,R.15(2025)"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   },
+   {
+    "id": "D59f4fbf33ec9",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "C-61.01,R.71.1",
+     "C-61.01,R.71.2",
+     "C-61.01,R.71.3",
+     "C-61.01,R.72",
+     "C-61.01,R.73",
+     "C-61.01,R.74",
+     "C-61.01,R.75",
+     "C-61.01,R.76",
+     "C-61.01,R.77"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   },
+   {
+    "id": "D404129e42fa5",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "C-26,R.175",
+     "C-26,R.190",
+     "C-26,R.233",
+     "C-26,R.251"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   },
+   {
+    "id": "D640a4f222d90",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "R-9,R.18",
+     "R-9,R.30"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   },
+   {
+    "id": "D19a6fc80626c",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "C-26,R.207.2.3",
+     "C-26,R.69.2"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   },
+   {
+    "id": "Dfa49a2a19a41",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "R-20,R.9(2011)",
+     "R-20,R.9(2012)"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   },
+   {
+    "id": "D3d021f9d265e",
+    "category": "nearDuplicateFamily",
+    "counted": [
+     "C-26,R.207.2.2",
+     "C-26,R.70.1"
+    ],
+    "note": "listed as already counted, claims only newMembers"
+   }
+  ],
+  "rule": "merge.jsonl unit=family and simplify.jsonl category=family members are removed from microRegConsolidation and microStatute; a near-duplicate cluster claims only members outside them; no text is claimed by more than one consolidated group or cluster; and no article is claimed at all, since repeated provisions are what data/merge.jsonl and data/simplify.jsonl count"
+ },
+ "method": {
+  "authority": "last historical note naming an instrument (D. -> Government, A.M. -> minister, OPQ -> Office des professions, Décision or a dated number -> board, a bare NNNN-YYYY decree number -> Government); failing that, the body the enabling article empowers",
+  "power_check": "every article cited in the enabling note must be in force in the parent statute's index",
+  "similarity": "Jaccard over word 5-grams of the in-force French text of the same parent statute, threshold 0.55, clusters of three or more",
+  "articles_saved": "none claimed: articlesRepeated is reported for information, because the repeated provision is already a merge.jsonl cluster statement or a simplify.jsonl sharedRule"
+ }
+}

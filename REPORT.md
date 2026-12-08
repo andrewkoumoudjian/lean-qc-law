@@ -329,6 +329,21 @@ Standout merge opportunities:
   provisions in one cluster alone, many now spent).
 * **142 stubs**: regulations the official list gives as current that have no article, only a note that the text moved.
 
+**Further zero-effect corpus reduction (`data/simplify_deep.jsonl`, `tools/simplify_deep.py`).** Beyond verbatim
+duplicates and stubs, a second pass with zero double-counting found **249 additional whole texts** removable without
+changing any live rule (**220 regulations** and **29 statutes**), bringing total whole-text reduction to **471 of 3,045
+current texts (15.5%)**:
+* **Same-authority micro-regulation consolidation (157 regulations saved across 17 groups):** e.g., 67 ecological-reserve
+  decrees under `C-61.01` (1–4 articles each, 0 external citations to redirect) → 1 regulation with a schedule (saves 66);
+  28 national-park regulations under `P-9` s. 2 → 1 (saves 27); 21 highway-safety micro-regs under `C-24.2` → 1 (saves 20).
+* **Near-duplicate regulation families (63 additional regulations saved across 21 clusters):** e.g., 13 country
+  social-security agreement regulations under `R-9` (0.67 mean 5-gram Jaccard) → 1 regulation with a country schedule
+  (saves 12); 6 additional professional-order training-committee regulations under `C-26`.
+* **Micro-statutes & spent shells (29 statutes saved out of 63 read):** 3 spent shells (`C-37.5` all 17 articles never in
+  force; `E-15.1.1` and `O-1.2` with 0 articles), 15 commemorative-day proclamations → 1 act (saves 14), and 12
+  single-purpose acts foldable into existing current framework statutes (`C-38`, `C-47.1`, `T-16`, `S-4.2`, `C-25.01`,
+  `I-16`, `A-6.001`, `M-24.01`, `M-11.3`).
+
 The roughly 8,000 articles that print "(Modification intégrée au c. X, a. Y)" or "(Omis)" are not counted. They are
 amending provisions, already merged into the texts they amend.
 
@@ -336,14 +351,25 @@ Exported datasets and an interactive single-page explorer covering all 2,811 fau
 confirmed merges and 6 bills are in [results/](results/) ([results/index.html](results/index.html),
 [results/faults.sqlite](results/faults.sqlite), [results/SCHEMA.md](results/SCHEMA.md)).
 
-## The Quebec Tax Code (`I-3`, *Loi sur les impôts*)
+## Diagnosing the Quebec Tax Code (`I-3`, *Loi sur les impôts*): Where Complexity Lives & How to Cut It
 
-Quebec’s Taxation Act (`RLRQ, c. I-3`) is the densest citation hub in the corpus: **32,479 internal article-to-article
-citations**, **2,214 inbound citations** from 60 other laws and regulations (led by `I-3,R.1` with 1,359, `A-6.002` with
-166, `R-5` with 135 and `T-0.1` with 125), and **608 outbound citations** to 48 other texts (led by `A-6.002` with 148,
-`R-5` with 63, `I-3,R.1` with 56 and `I-4` with 52). Every individual mention is plotted below ([tools/gen_viz.py](tools/gen_viz.py)):
+Quebec’s Taxation Act (`RLRQ, c. I-3`) is **1,664,880 live words** (8,778 articles: 6,212 live, 2,545 repealed) and
+accounts for **22.1%** of all proved citations in Quebec law (35,301 of 159,814). Measuring where that complexity
+actually lives reveals four concrete, zero-effect remedies ([tools/gen_viz.py](tools/gen_viz.py)):
 
-![Loi sur les impôts (I-3) — All 35,301 Individual Mentions](docs/figures/tax_code_citations.png)
+* **Refundable tax credits (`a. 1029.*`, 447,734 words, 26.9%)** have outgrown the entire income-computation division
+  (440,883 words), reaching six decimal levels deep (`a. 1029.8.36.166.60.62`). Combined with their recapture taxes
+  (**Parts III–III.17**, 146,681 words, 8.8%), bolted-on credits account for **35.7% of the Act** and **94.6%** (634 of
+  670) of all held-apart citations to repealed provisions.
+* **2,033 verbatim copy-pasted clauses inside `I-3` itself:** 487 identical alinéas repeat 3× to 80× across credit and
+  recapture rules (~71,000 excess words). Factoring them into one General Credit Administration Division removes 2,033
+  duplicate clauses with zero change to any tax calculation.
+* **2,545 inline repealed articles (29% of the Act):** moving spent tax-year schedules to a dedicated Historical Tax-Year
+  Schedule (Interpretation Act s. 12 preserves prior-year application) cuts 29% of the Act's bulk.
+* **6 load-bearing hub articles (`a. 1`, `1015`, `1000`, `835`, `395`, `130`):** absorb 302 citations from 60 other
+  laws (`I-3,R.1`, `A-6.002`, `R-5`, `T-0.1`, `I-4`, `R-9`, `N-1.1`), while `I-3` itself holds 99 counted faults.
+
+![Diagnosing Quebec’s Tax Code (I-3): Where Complexity Lives & How to Cut It](docs/figures/tax_code_citations.png)
 
 ## Beyond linking: L2 quantity lifting and L3 executable rules
 

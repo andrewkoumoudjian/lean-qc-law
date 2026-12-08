@@ -22,9 +22,9 @@ The formalization serves two ends (docs/PLAN.md, *Objectives*). Both are reporte
      `unknown` abstention and kernel-proved boundary tests.
 2. **Simplification**: what could be repealed or merged with the same legislative result
    ([docs/SIMPLIFY.md](docs/SIMPLIFY.md), [docs/MERGE.md](docs/MERGE.md), `QcLaw/Simplify`,
-   [data/merge.jsonl](data/merge.jsonl)): **222 whole texts removable** (7.3% of 3,045 current texts: 1 dead statute, 66
-   merged family regulations, 13 repealed-authority regulations, 142 stubs) and **~4,209 de-duplicated provisions**
-   (3.5% of 121,118 live articles: 843 repealable dead/spent/dormant + 515 double-read merges).
+   [data/merge.jsonl](data/merge.jsonl), [data/simplify_deep.jsonl](data/simplify_deep.jsonl)): **471 whole texts
+   removable** (**15.5%** of 3,045 current texts: 329 legislative/regulatory reductions + 142 empty stubs) and
+   **~4,209 de-duplicated provisions** (**3.5%** of 121,118 live articles: 843 repealable + 515 double-read merges).
 
 Exported datasets (CSV, JSONL, SQLite) and an interactive explorer are in [results/](results/).
 
@@ -49,13 +49,15 @@ Exported datasets (CSV, JSONL, SQLite) and an interactive explorer are in [resul
 * **Live bill lint (6 bills of 44-1):** caught a self-referencing alinéa and wrong agency name in Bill 2 (proved), a
   broken list period in Bill 192 (proved), a dropped `"à l'Assemblée"` in Bill 3, an omitted exception and undefined
   `"fonctions principales"` in Bill 190, mismatched eviction dates in Bill 193, and an indemnity-freeze gap in Bill 1.
-* **Corpus simplification:** 515 double-read merges save **66 whole regulations** (23 professional-order training
-  committees, 26 annual CNESST tables, 9 accounts-arbitration regulations awaiting C-26 s. 12.0.1.2 commencement) and
-  **3,094 provisions** (including 26 D-2 decree clusters copying `N-1.1` verbatim).
+* **Corpus simplification (15.5% of whole texts):** 515 double-read merges + deep zero-effect consolidation
+  ([data/simplify_deep.jsonl](data/simplify_deep.jsonl)) eliminate **471 whole texts** (66 ecological-reserve decrees →
+  1, 27 national-park regulations → 1, 23 training-committee regulations → 1, 26 CNESST tables → 3, 12 country
+  social-security regulations → 1, 30 dead/spent/foldable statutes, 13 no-basis regulations, 142 stubs) and **~4,209
+  provisions** without changing any live rule.
 
-### Quebec Tax Code (`I-3`, *Loi sur les impôts*) — All 35,301 Individual Mentions
+### Diagnosing the Quebec Tax Code (`I-3`, *Loi sur les impôts*): Where Complexity Lives & How to Cut It
 
-![Loi sur les impôts (I-3) — All 35,301 Individual Mentions](docs/figures/tax_code_citations.png)
+![Diagnosing Quebec’s Tax Code (I-3): Where Complexity Lives & How to Cut It](docs/figures/tax_code_citations.png)
 
 ## Status
 
