@@ -1,0 +1,5 @@
+name = "QcLaw"
+defaultTargets = ["QcLaw"]
+
+[[lean_lib]]
+name = "QcLaw"

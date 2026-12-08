@@ -1,0 +1,96 @@
+<LegislativeDocument xml:lang="fr" date-eev="20260402" DocumentType="cs">
+	<Statute>
+		<Identification Code="id">
+			<Id>A-2.1</Id>
+			<LongTitle Code="id-lt">Loi sur l’accès aux documents des organismes publics et sur la protection des renseignements personnels</LongTitle>
+			<ShortTitle Code="id-st">ACCÈS AUX DOCUMENTS DES ORGANISMES PUBLICS</ShortTitle>
+			<RegistrationDate>
+				<Date>
+					<YYYY>1982</YYYY>
+					<MM>06</MM>
+					<DD>23</DD>
+				</Date>
+			</RegistrationDate>
+			<InForceDate>
+				<Date>
+					<YYYY>1982</YYYY>
+					<MM>10</MM>
+					<DD>01</DD>
+				</Date>
+			</InForceDate>
+		</Identification>
+		<Body>
+			<Group1-Part Code="ga:l_i">
+				<Heading style="group4" Code="ga:l_i-h1">
+					<Label>I</Label>
+					<TitleText Code="ga:l_i-h1-t1-nb:1">APPLICATION ET INTERPRÉTATION</TitleText>
+				</Heading>
+				<Section Code="se:1" full-id="186719" date-eev="19990401">
+					<Label style="P">1</Label>
+					<Subsection Code="se:1-ss:1">
+						<Text>La présente loi s’applique aux documents détenus par un organisme public dans l’exercice de ses fonctions, que leur conservation soit assurée par l’organisme public ou par un tiers.</Text>
+					</Subsection>
+					<Subsection Code="se:1-ss:2">
+						<Text>Elle s’applique quelle que soit la forme de ces documents: écrite, graphique, sonore, visuelle, informatisée ou autre.</Text>
+					</Subsection>
+					<HistoricalNote>
+						<Ref>
+							<RefFreeForm>1982, c. 30, a. 1</RefFreeForm>
+						</Ref>
+					</HistoricalNote>
+				</Section><Section Code="se:1_1" full-id="186956" date-eev="20070914">
+					<Label style="P">1.1</Label>
+					<Subsection Code="se:1_1-ss:1">
+						<Text>La présente loi s’applique aussi aux documents détenus par un ordre professionnel dans la mesure prévue par le Code des professions (<XRefExternal reference-type="act" targetId="C-26">chapitre C-26</XRefExternal>).</Text>
+					</Subsection>
+					<HistoricalNote>
+						<Ref>
+							<RefFreeForm>2006, c. 22, a. 1</RefFreeForm>
+						</Ref>
+					</HistoricalNote>
+				</Section><Section Code="se:2" full-id="186720" date-eev="20250606"><Label style="P">2</Label><Subsection Code="se:2-ss:1"><Text>La présente loi ne s’applique pas:</Text><Paragraph Code="se:2-ss:1-p1:1"><Label style="Z">1</Label><Text>aux actes et au registre de l’état civil;</Text></Paragraph><Paragraph Code="se:2-ss:1-p1:2"><Label style="Z">2</Label><Text>aux registres et autres documents conservés par les officiers de la publicité des droits à des fins de publicité;</Text></Paragraph><Paragraph Code="se:2-ss:1-p1:3"><Label style="Z">3</Label><Text>au registre des lobbyistes prévu par la Loi sur la transparence et l’éthique en matière de lobbyisme (<XRefExternal reference-type="consolidated-act" targetId="T-11.011">chapitre T-11.011</XRefExternal>);</Text></Paragraph><Paragraph Code="se:2-ss:1-p1:3_1"><Label style="Z">3.1</Label><Text>au registre visé au chapitre II de la Loi sur la publicité légale des entreprises (<XRefExternal reference-type="consolidated-act" targetId="P-44.1">chapitre P-44.1</XRefExternal>);</Text></Paragraph><Paragraph Code="se:2-ss:1-p1:3_2"><Label style="Z">3.2</Label><Text>aux renseignements et aux documents relatifs à la procréation d’un enfant impliquant la contribution d’un tiers contenus dans le registre tenu par le ministre de l’Emploi et de la Solidarité sociale, conformément à l’article 542.10 du Code civil;</Text></Paragraph><Paragraph Code="se:2-ss:1-p1:4"><Label style="Z">4</Label><Text>aux archives privées visées à l’article 27 de la Loi sur les archives (<XRefExternal reference-type="consolidated-act" targetId="A-21.1">chapitre A-21.1</XRefExternal>);</Text></Paragraph><Paragraph Code="se:2-ss:1-p1:5"><Label style="Z">5</Label><Text>aux renseignements de santé et de services sociaux au sens de la Loi sur les renseignements de santé et de services sociaux (<XRefExternal reference-type="consolidated-act" targetId="R-22.1">chapitre R-22.1</XRefExternal>) détenus par un organisme du secteur de la santé et des services sociaux au sens de cette loi.</Text></Paragraph></Subsection><HistoricalNote><Ref><RefFreeForm>1982, c. 30, a. 2</RefFreeForm></Ref><Ref><RefFreeForm>1983, c. 38, a. 54</RefFreeForm></Ref><Ref><RefFreeForm>1992, c. 57, a. 425</RefFreeForm></Ref><Ref><RefFreeForm>1993, c. 48, a. 112</RefFreeForm></Ref><Ref><RefFreeForm>1999, c. 40, a. 3</RefFreeForm></Ref><Ref><RefFreeForm>2000, c. 42, a. 95</RefFreeForm></Ref><Ref><RefFreeForm>2010, c. 7, a. 282</RefFreeForm></Ref><Ref activateHyperlink="true"><RefID type="act">2020, c. 17</RefID><RefSection>28</RefSection><RefSubsection>1</RefSubsection></Ref><Ref activateHyperlink="true"><RefID type="act">2019, c. 13</RefID><RefSection>21</RefSection><RefSubsection>1</RefSubsection></Ref><Ref activateHyperlink="true"><RefID type="act">2023, c. 5</RefID><RefSection>172</RefSection><RefSubsection>1</RefSubsection></Ref><Ref activateHyperlink="true"><RefID type="act">2023, c. 13</RefID><RefSection>32</RefSection><RefSubsection>1</RefSubsection></Ref></HistoricalNote></Section><Section Code="se:2_1" full-id="186721" date-eev="19990401">
+					<Label style="P">2.1</Label>
+					<Subsection Code="se:2_1-ss:1">
+						<Text>L’accès aux documents contenus dans un dossier ayant trait à l’adoption d’une personne et détenus par un organisme public de même que la protection des renseignements personnels contenus dans un tel dossier sont régis par le Code civil et les autres lois relatives à l’adoption.</Text>
+					</Subsection>
+					<Subsection Code="se:2_1-ss:2">
+						<Text>À l’égard des renseignements personnels contenus dans un tel dossier, la présente loi ne s’applique que pour permettre à la Commission d’exercer la fonction visée au paragraphe 5° de l’article 123 et les pouvoirs visés au paragraphe 2° de l’article 127 et à l’article 128.1.</Text>
+					</Subsection>
+					<HistoricalNote>
+						<Ref>
+							<RefFreeForm>1987, c. 68, a. 2</RefFreeForm>
+						</Ref>
+					</HistoricalNote>
+				</Section><Section Code="se:2_2" full-id="186722" date-eev="19990401">
+					<Label style="P">2.2</Label>
+					<Subsection Code="se:2_2-ss:1">
+						<Text>L’accès aux documents contenus dans un dossier que le curateur public détient sur une personne qu’il représente ou dont il administre les biens, de même que la protection des renseignements personnels contenus dans un tel dossier, sont régis par la Loi sur le curateur public (<XRefExternal reference-type="act" targetId="C-81">chapitre C‐81</XRefExternal>).</Text>
+					</Subsection>
+					<Subsection Code="se:2_2-ss:2">
+						<Text>À l’égard des renseignements personnels contenus dans un tel dossier, la présente loi ne s’applique que pour permettre à la Commission d’exercer la fonction visée au paragraphe 6° de l’article 123 et les pouvoirs visés au paragraphe 3° de l’article 127 et à l’article 128.1.</Text>
+					</Subsection>
+					<HistoricalNote>
+						<Ref>
+							<RefFreeForm>1989, c. 54, a. 148</RefFreeForm>
+						</Ref>
+					</HistoricalNote>
+				</Section><Section Code="se:3" full-id="186723" date-eev="19990401">
+					<Label style="P">3</Label>
+					<Subsection Code="se:3-ss:1">
+						<Text>Sont des organismes publics: le gouvernement, le Conseil exécutif, le Conseil du trésor, les ministères, les organismes gouvernementaux, les organismes municipaux, les organismes scolaires et les établissements de santé ou de services sociaux.</Text>
+					</Subsection>
+					<Subsection Code="se:3-ss:2">
+						<Text>Sont assimilés à des organismes publics, aux fins de la présente loi: le lieutenant-gouverneur, l’Assemblée nationale, un organisme dont celle-ci nomme les membres et une personne qu’elle désigne pour exercer une fonction en relevant, avec le personnel qu’elle dirige.</Text>
+					</Subsection>
+					<Subsection Code="se:3-ss:3">
+						<Text>Les organismes publics ne comprennent pas les tribunaux au sens de la Loi sur les tribunaux judiciaires (<XRefExternal reference-type="act" targetId="T-16">chapitre T‐16</XRefExternal>).</Text>
+					</Subsection>
+					<HistoricalNote>
+						<Ref>
+							<RefFreeForm>1982, c. 30, a. 3</RefFreeForm>
+						</Ref>
+						<Ref>
+							<RefFreeForm>1982, c. 62, a. 143</RefFreeForm>
+						</Ref>
+					</HistoricalNote>
+				</Section><Section Code="se:4" full-id="186724" date-eev="20230315"><Label style="P">4</Label><Subsection Code="se:4-ss:1"><Text>Les organismes gouvernementaux comprennent les organismes non visés dans les articles 5 à 7, dont le gouvernement ou un ministre nomme la majorité des membres, dont la loi ordonne que le personnel soit nommé suivant la Loi sur la fonction publique (<XRefExternal reference-type="consolidated-act" targetId="F-3.1.1">chapitre F‐3.1.1</XRefExternal>) ou dont le fonds social fait partie du domaine de l’État.</Text></Subsection><Subsection Code="se:4-ss:2"><Text>Le Conseil de la magistrature est visé au premier alinéa, sauf lorsqu’il exerce ses fonctions judiciaires en matière de déontologie.</Text></Subsection><Subsection Code="se:4-ss:3"><Text>Aux fins de la présente loi, le curateur public est assimilé à un organisme gouvernemental, dans la mesure où il détient des documents autres que ceux visés par l’article 2.2.</Text></Subsection><Subsection Code="se:4-ss:4"><Text>Est assimilée à un organisme gouvernemental, aux fins de la présente loi, une personne nommée par le gouvernement ou par un ministre, avec le personnel qu’elle dirige, dans le cadre des fonctions qui lui sont attribuées par la loi, le gouvernement ou le ministre.</Text></Subsection><HistoricalNote><Ref><RefFreeForm>1982, c. 30, a. 4</RefFreeForm></Ref><Ref><RefFreeForm>1983, c. 55, a. 161</RefFreeForm></Ref><Ref><RefFreeForm>1989, c. 54, a. 149</RefFreeForm></Ref><Ref><RefFreeForm>1990, c. 57, a. 1</RefFreeForm></Ref><Ref><RefFreeForm>1999, c. 40, a. 3</RefFreeForm></Ref><Ref><RefFreeForm>2000, c. 8, a. 242</RefFreeForm></Ref><Ref activateHyperlink="true"><RefID type="act">2023, c. 3</RefID><RefSection>19</RefSection><RefSubsection>1</RefSubsection></Ref></HistoricalNote></Section><Section Code="se:5" full-id="186725" date-eev="20191201"><Label style="P">5</Label><Subsection Code="se:5-ss:1"><Text>Les organismes municipaux comprennent:</Text><Paragraph Code="se:5-ss:1-p1:1"><Label style="Z">1</Label><Text>une municipalité, une communauté métropolitaine, une régie intermunicipale, une société de transport en commun et l’Administration régionale Kativik;</Text></Paragraph><Paragraph Code="se:5-ss:1-p1:2"><Label style="Z">2</Label><Text>tout organisme que la loi déclare mandataire ou agent d’une municipalité et tout organisme dont le conseil d’administration est formé majoritairement de membres du conseil d’une municipalité;</Text></Paragraph><Paragraph Code="se:5-ss:1-p1:2_1"><Label style="Z">2.1</Label><Text> tout organisme dont le conseil d’administration est formé d’au moins un élu municipal siégeant à ce titre et dont une municipalité ou une communauté métropolitaine adopte ou approuve le budget ou contribue à plus de la moitié du financement;</Text></Paragraph><Paragraph Code="se:5-ss:1-p1:3"><Label style="Z">3</Label><Text>une société d’économie mixte constituée conformément à la Loi sur les sociétés d’économie mixte dans le secteur municipal (<XRefExternal reference-type="act" targetId="S-25.01">chapitre S‐25.01</XRefExternal>) et un organisme analogue constitué conformément à une loi d’intérêt privé, notamment les personnes morales constituées en vertu des chapitres 56, 61 et 69 des lois de 1994, du chapitre 84 des lois de 1995 et du chapitre 47 des lois de 2004.</Text></Paragraph></Subsection><Subsection Code="se:5-ss:2"><Text>Sont assimilés à des organismes municipaux, aux fins de la présente loi: l’Administration régionale Baie-James et tout organisme délégataire visé à l’article 126.4 de la Loi sur les compétences municipales (<XRefExternal reference-type="act" targetId="C-47.1">chapitre C-47.1</XRefExternal>).</Text></Subsection><Subsection Code="se:5-ss:3"><Text>Toutefois, l’Union des municipalités du Québec et la Fédération québécoise des municipalités locales et régionales (FQM) ne sont pas des organismes municipaux.</Text></Subsection><HistoricalNote><Ref><RefFreeForm>1982, c. 30, a. 5</RefFreeForm></Ref><Ref><RefFreeForm>1984, c. 42, a. 137</RefFreeForm></Ref><Ref><RefFreeForm>1985, c. 32, a. 159</RefFreeForm></Ref><Ref><RefFreeForm>1990, c. 57, a. 2</RefFreeForm></Ref><Ref><RefFreeForm>1996, c. 2, a. 13</RefFreeForm></Ref><Ref><RefFreeForm>1997, c. 41, a. 64</RefFreeForm></Ref><Ref><RefFreeForm>1997, c. 44, a. 92</RefFreeForm></Ref><Ref><RefFreeForm>1999, c. 40, a. 3</RefFreeForm></Ref><Ref><RefFreeForm>2000, c. 56, a. 81</RefFreeForm></Ref><Ref><RefFreeForm>2006, c. 22, a. 2</RefFreeForm></Ref><Ref><RefFreeForm>2009, c. 26, a. 109</RefFreeForm></Ref><Ref><RefFreeForm>2015, c. 8, a. 206</RefFreeForm></Ref><Ref><RefFreeForm>N.I. 2019-12-01</RefFreeForm></Ref></HistoricalNote></Section>

@@ -1,0 +1,12 @@
+import QcLaw.Kernel.Index
+
+/-! The index of every article number of E-4.01 (Loi sur l’élimination du déficit et l’équilibre budgétaire), in force or not, joined from the parts in its
+structure files, checked when this file is built to run from the chapter's first article to its last. -/
+
+namespace QcLaw.Lois.E_4_01.Idx
+open QcLaw
+
+noncomputable def index : Index := ⟨false, "/qc/lc/E-4.01/a",
+  [], by decide +kernel⟩
+
+end QcLaw.Lois.E_4_01.Idx

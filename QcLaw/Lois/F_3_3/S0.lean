@@ -1,0 +1,23 @@
+import QcLaw.Kernel.Basic
+import QcLaw.Kernel.Index
+
+namespace QcLaw.Lois.F_3_3
+open QcLaw
+
+noncomputable def «a1» : Sec := ⟨"/qc/lc/F-3.3/a1", .repealed, [("al1", .repealed)], ["", "al1", "al1/df.forestryfund"]⟩
+noncomputable def «a10» : Sec := ⟨"/qc/lc/F-3.3/a10", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a2» : Sec := ⟨"/qc/lc/F-3.3/a2", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a3» : Sec := ⟨"/qc/lc/F-3.3/a3", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a4» : Sec := ⟨"/qc/lc/F-3.3/a4", .repealed, [("al1", .repealed), ("al2", .repealed)], ["", "al1", "al2"]⟩
+noncomputable def «a5» : Sec := ⟨"/qc/lc/F-3.3/a5", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a6» : Sec := ⟨"/qc/lc/F-3.3/a6", .repealed, [("al1", .repealed), ("al2", .repealed), ("al3", .repealed)], ["", "al1", "al2", "al3"]⟩
+noncomputable def «a7» : Sec := ⟨"/qc/lc/F-3.3/a7", .repealed, [("al1", .repealed), ("al1/1", .repealed), ("al1/2", .repealed), ("al1/3", .repealed), ("al2", .repealed)], ["", "al1", "al1/1", "al1/2", "al1/3", "al2"]⟩
+noncomputable def «a8» : Sec := ⟨"/qc/lc/F-3.3/a8", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+noncomputable def «a9» : Sec := ⟨"/qc/lc/F-3.3/a9", .repealed, [("al1", .repealed)], ["", "al1"]⟩
+
+/-- This file's part of the index of F-3.3. -/
+noncomputable def index0 : IndexPart := ⟨false, "/qc/lc/F-3.3/a", "", "",
+  [«a1», «a10», «a2», «a3», «a4», «a5», «a6», «a7», «a8», «a9»],
+  [⟨"1", ["1"]⟩, ⟨"10", ["10"]⟩, ⟨"2", ["2"]⟩, ⟨"3", ["3"]⟩, ⟨"4", ["4"]⟩, ⟨"5", ["5"]⟩, ⟨"6", ["6"]⟩, ⟨"7", ["7"]⟩, ⟨"8", ["8"]⟩, ⟨"9", ["9"]⟩], by decide +kernel⟩
+
+end QcLaw.Lois.F_3_3
