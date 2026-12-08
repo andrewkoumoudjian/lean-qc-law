@@ -5,7 +5,8 @@
 <src dir> holds lois.zip, reglements.zip (and their *_Status.txt inside). With IDs, only those chapters are parsed.
 
 The French text is the basis: every article, subdivision, status and word comes from the French file; the English
-file contributes only the list of its subdivision paths per article (`en`), to compare the versions.
+file contributes the list of its subdivision paths per article (`en`) and their words (`words_en`), to compare the
+versions.
 
 Paths come from the publisher's codes, not from printed designations: `se:1339-ss:1-p1:5-p2:a` is article 1339,
 path "al1/5/a" (first alinéa, paragraphe 5°, sous-paragraphe a). Definitions and quoted provisions (`df`, `pv-nb`)
@@ -214,8 +215,28 @@ def statuses(path):
     return out
 
 
+def groups_of(root):
+    """For each Section element, the headings of the divisions it sits in, outermost first: [[label, title], ...]."""
+    out = {}
+
+    def walk(e, chain):
+        for c in e:
+            if c.tag.startswith("Group"):
+                h = c.find("Heading")
+                lab = " ".join("".join(h.find("Label").itertext()).split()) if h is not None and h.find("Label") is not None else ""
+                tt = " ".join("".join(h.find("TitleText").itertext()).split()) if h is not None and h.find("TitleText") is not None else ""
+                walk(c, chain + [[lab, tt]])
+            elif c.tag == "Section":
+                out[id(c)] = chain
+            else:
+                walk(c, chain)
+    walk(root, [])
+    return out
+
+
 def parse_fr(root, asof):
     secs, order = {}, []
+    grp = groups_of(root)
     for s in root.iter("Section"):
         cp = code_path(s.get("Code"))
         if not cp or cp[1]:
@@ -259,7 +280,7 @@ def parse_fr(root, asof):
             continue
         secs[num] = {"num": num, "code": s.get("Code"), "status": status or "inForce", "eev": s.get("date-eev"),
                      "inforce_attr": s.get("in-force"), "hist": hist, "subs": subs, "words": texts,
-                     "own": words(s), "xrefs": xrefs}
+                     "own": words(s), "xrefs": xrefs, "grp": grp.get(id(s), [])}
         order.append(num)
     return [secs[n] for n in order]
 
@@ -270,13 +291,14 @@ def parse_en(root):
         cp = code_path(s.get("Code"))
         if not cp or cp[1]:
             continue
-        paths = [""]
+        paths, texts = [""], {}
         for c in s.iter():
             if c.tag in SUBTAGS:
                 p = code_path(c.get("Code"))
                 if p:
                     paths.append(p[1])
-        out.setdefault(cp[0], paths)
+                    texts[p[1]] = words(c)
+        out.setdefault(cp[0], (paths, texts))
     return out
 
 
@@ -319,7 +341,7 @@ def main():
                     s["subs"] = [[pp, whole] for pp, _ in s["subs"]]
             enmap = parse_en(en) if en is not None else {}
             for s in secs:
-                s["en"] = enmap.get(s["num"], [])
+                s["en"], s["words_en"] = enmap.get(s["num"], ([], {}))
                 if s["num"] in recut:
                     s["recut"] = True       # alinéas re-cut from text blocks: the versions are not compared
             en_only = sorted(set(enmap) - {s["num"] for s in secs})

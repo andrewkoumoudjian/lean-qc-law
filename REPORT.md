@@ -1,0 +1,316 @@
+# Logical errors in Quebec law
+
+The statutes and regulations of Quebec in force, current to 15 October 2026, were written in Lean 4. This page
+reports the errors the formalization found in them, in the manner of Lexifina's
+[*Formally detecting logical errors in US law*](https://lexifina.com/blog/logical-errors-in-us-law). Two more things
+follow: a lint that finds errors in bills before they are enacted, and the ways the statute book could be made smaller
+with the same legislative result.
+
+The French text is the basis throughout. Quebec enacts its law in French, and the French version prevails.
+
+**2,811 errors** are counted in 1,004 statutes and 3,760 regulations (210,421 articles). Each is placed at its
+article and subdivision. Each has its evidence in Lean, and the kernel checks it. Each is traced to the act that
+introduced it. The data is in [data/faults.jsonl](data/faults.jsonl) and [data/lint_faults.jsonl](data/lint_faults.jsonl),
+the sources in [data/causes.jsonl](data/causes.jsonl).
+
+## How the errors were found
+
+There are four ways, and each fault records which one found it.
+
+1. **Proof.** The kernel decides the defect from the official text:
+   * a reference names a provision that does not exist or is not in force;
+   * a regulation's enabling provision is repealed;
+   * a list label is printed twice;
+   * the parentheses do not balance.
+
+   A reading then rules out the cases where the words mean it, such as a transitional rule citing the old provision.
+   That reading is described in [docs/TRIAGE.md](docs/TRIAGE.md).
+2. **Official record.** The fault is on the face of the record, and the kernel checks it against the record:
+   * a provision enacted ten years or more ago that was never brought into force (`dormant`);
+   * a subdivision that one language version has and the other does not (`versionMissing`).
+3. **Mechanical check, then two readings.** `tools/lint.py` raises candidates:
+   * a figure in one version that the other does not have;
+   * a deadline already past;
+   * a doubled word;
+   * a provision that cites itself;
+   * a circular or conflicting definition;
+   * a list whose stated count is not its length.
+
+   A first reader judges each candidate on its words. A second reader, who does not see the first verdict, judges the
+   ones the first called faults. A fault counts only if both say so. The method is in [docs/LINT.md](docs/LINT.md).
+4. **Checked against the source.** Where a reading raised a doubt about the words themselves, the candidate was
+   checked in the official XML. Thirteen faults both readers had accepted were refuted there
+   ([data/lint_overruled.jsonl](data/lint_overruled.jsonl)):
+   * eleven are "en en" before a participle ("en en payant la valeur"), which is correct French;
+   * one is a defined term that follows the same word;
+   * one was a join the parser made.
+
+### By class and way of finding
+
+| Class | Proof | Official record | Two readings | Total |
+|---|---:|---:|---:|---:|
+| **Reference**: cites what does not exist, is not in force, or is not what was meant | 625 | | 9 | **634** |
+| **Designation**: numbering | 2 | | | **2** |
+| **Text**: a doubled, missing or wrong word; punctuation | 18 | | 38 | **56** |
+| **Temporal**: dormant or spent | | 175 | 192 | **367** |
+| **Language**: the French and English say different things | | 1,531 | 221 | **1,752** |
+| **Semantic**: conflicting figures, rules or definitions; circular definitions | | | 0 | **0** |
+| Total | 645 | 1,706 | 460 | **2,811** |
+
+The 625 proved reference faults break down as:
+* 403 `refToInactive`;
+* 169 `danglingRef`;
+* 31 `wrongReference`;
+* 21 `authorityInactive`;
+* 1 `authorityMissing`.
+
+They were found by reading 181,034 citations. The kernel proved 159,814 of them to name a provision that exists and is
+in force. The remaining 5,817 were candidates, each read before any became a fault. The README gives the split
+between statutes and regulations.
+
+**The semantic class is empty, and that is a result.** Of 370 definitions that use the defined word in the
+definition, none was confirmed circular. The first reader called one circular, I-3, s. 21.0.1: "contrôlée signifie
+contrôlée, directement ou indirectement, de quelque manière que ce soit". The second reader took it as defining the
+manner of control, not the word, so it is not counted. None of the 173 terms defined differently in the same text
+conflicted: 156 had different scopes, and the check misread 17. The four lists whose stated count differs from their
+length were all explained by the text.
+
+The lint's readings agreed often. Of the 3,567 candidates read:
+* the first reading found 582 faults;
+* the second reading confirmed 493 of them (85%);
+* 13 were then overruled against the source, leaving 480.
+
+The first reading also set aside 1,004 candidates as misreadings by the check: 622 figure comparisons, 222 self-citations
+and 113 doubled words. Among the reasons were "le premier alinéa" opening "du premier alinéa de l'article 41",
+footnote markers, and English columns that hold French text.
+
+## Examples
+
+### Reference
+
+* **A-33.3, a. 127** deems a by-law to have been adopted, citing it as "(chapitre A-33.1, r. 1)". Chapter A-33.1 is
+  the Cree, Inuit and Naskapi Act. The by-law is chapter A-7.02, r. 1, as the English says. *Two readings.*
+* **A-17, a. 21** still says "autrement que suivant l'article 308 du Code de procédure civile (chapitre C-25)". That
+  Code was replaced on 1 January 2016, and its article 283 is the provision now meant. This is one of 403 citations of
+  law that is no longer in force. *Proof.*
+* **A-18.1, a. 88, third alinéa**: "Le troisième alinéa ne s'applique pas lorsque le bénéficiaire de la garantie a
+  fait cession de ses biens". The alinéa disapplies itself; the second is meant. **Q-2, r. 27, a. 30** has the same
+  defect: the second alinéa computes a limit "suivant le premier ou le deuxième alinéa", that is, from itself.
+  *Two readings.*
+* **Public Service Act regulations.** The two regulations of the Commission de la fonction publique are still in force,
+  although every provision they were made under (ss. 113 to 121) is repealed. *Proof (`authorityInactive`).*
+
+### Designation
+
+* **A-3.001, r. 15, a. 1, paragraph 4** lists five household groups. In paragraphs 1 to 3 they are lettered a to e;
+  in paragraph 4, "Travailleur avec 3 personnes majeures à charge" and "Travailleur avec 4 personnes majeures à charge
+  et plus" are both printed **d**. The kernel proves the label occurs twice (`Evidence.duplicate`).
+* **M-15.001, r. 2, a. 54** numbers its two contract thresholds 1° and 1°. *Proof.*
+
+### Text
+
+* **A-14, r. 5.1.2, a. 167**: "pendant les périodes du 1er avril au 31 des années visées". The month is missing; the
+  English has "1 April and 31 March".
+* Four doubled words, each confirmed in the official XML:
+  * "un adulte visé **au au** paragraphe 1" (A-13.1.1, r. 1, a. 130);
+  * "aux fins **de de** l'article 247.1" (A-32.1, r. 1, a. 40);
+  * "**des des** paragraphes 3 et 4" (C-38, r. 2);
+  * "conformément **au au** présent article" (M-35.1, r. 239, a. 72.1).
+* **The letter l printed for the digit 1**, in the official XML:
+  * "de moins de **l8** ans" (A-25, r. 5, aa. 3 and 4);
+  * "inférieur à **l0 000 $**" (C-65.1, r. 3, a. 7);
+  * "(L.R.C. **l985**, c. B-3)" (B-1, a. 65).
+* **Unbalanced parentheses** in federal citations in the Taxation Act and its regulation, for example "(L.R.C. 1985,
+  c. 1, 5e suppl.))". The kernel proves the imbalance (`Evidence.parens`).
+
+### Temporal
+
+* **I-1, a. 20.38** requires an insurer to collect a tax "au plus tard le 17 juillet 1985". It was enacted in 1986
+  (1986, c. 15), so it was impossible from the day it was made. Likewise **T-0.1, a. 674.2** requires a report "au plus
+  tard le 30 septembre 1992" and was enacted by 1993, c. 19.
+* 192 provisions in all are spent: one-time duties whose date has passed and that have no further effect.
+  **A-29.01, a. 86** ("Le ministre doit, au plus tard le 1er janvier 2000 faire au gouvernement un rapport") is
+  typical. They are also simplification opportunities (below).
+* 175 provisions are **dormant**: enacted ten years or more ago and never brought into force. Examples:
+  * 29 articles of A-2.2 (2015, c. 25);
+  * 24 of the Companies Act (C-38), ss. 98.1 to 98.12 and 191.1 to 191.12 (2002, c. 70);
+  * 13 of L-7 (2002, c. 61).
+
+  The 29 articles of A-2.2 (2015, c. 25) are in the Act respecting access to family medicine and specialized
+  medicine services.
+
+### Language
+
+The English version of a Quebec statute is official, and so is that of a government regulation (s. 133 of the
+Constitution Act, 1867). Where it says something else, a reader of the English is misled. Two lint faults show this:
+* **S-34.1, r. 1, a. 143.** Cement must reach "31 500 kPa" in French and "3,500 kPa" in English.
+* **U-1, a. 53.** "Tout institut ou toute école constitué en vertu de l'article 50 est une personne morale" becomes
+  "Every constituent university is a legal person". The English gives legal personality to the wrong bodies.
+
+The other language faults:
+* **R-12, a. 99.17.3.** French applies "les articles 88, 90 à 93 et le deuxième alinéa de l'article 95"; English
+  applies "sections 88 and 90 to 95", so it applies more of the Act.
+* **Q-2, r. 40.1, a. 53.1.** Paragraphs 4 to 7 impose four obligations, and breaking them carries a penalty. They are
+  in force in French, but the English prints "(paragraph revoked)" four times.
+* **C-48.1, r. 27** (conciliation and arbitration of accounts): 90 days in French against 45 in English, and 30
+  against 20.
+* **Wrong section numbers in the English.** In each pair below, the French comes first and is correct:
+  * I-3, s. 339(h): 890.13 / 890.12;
+  * S-4.1.1, s. 106 par. 29.8: 101.2.1 / 102.1, a section that does not exist;
+  * S-4.2, r. 5.2, s. 115: 85.1 and 85.2 / 86.1 and 86.2;
+  * R-25.01, s. 34: 23 to 26 / 23 to 36;
+  * Q-2, s. 194: 191 / 194.
+* **The French is wrong and the English right** in a few cases, which the comparison also finds:
+  * A-33.3 above;
+  * C-24.2, r. 51, s. 43, where the French cites article 31 for a rule that is in article 32.
+* **1,531 subdivisions are in one version only** (`versionMissing`): 172 in statutes and 1,359 in regulations. The
+  1,359 include 113 faults where a whole regulation has no English text.
+
+Many English files hold French text. These are not counted as faults, but they are listed in
+[data/untranslated.jsonl](data/untranslated.jsonl). In 524 regulations, the "English version" holds French text in
+13,188 subdivisions, often an older text than the French version in force. For 120 of them it is 95% French or more.
+
+## Where the errors came from
+
+Each fault is traced through the historical notes of its article ([tools/trace.py](tools/trace.py)). There are two
+cases:
+* **broke later.** The text was right when made, and a later act removed what it cites. The cause is that later act,
+  which repealed or replaced the target without updating the citation. There are 353, of which 326 are exact.
+* **wrong when written.** The error was in the words from the start. The cause is the act that wrote the subdivision:
+  * if the article was never amended, it is the enacting act (exact);
+  * otherwise, it is the last act to amend the article (likely).
+
+  There are 2,458, of which 1,241 are exact.
+
+| Source of the act that introduced the fault | Faults |
+|---|---:|
+| Decisions of the Régie des marchés agricoles and other bodies, mostly in French only (`versionMissing`) | 1,318 |
+| Statutes (*Lois du Québec*) | 847 |
+| Government regulations (décrets, C.T., R.R.Q.) | 311 |
+| Regulations of professional orders (Office des professions) | 108 |
+| The repeal or replacement of the target | 77 |
+| Updates of the consolidation (N.I.) | 75 |
+| Ministerial orders, errata, unknown | 75 |
+
+**Statutes that broke the most citations.** Three replacements account for many of them:
+* the Code of Civil Procedure (C-25 → C-25.01, 2016);
+* the Insurance Act (A-32 → the Act respecting insurers, A-32.1, 2019);
+* the Act respecting off-highway vehicles (V-1.2 → V-1.3, 2020).
+
+Each left citations of the old act in force. **The acts that wrote the most errors** are 2015, c. 25 (29 dormant
+articles) and 2002, c. 70 (24). Errors cluster in recent law: 410 of the 847 faults traced to a statute come from acts
+of 2015 or later.
+
+## The bill lint
+
+A bill is checked before it is enacted. Its amending instructions are applied in Lean to the official text, and the
+kernel checks the result:
+* the words to be replaced occur exactly once;
+* a new article's number is free;
+* an added alinéa gets the rank the bill gives it;
+* every reference in the law the bill leaves names a provision in force, and does not name itself;
+* a body is named as the law it amends names it.
+
+A finding the kernel cannot decide is a reading, confirmed by a second reading. Each bill is shown twice, as
+introduced and revised, and the revised version passes ([BillLint/](BillLint/), [QcLaw/Kernel/Bill.lean](QcLaw/Kernel/Bill.lean)).
+
+### Bill 2 (44th legislature, 1st session), introduced 4 December 2026
+
+*Loi prolongeant la limitation du droit d'éviction des locateurs* amends D-13.01. Section 2 stands in the bill:
+
+> Le deuxième alinéa de l'article 11 de cette loi ne s'applique pas au taux d'inoccupation visé au premier alinéa et
+> publié par la Société canadienne d'hypothèques et de logements avant le 1er janvier 2027.
+
+The kernel proves two findings (`BillLint/PL2_44_1.lean`, `original_lint`, all proved):
+
+1. **`wrongReference`, "visé au premier alinéa".** In Quebec drafting, an alinéa named without its article is an
+   alinéa of the same section. Section 2 of the bill has one alinéa, the one that contains the reference, so the
+   reference names itself. The rate is defined in the first alinéa *of article 11*, and the words should say so.
+   The meaning is clear, so this is a slip, but it is the kind that is litigated.
+2. **`wrongWord`, "Société canadienne d'hypothèques et de logements".** Article 11 names the body "et de
+   logement", as do the other mentions of the body in the law in force (ten in all). The bill's plural would add a second
+   spelling. One already exists: CCQ a. 1339, last amended in 2020 (2020, c. 1). That is probably where the plural
+   was copied from.
+
+The revised section reads "visé au premier alinéa de cet article et publié par la Société canadienne d'hypothèques et
+de logement". The theorem `revised_lint : lint revised = []` proves it passes. Section 1 is shown applied: article 1
+ends with "avant le 6 juin 2029" (`s1_result`).
+
+### Bill 193, introduced 3 December 2026 (member's bill)
+
+It amends D-13.01 and the Civil Code. Every insertion finds its place, every new number is free, and every reference
+holds. Two readings found two figure slips:
+* new article 1.1 extends the prohibition "jusqu'au 6 juillet 2029", but article 1 ends it in June;
+* new article 1959.3 CCQ protects tenants "entre le 1er décembre et le 31 mars", but carries over only a lease that
+  expires "entre le 1er décembre et le 30 mars". Section 6 repeats the 30 March date.
+
+### Bill 1, introduced 3 December 2026
+
+It freezes "l'indemnité annuelle" of members of the National Assembly. Article 1 of C-52.1 pays the indemnity
+(first alinéa) and raises it (second alinéa). Its third alinéa pays each member a further amount equal to any other
+increase granted to senior office holders. The freeze does not reach that third alinéa (`gap`, two readings), which
+is in tension with the bill's title.
+
+## Simplification
+
+The second objective is a smaller statute book with the same legislative result ([docs/SIMPLIFY.md](docs/SIMPLIFY.md),
+[data/simplify.jsonl](data/simplify.jsonl)).
+
+**What can be repealed without changing any rule in force today.** In each case the kernel shows the provision is not
+in force (`QcLaw/Simplify`). By `Ref.not_to_dead`, no proved reference names a provision that is not in force, so
+repealing it breaks none. The few citations that do name it are listed beside it: they are faults, or intended
+transitional references.
+
+| Opportunity | Count | Shown by |
+|---|---:|---|
+| A whole statute with no article in force: S-7, *Loi sur les shérifs* (7 articles, 6 "(Inopérant)") | 1 | `S_7_none`, every article by the chapter's index |
+| Articles printed "(Inopérant)", "(Cet article a cessé d'avoir effet…)" or "(Périmé)", never repealed, in 305 texts (56 in D-2, r. 11) | 476 | `Inoperative.notInForce` |
+| Spent obligations: one-time duties whose date has passed | 192 | two readings |
+| Dormant provisions, ten years or more without coming into force | 175 | the official record |
+| Regulations whose enabling power is gone | 22 faults in 13 regulations | `authorityInactive` |
+
+Repealing a dormant provision is a choice for the legislature: it gives up a power the government never used.
+
+**What says the same thing in many places.** These are recorded with their texts. Merging them is a matter of
+reading, because the bodies, scopes and penalties must match.
+* **15 families of regulations** that are the same but for the body's name:
+  * 15 regulations on the training committees of professional orders ("Règlement sur le comité de la formation des
+    agronomes … des pharmaciens");
+  * 10 on the conciliation and arbitration of accounts;
+  * 9 that create biodiversity reserves;
+  * 16 regulations fixing employers' contribution percentages, one for each year from 2011 to 2026;
+  * the income replacement indemnity tables.
+
+  One regulation applied to each body would do.
+* **1,154 alinéas** repeated word for word in three or more texts. For example, "le comité peut également autoriser
+  des personnes ou des représentants d'organismes concernés à participer à ses réunions" appears in 38 regulations.
+* **63 definitions** repeated in three or more texts. "Service continu" is defined in the same words in 12.
+* **142 stubs**: regulations the official list gives as current that have no article, only a note that the text moved.
+
+The roughly 8,000 articles that print "(Modification intégrée au c. X, a. Y)" or "(Omis)" are not counted. They are
+amending provisions, already merged into the texts they amend.
+
+## Cautions
+
+* **A two-reading fault is a reading, not a proof.** The kernel checks only its place and that it quotes the words.
+  Each carries both readers' reasons (`why`, `why1`) and the proposed fix.
+* **Citations of a replaced statute** (C-25, V-1.2, A-32, F-4.1) are stale, but the replacing act may provide that old
+  references are read as references to the new one.
+* **Taxation Act repeals** usually apply only to years after a date. Citations of its repealed provisions, and
+  ranges whose end is repealed, are held apart and not counted (670 cases, [data/held.jsonl](data/held.jsonl)).
+* **The language family** proves the versions differ. Whether that is a legal defect depends on s. 133 of the
+  Constitution Act, 1867. It applies to statutes and to the government's regulations (*Blaikie No. 2*), but not to
+  every body's. Many differences are in the English and leave the French, which prevails, correct.
+* **The official text.** The text is the publisher's consolidation (Données Québec, snapshot of 21 November 2026), not
+  the sessional laws. A few text faults may be the consolidator's, not the legislature's.
+
+## Check it
+
+```
+lake build                                   # every theorem, 12,273 jobs
+tools/audit.sh                               # no sorry, no native_decide, no axioms beyond Lean's three
+lake env lean BillLint/PL2_44_1.lean         # the bill lint on Bill 2, as introduced and revised
+```
+
+The fault modules are generated from the data: `QcLaw/Faults/*.lean`, with `QcLaw/Faults/Lint*.lean` for the lint.
+Each ends with a theorem that every fault in it is well placed and that its evidence holds.

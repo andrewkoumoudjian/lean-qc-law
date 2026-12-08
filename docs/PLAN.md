@@ -219,9 +219,9 @@ tier); a stronger model does the second reading and the `meaningMismatch` readin
 | 5 | Gazette décrets, sessional laws, s. 33 overrides | coming-into-force chain; `overrideLapsed` |
 | 6 | Case law: declarations of invalidity | `heldInvalid` |
 | 7 | Rules and reading faults (two readings) | coverage theorems |
-| 8 | `results/`, `REPORT.md`, README, explorer: the logical-error report (objective 1) | |
-| 9 | Bill lint: a bill's amendments applied in Lean, the result checked (objective 1) | |
-| 10 | Simplification: spent, dormant and transitional texts, duplicate definitions and rules, mergeable regulations, each with the result shown unchanged (objective 2) | |
+| 8 | `results/`, `REPORT.md`, README, explorer: the logical-error report (objective 1) | **done** except `results/` and the explorer: REPORT.md, the lint (docs/LINT.md, 480 faults confirmed by two readings), causes |
+| 9 | Bill lint: a bill's amendments applied in Lean, the result checked (objective 1) | **done** for Bills 1, 2 and 193 (44-1): `QcLaw/Kernel/Bill.lean`, `BillLint/` |
+| 10 | Simplification: spent, dormant and transitional texts, duplicate definitions and rules, mergeable regulations, each with the result shown unchanged (objective 2) | **first pass done**: `QcLaw/Simplify`, docs/SIMPLIFY.md; the merges still need reading |
 
 Phase 1 alone is a self-contained result that can be shown, and it tests every part of the design on the most-cited
 texts of Quebec law.

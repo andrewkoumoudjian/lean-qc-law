@@ -1,0 +1,13 @@
+{"cid": "a981d7bb2d8a", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "03e6b0d8836c", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "d8be4907eb47", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "ef6ceac7da56", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "54fb5973b15d", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "a30471b6f3c5", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "a9063acd8534", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "0124c8335976", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "1a76a2c35f5c", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "a9f7395648c0", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "6446e0ee0e92", "why": "'en en' + present participle: the gerund 'en' followed by the pronoun 'en' ('en en payant la valeur' = paying its value), correct French"}
+{"cid": "22c703c61028", "why": "the official XML reads 'déclare l'automobile <DefinedTerm>automobile gravement défectueuse</DefinedTerm>': the second word opens a defined term, not a doubled word"}
+{"cid": "91131cfeb957", "why": "not in the official XML: 'au moindre de, soit' ends before a list (paragraphs a and b); the parser joined the text after the list, giving 'soit soit'"}

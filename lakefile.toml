@@ -1,5 +1,8 @@
 name = "QcLaw"
-defaultTargets = ["QcLaw"]
+defaultTargets = ["QcLaw", "BillLint"]
 
 [[lean_lib]]
 name = "QcLaw"
+
+[[lean_lib]]
+name = "BillLint"

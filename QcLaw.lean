@@ -3,6 +3,9 @@ import QcLaw.Kernel.Index
 import QcLaw.Kernel.Fault
 import QcLaw.Kernel.Norm
 import QcLaw.Kernel.Chars
+import QcLaw.Kernel.Bill
 import QcLaw.Structure
 import QcLaw.Authority
 import QcLaw.Faults
+import QcLaw.Simplify
+import QcLaw.FaultsLint
