@@ -1,0 +1,80 @@
+{
+ "documents": {
+  "chapters_read": 3045
+ },
+ "subdivisions_scanned": 357192,
+ "quantities": {
+  "total": 77601,
+  "by_kind": {
+   "duration": 39490,
+   "money": 15071,
+   "date": 14039,
+   "pct": 9001
+  },
+  "by_op": {
+   "=": 38971,
+   "<=": 15475,
+   ">=": 8745,
+   "<": 5958,
+   ">": 5599,
+   "range": 2853
+  },
+  "by_unit": {
+   "duration:years": 18984,
+   "money:cad": 15071,
+   "date:date": 14039,
+   "duration:days": 11919,
+   "pct:pct": 9001,
+   "duration:months": 5515,
+   "duration:hours": 2188,
+   "duration:weeks": 884
+  },
+  "by_kind_op": {
+   "duration:=": 19775,
+   "duration:<=": 12037,
+   "money:=": 8682,
+   "pct:=": 5668,
+   "duration:>=": 5168,
+   "date:=": 4846,
+   "date:<": 3914,
+   "date:>": 3020,
+   "money:range": 2268,
+   "money:<=": 1710,
+   "pct:>=": 1289,
+   "money:>=": 1260,
+   "duration:>": 1168,
+   "duration:<": 1165,
+   "date:>=": 1028,
+   "date:<=": 899,
+   "pct:<=": 829,
+   "pct:>": 813,
+   "money:>": 598,
+   "money:<": 553,
+   "date:range": 332,
+   "pct:<": 326,
+   "duration:range": 177,
+   "pct:range": 76
+  }
+ },
+ "candidates": {
+  "total": 246,
+  "by_type": {
+   "empty_interval": 9,
+   "boundary_gap": 50,
+   "boundary_overlap": 86,
+   "comparator_flip": 101
+  },
+  "found_before_cap": {
+   "empty_interval": 9,
+   "boundary_gap": 50,
+   "boundary_overlap": 86,
+   "comparator_flip": 101
+  },
+  "cap": {
+   "empty_interval": 1500,
+   "boundary_gap": 1500,
+   "boundary_overlap": 1500,
+   "comparator_flip": 1500
+  }
+ }
+}

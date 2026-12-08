@@ -4,6 +4,8 @@ import QcLaw.Kernel.Fault
 import QcLaw.Kernel.Norm
 import QcLaw.Kernel.Chars
 import QcLaw.Kernel.Bill
+import QcLaw.Kernel.Exec
+import QcLaw.Rules.N_1_1
 import QcLaw.Structure
 import QcLaw.Authority
 import QcLaw.Faults

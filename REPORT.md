@@ -8,10 +8,13 @@ with the same legislative result.
 
 The French text is the basis throughout. Quebec enacts its law in French, and the French version prevails.
 
-**2,811 errors** are counted in 1,004 statutes and 3,760 regulations (210,421 articles). Each is placed at its
-article and subdivision. Each has its evidence in Lean, and the kernel checks it. Each is traced to the act that
-introduced it. The data is in [data/faults.jsonl](data/faults.jsonl) and [data/lint_faults.jsonl](data/lint_faults.jsonl),
-the sources in [data/causes.jsonl](data/causes.jsonl).
+**2,811 errors** are counted in 1,004 statutes and 3,760 regulations (210,421 articles), plus **59 L2 boundary and
+comparator faults** confirmed by a separate quantity-lifting audit below. Each is placed at its article and subdivision.
+Each L1 fault has its evidence in Lean, and the kernel checks it. Each is traced to the act that introduced it. The data
+is in [data/faults.jsonl](data/faults.jsonl), [data/lint_faults.jsonl](data/lint_faults.jsonl) and
+[data/l2_findings.jsonl](data/l2_findings.jsonl), the sources in [data/causes.jsonl](data/causes.jsonl).
+
+![Formal Verification & Simplification of Quebec Law in Lean 4](docs/figures/quebec_law_overview.png)
 
 ## How the errors were found
 
@@ -333,6 +336,61 @@ Exported datasets and an interactive single-page explorer covering all 2,811 fau
 confirmed merges and 6 bills are in [results/](results/) ([results/index.html](results/index.html),
 [results/faults.sqlite](results/faults.sqlite), [results/SCHEMA.md](results/SCHEMA.md)).
 
+## The Quebec Tax Code (`I-3`, *Loi sur les impôts*)
+
+Quebec’s Taxation Act (`RLRQ, c. I-3`) is the densest citation hub in the corpus: **32,479 internal article-to-article
+citations**, **2,214 inbound citations** from 60 other laws and regulations (led by `I-3,R.1` with 1,359, `A-6.002` with
+166, `R-5` with 135 and `T-0.1` with 125), and **608 outbound citations** to 48 other texts (led by `A-6.002` with 148,
+`R-5` with 63, `I-3,R.1` with 56 and `I-4` with 52). Every individual mention is plotted below ([tools/gen_viz.py](tools/gen_viz.py)):
+
+![Loi sur les impôts (I-3) — All 35,301 Individual Mentions](docs/figures/tax_code_citations.png)
+
+## Beyond linking: L2 quantity lifting and L3 executable rules
+
+Structure and cross-reference checks verify the citation graph (Level 1), not the arithmetic inside the rules. Two new
+layers push into typed quantities (Level 2) and executable, boundary-tested Lean rules (Level 3).
+
+### L2: Typed quantities, comparators and boundary faults
+
+[tools/l2_lift.py](tools/l2_lift.py) scans all **357,192** in-force French subdivisions across 3,045 current texts and
+extracts **77,601 typed quantities** with their exact French comparators (`<`, `<=`, `>`, `>=`, `=`, `range`): 39,490
+durations, 15,071 dollar amounts, 14,039 dates and 9,001 percentages ([data/l2_summary.json](data/l2_summary.json)).
+Interval arithmetic raised **246 candidates** ([data/l2_candidates.jsonl](data/l2_candidates.jsonl)), which were read
+independently by two blind readers. Both readers agreed on **59 confirmed L2 faults** (only 3 fault disagreements across
+all 246 candidates; [data/l2_findings.jsonl](data/l2_findings.jsonl)):
+
+* **2 strong boundary gaps:**
+  * **L-0.1,R.2, a. 4 (al. 3):** sets a minimum fee for loans « inférieur à 5 000 000 $ » and a 0.1 % surcharge on
+    amounts « excédant 5 000 000 $ ». At **exactly $5,000,000**, neither limb applies.
+  * **G-1.031, a. 27 (al. 3–4):** fills a board vacancy by appointment if « moins d'un an » remains and by election if
+    « plus d'une année » remains. At **exactly one year remaining**, neither procedure applies.
+* **1 comparator-flip gap:** **V-6.1, a. 217** taxes a merchant residing « depuis moins de trois mois » and exempts one
+  residing « depuis plus de trois mois », leaving **exactly three months** uncovered.
+* **56 boundary overlaps:**
+  * **N-1.1, a. 82 (al. 2)** (and 11 D-2 decrees copying it): termination notice of « d'un an à cinq ans », « de cinq à
+    dix ans » and « de dix ans ou plus » places **exactly 5 years** and **exactly 10 years** in two tiers at once.
+  * **T-11.011, a. 9** (Lobbying Transparency): brackets « de 10 000 $ à 50 000 $ », « de 50 000 $ à 100 000 $ » and
+    « 100 000 $ ou plus » overlap at **$50,000** and **$100,000**.
+  * First-offence and recidivism fine ladders sharing their endpoint (e.g., « de 250 $ à 750 $ » / « de 750 $ à 2 500 $ »
+    in A-20.2, D-2, E-3.3, I-8.1, P-30.3 and C-24.2).
+
+### L3: Executable & boundary-tested pilot (`N-1.1`, *Loi sur les normes du travail*)
+
+[QcLaw/Kernel/Exec.lean](QcLaw/Kernel/Exec.lean) adds first-class abstention (`Outcome.unknown` distinguishing
+`unmodeledProvision`, `missingFact` and `openLegalTerm`) and `RuleAnchor` traceability checked against live `Sec` values.
+[QcLaw/Rules/N_1_1.lean](QcLaw/Rules/N_1_1.lean) encodes four core mathematical regimes of the *Loi sur les normes du
+travail* in exact integer arithmetic (tenths of an hour, cents, months):
+* **Overtime** (aa. 52, 55: 40 h week, 150 % premium; abstains on missing/disputed « cadre supérieur » under a. 3 par. 6°).
+* **Annual vacation & indemnity** (aa. 67–69, 74: `< 1 yr` 1 day/month & 4 %, `1–3 yrs` 2 weeks & 4 %, `≥ 3 yrs` 3 weeks & 6 %).
+* **Termination notice & compensatory indemnity** (aa. 82, 82.1, 83: `< 3 mos` and fixed-term exemptions; abstains on
+  disputed « faute grave » or « force majeure »; **proves in Lean** that the literal wording of a. 82 al. 2 overlaps at
+  60 months and 120 months — `noticeWeeksLiteral_overlaps_at_60`, `noticeWeeksLiteral_overlaps_at_120`).
+* **Collective dismissal notice** (a. 84.0.4: 10–99 → 8 weeks, 100–299 → 12 weeks, ≥ 300 → 16 weeks).
+
+Every rule is anchored to its live `QcLaw.Lois.N_1_1` provision (`anchors_ok` proved by `decide` for all 16 anchors,
+quotes machine-checked against the official JSON), paired with universal monotonicity/totality theorems, a concrete
+boundary test suite (`by decide`), and comparator-bug counterexample theorems (`bug_collective_at_10`, `bug_overtime_at_40h`).
+
 ## Cautions
 
 * **A two-reading fault is a reading, not a proof.** The kernel checks only its place and that it quotes the words.
@@ -350,9 +408,10 @@ confirmed merges and 6 bills are in [results/](results/) ([results/index.html](r
 ## Check it
 
 ```
-lake build                                   # every theorem, 12,273 jobs
+lake build                                   # every theorem, 12,278 jobs
 tools/audit.sh                               # no sorry, no native_decide, no axioms beyond Lean's three
 lake env lean BillLint/PL2_44_1.lean         # the bill lint on Bill 2, as introduced and revised
+lake env lean QcLaw/Rules/N_1_1.lean         # the L3 executable & boundary-tested N-1.1 pilot
 ```
 
 The fault modules are generated from the data: `QcLaw/Faults/*.lean`, with `QcLaw/Faults/Lint*.lean` for the lint.

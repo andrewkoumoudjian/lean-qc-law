@@ -8,18 +8,54 @@ references, rules and faults are read from the French; the English version is co
 
 Plan, sources and design: [docs/PLAN.md](docs/PLAN.md). Research on the sources: [research/](research/).
 
-The formalization serves two ends (docs/PLAN.md, *Objectives*). Both are reported in **[REPORT.md](REPORT.md)**:
-1. **The logical errors in Quebec law**, in the manner of Lexifina's
-   [report on US law](https://lexifina.com/blog/logical-errors-in-us-law).
-   * 2,811 errors, by class and by the way each was found, each traced to the act that introduced it.
-   * A **bill lint** ([BillLint/](BillLint/)) applies a bill's amendments in Lean and checks the result. It is run on
-     all six bills of the 44th legislature, 1st session (Bills 1, 2, 3, 190, 192 and 193), each shown as introduced and
-     revised.
+The formalization serves two ends (docs/PLAN.md, *Objectives*). Both are reported in full in **[REPORT.md](REPORT.md)**:
+1. **Logical errors in Quebec law**, in the manner of Lexifina's
+   [report on US law](https://lexifina.com/blog/logical-errors-in-us-law):
+   * **2,811 L1 errors** (645 kernel-proved, 1,706 from the official record, 460 confirmed by two blind readings), each
+     traced to the act that introduced it.
+   * **59 L2 boundary & comparator faults** confirmed by two blind readings over **77,601 typed quantities** lifted from
+     all 357,192 in-force subdivisions ([tools/l2_lift.py](tools/l2_lift.py), [data/l2_findings.jsonl](data/l2_findings.jsonl)).
+   * A **bill lint** ([BillLint/](BillLint/)) applying all six bills of the 44th legislature, 1st session (Bills 1, 2,
+     3, 190, 192 and 193) in Lean, each shown as introduced and revised (`revised_lint = []`).
+   * An **L3 executable & boundary-tested pilot** on the *Loi sur les normes du travail*
+     ([QcLaw/Rules/N_1_1.lean](QcLaw/Rules/N_1_1.lean), [QcLaw/Kernel/Exec.lean](QcLaw/Kernel/Exec.lean)) with first-class
+     `unknown` abstention and kernel-proved boundary tests.
 2. **Simplification**: what could be repealed or merged with the same legislative result
    ([docs/SIMPLIFY.md](docs/SIMPLIFY.md), [docs/MERGE.md](docs/MERGE.md), `QcLaw/Simplify`,
-   [data/merge.jsonl](data/merge.jsonl)): 515 double-read merges saving 66 whole regulations and 3,094 provisions net.
+   [data/merge.jsonl](data/merge.jsonl)): **222 whole texts removable** (7.3% of 3,045 current texts: 1 dead statute, 66
+   merged family regulations, 13 repealed-authority regulations, 142 stubs) and **~4,209 de-duplicated provisions**
+   (3.5% of 121,118 live articles: 843 repealable dead/spent/dormant + 515 double-read merges).
 
 Exported datasets (CSV, JSONL, SQLite) and an interactive explorer are in [results/](results/).
+
+## Highlights from [REPORT.md](REPORT.md)
+
+![Formal Verification & Simplification of Quebec Law in Lean 4](docs/figures/quebec_law_overview.png)
+
+* **Bilingual discrepancies (1,752 faults):** cement strength set at `31 500 kPa` in French vs `3,500 kPa` in English
+  (`S-34.1, r. 1, a. 143`); four penalty-backed obligations in force in French printed as `"(paragraph revoked)"` in
+  English (`Q-2, r. 40.1, a. 53.1`); wrong section numbers in English across `I-3`, `S-4.1.1`, `S-4.2, r. 5.2`,
+  `R-25.01` and `Q-2`.
+* **Broken & stale references (634 faults):** 403 citations of repealed/replaced law (led by `C-25`, `A-32` and `V-1.2`),
+  169 dangling citations, and 13 regulations still on the books after their enabling powers were repealed
+  (`authorityInactive`).
+* **Temporal & text defects (367 temporal, 56 text, 2 numbering):** 175 dormant provisions enacted 10+ years ago and
+  never brought into force; 192 spent deadlines (including `I-1, a. 20.38`, enacted in 1986 requiring tax collection by
+  July 1985); duplicate list labels (`d`/`d`, `1°`/`1°`); doubled words (`au au`, `de de`); and the letter `l` printed
+  for `1` (`l8 ans`, `l0 000 $`).
+* **L2 boundary gaps & overlaps (59 faults):** `L-0.1,R.2, a. 4` charges no fee at exactly `$5,000,000` (`< 5M$` vs
+  `> 5M$`); `G-1.031, a. 27` specifies no vacancy procedure at exactly `1 an` (`< 1 an` vs `> 1 an`); `N-1.1, a. 82`
+  places exactly 5 years and 10 years in two notice tiers at once (also proved in Lean in `QcLaw/Rules/N_1_1.lean`).
+* **Live bill lint (6 bills of 44-1):** caught a self-referencing alinéa and wrong agency name in Bill 2 (proved), a
+  broken list period in Bill 192 (proved), a dropped `"à l'Assemblée"` in Bill 3, an omitted exception and undefined
+  `"fonctions principales"` in Bill 190, mismatched eviction dates in Bill 193, and an indemnity-freeze gap in Bill 1.
+* **Corpus simplification:** 515 double-read merges save **66 whole regulations** (23 professional-order training
+  committees, 26 annual CNESST tables, 9 accounts-arbitration regulations awaiting C-26 s. 12.0.1.2 commencement) and
+  **3,094 provisions** (including 26 D-2 decree clusters copying `N-1.1` verbatim).
+
+### Quebec Tax Code (`I-3`, *Loi sur les impôts*) — All 35,301 Individual Mentions
+
+![Loi sur les impôts (I-3) — All 35,301 Individual Mentions](docs/figures/tax_code_citations.png)
 
 ## Status
 
@@ -80,7 +116,8 @@ Source: Données Québec, *Lois et règlements codifiés du Québec*, snapshot o
    reference names it.
 5. **Bill lint** (`QcLaw/Kernel/Bill.lean`, `BillLint/`): a bill's amending instructions checked against the
    official text.
-6. **Rules**: to come (phase 7).
+6. **Rules (L2 & L3)**: corpus-wide quantity/comparator lifter (`tools/l2_lift.py`, `data/l2_findings.jsonl`) and
+   executable, boundary-tested `N-1.1` pilot (`QcLaw/Kernel/Exec.lean`, `QcLaw/Rules/N_1_1.lean`).
 
 The kernel (`QcLaw/Kernel`) is hand-written, forked from lean-us-law's; everything else is generated by `tools/`.
 
