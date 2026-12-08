@@ -13,9 +13,13 @@ The formalization serves two ends (docs/PLAN.md, *Objectives*). Both are reporte
    [report on US law](https://lexifina.com/blog/logical-errors-in-us-law).
    * 2,811 errors, by class and by the way each was found, each traced to the act that introduced it.
    * A **bill lint** ([BillLint/](BillLint/)) applies a bill's amendments in Lean and checks the result. It is run on
-     Bills 1, 2 and 193 of the 44th legislature, each shown as introduced and revised.
+     all six bills of the 44th legislature, 1st session (Bills 1, 2, 3, 190, 192 and 193), each shown as introduced and
+     revised.
 2. **Simplification**: what could be repealed or merged with the same legislative result
-   ([docs/SIMPLIFY.md](docs/SIMPLIFY.md), `QcLaw/Simplify`).
+   ([docs/SIMPLIFY.md](docs/SIMPLIFY.md), [docs/MERGE.md](docs/MERGE.md), `QcLaw/Simplify`,
+   [data/merge.jsonl](data/merge.jsonl)): 515 double-read merges saving 66 whole regulations and 3,094 provisions net.
+
+Exported datasets (CSV, JSONL, SQLite) and an interactive explorer are in [results/](results/).
 
 ## Status
 

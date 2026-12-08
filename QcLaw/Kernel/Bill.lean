@@ -15,6 +15,8 @@ characters) and checks the result, as Lexifina's lint does for US bills:
 * every reference in the bill, or in the law as the bill leaves it, names a provision that exists and is in force
   (`cites`), and not the very subdivision that contains it (`notSelf`);
 * a body or a statute the bill names is named as the law names it (`sameName`);
+* a subdivision added after the last of an enumeration leaves the one before it ending as the others do
+  (`endsLike`);
 * what only reading can see (two periods that do not meet, a rule that leaves a case out) is recorded as a reading,
   confirmed by a second reading (`reading`), not proved.
 
@@ -69,6 +71,9 @@ inductive Check where
   /-- the bill names a body or a statute `name`; the provision it applies to, `text`, names it: `name` must occur
   there -/
   | sameName (site : String) (text name : Words)
+  /-- a subdivision is added after the last of an enumeration: the one before it, `prev` (as the bill leaves it),
+  must end as its non-final siblings do (`sibling`), with the same character, usually « ; » -/
+  | endsLike (site : String) (prev sibling : Words)
   /-- a reading of the quoted words, confirmed by a second reading: recorded, not proved -/
   | reading (site : String) (kind : FaultKind) (quote why : String)
 
@@ -86,6 +91,7 @@ def Check.finding : Check → Option Finding
   | .cites s sec p => if sec.live p then none else some ⟨.danglingRef, s⟩
   | .notSelf s a b => if a == b then some ⟨.wrongReference, s⟩ else none
   | .sameName s t n => if occ n t ≥ 1 then none else some ⟨.wrongWord, s⟩
+  | .endsLike s p q => if p.getLast? == q.getLast? then none else some ⟨.punctuation, s⟩
   | .reading s k _ _ => some ⟨k, s⟩
 
 /-- Whether a check is proved by the kernel (every kind but a reading). -/

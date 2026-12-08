@@ -1,0 +1,80 @@
+[
+ {
+  "file": "BillLint/PL190_44_1.lean",
+  "title": "Bill 190 (44th legislature, 1st session): Loi sur le directeur parlementaire du budget",
+  "findings": [
+   {
+    "kind": "missingWord",
+    "site": "a. 33 « des articles 74 à 75 et 78 »"
+   },
+   {
+    "kind": "gap",
+    "site": "a. 25 « fonctions principales »"
+   }
+  ],
+  "revised_clean": true
+ },
+ {
+  "file": "BillLint/PL192_44_1.lean",
+  "title": "Bill 192 (44th legislature, 1st session): Loi visant à prévoir que le territoire de la Ville de Québec est le lieu privilégié et prioritaire pour la tenue des débats des chefs en période électorale",
+  "findings": [
+   {
+    "kind": "punctuation",
+    "site": "§1 « après le paragraphe 3° »: 3° ends with « . »"
+   }
+  ],
+  "revised_clean": true
+ },
+ {
+  "file": "BillLint/PL193_44_1.lean",
+  "title": "Bill 193 (44th legislature, 1st session): Loi prolongeant l'interdiction d'évincer le locataire d'un logement et renforçant la protection des locataires pendant la période hivernale",
+  "findings": [
+   {
+    "kind": "figureSlip",
+    "site": "§1 a. 1.1 « jusqu'au 6 juillet 2029 »"
+   },
+   {
+    "kind": "figureSlip",
+    "site": "§4 a. 1959.3 « 31 mars » / « 30 mars »"
+   }
+  ],
+  "revised_clean": true
+ },
+ {
+  "file": "BillLint/PL1_44_1.lean",
+  "title": "Bill 1 (44th legislature, 1st session): Loi visant à suspendre l'augmentation de l'indemnité annuelle des membres de l'Assemblée nationale et de la rémunération de certains dirigeants jusqu'à l'atteinte de l'équilibre budgétaire",
+  "findings": [
+   {
+    "kind": "gap",
+    "site": "§1 « l'indemnité annuelle n'est pas augmentée »"
+   }
+  ],
+  "revised_clean": true
+ },
+ {
+  "file": "BillLint/PL2_44_1.lean",
+  "title": "Bill 2 (44th legislature, 1st session): Loi prolongeant la limitation du droit d'éviction des locateurs",
+  "findings": [
+   {
+    "kind": "wrongReference",
+    "site": "§2 « visé au premier alinéa »"
+   },
+   {
+    "kind": "wrongWord",
+    "site": "§2 « Société canadienne d'hypothèques et de logements »"
+   }
+  ],
+  "revised_clean": true
+ },
+ {
+  "file": "BillLint/PL3_44_1.lean",
+  "title": "Bill 3 (44th legislature, 1st session): Loi assurant la mise en œuvre de l'entente concernant la 44e législature intervenue entre les partis représentés à l'Assemblée nationale",
+  "findings": [
+   {
+    "kind": "missingWord",
+    "site": "§4 a. 7 al. 3 1° « le député qui dirige le parti »"
+   }
+  ],
+  "revised_clean": true
+ }
+]

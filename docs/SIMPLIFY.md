@@ -25,8 +25,10 @@ never used, the power to bring the provision into force. The legal result today 
 
 ## What says the same thing in several places
 
-These are recorded with their texts. Whether one text could replace several with the same result is a matter of
-reading: the bodies, scopes and penalties must match.
+These are recorded with their texts, then grouped and read twice blind ([docs/MERGE.md](docs/MERGE.md)) to decide
+whether one text could replace the copies with the same legislative result, checking the in-force status of every
+enabling power relied on. Confirmed merges are in [data/merge.jsonl](../data/merge.jsonl) (515 merges: 14 regulation
+families saving 66 regulations, and 501 provision clusters saving 3,094 provisions).
 
 | Category | What |
 |---|---|

@@ -211,8 +211,19 @@ kernel checks the result:
 * every reference in the law the bill leaves names a provision in force, and does not name itself;
 * a body is named as the law it amends names it.
 
-A finding the kernel cannot decide is a reading, confirmed by a second reading. Each bill is shown twice, as
-introduced and revised, and the revised version passes ([BillLint/](BillLint/), [QcLaw/Kernel/Bill.lean](QcLaw/Kernel/Bill.lean)).
+A finding the kernel cannot decide is a reading, confirmed by a second reading ([data/bill_readings.jsonl](data/bill_readings.jsonl)
+records every candidate and both readings, including those rejected). Each of the six bills introduced in the 44th
+legislature, 1st session is shown twice, as introduced and revised, and every revised version passes
+([BillLint/](BillLint/), [QcLaw/Kernel/Bill.lean](QcLaw/Kernel/Bill.lean)).
+
+| Bill | Kernel finding | Confirmed by two readings | Revised clean |
+|---|---|---|---|
+| **1** (*indemnité annuelle*) | none | `gap`: freeze omits C-52.1 a. 1 al. 3 | `revised_lint = []` |
+| **2** (*droit d'éviction*) | `wrongReference` (self-referencing alinéa); `wrongWord` (« logements ») | — | `revised_lint = []` |
+| **3** (*entente 44e législature*) | none | `missingWord`: « dirige le parti » drops « à l'Assemblée » (strong) | `revised_lint = []` |
+| **190** (*directeur parlementaire du budget*) | none | `missingWord`: a. 33 drops a. 77.3 from the A-6.01 exception list (slip); `gap`: a. 25 « fonctions principales » never defined (strong) | `revised_lint = []` |
+| **192** (*débats des chefs à Québec*) | `punctuation`: C-11.5 a. 4 al. 3, 3° keeps its period once 4° is added (`endsLike`) | — | `revised_lint = []` |
+| **193** (*évictions hivernales*) | none | `figureSlip`: 6 July vs June 2029; 31 March vs 30 March | `revised_lint = []` |
 
 ### Bill 2 (44th legislature, 1st session), introduced 4 December 2026
 
@@ -251,6 +262,20 @@ It freezes "l'indemnité annuelle" of members of the National Assembly. Article 
 increase granted to senior office holders. The freeze does not reach that third alinéa (`gap`, two readings), which
 is in tension with the bill's title.
 
+### Bill 3, Bill 190 and Bill 192
+
+* **Bill 3** (*entente 44e législature*, `BillLint/PL3_44_1.lean`): every amendment applies and every reference holds.
+  Two readings confirmed one strong `missingWord`: new C-52.1 a. 7 al. 3, 1° pays the member who « dirige le parti »
+  rather than « dirige à l'Assemblée le parti », so if the third opposition group's party leader has no seat, 1° pays
+  no one and §5 deems staff into a cabinet that does not exist.
+* **Bill 190** (*directeur parlementaire du budget*, `BillLint/PL190_44_1.lean`): no kernel finding. Two readings
+  confirmed two defects: a. 33 copies the standard list of A-6.01 exceptions for officers of the Assembly but drops
+  a. 77.3 (`missingWord`, slip), and a. 25 bars delegating « ses fonctions principales » without defining which
+  functions are principal (`gap`, strong). Three other candidates were rejected on the blind second reading.
+* **Bill 192** (*débats des chefs à Québec*, `BillLint/PL192_44_1.lean`): the kernel proves a `punctuation` defect
+  (`endsLike`). Adding paragraphe 4° after 3° in C-11.5 a. 4 al. 3 leaves 3° ending with a period in the middle of the
+  enumeration; the revised bill replaces the period with a semicolon and passes `revised_lint = []`.
+
 ## Simplification
 
 The second objective is a smaller statute book with the same legislative result ([docs/SIMPLIFY.md](docs/SIMPLIFY.md),
@@ -271,24 +296,42 @@ transitional references.
 
 Repealing a dormant provision is a choice for the legislature: it gives up a power the government never used.
 
-**What says the same thing in many places.** These are recorded with their texts. Merging them is a matter of
-reading, because the bodies, scopes and penalties must match.
-* **15 families of regulations** that are the same but for the body's name:
-  * 15 regulations on the training committees of professional orders ("Règlement sur le comité de la formation des
-    agronomes … des pharmaciens");
-  * 10 on the conciliation and arbitration of accounts;
-  * 9 that create biodiversity reserves;
-  * 16 regulations fixing employers' contribution percentages, one for each year from 2011 to 2026;
-  * the income replacement indemnity tables.
+**What says the same thing in many places.** `tools/merge_prep.py` grouped the 15 regulation families and 1,217
+repeated rules and definitions into **694 units** (15 families and 679 clusters of rules/definitions shared by the exact
+same set of texts). Each unit was read on its French text ([docs/MERGE.md](docs/MERGE.md)), checking the in-force
+status of every enabling power relied on; the 636 units judged mergeable on the first reading were then given a blind
+second reading. **515 merges** were confirmed by both readings ([data/merge.jsonl](data/merge.jsonl),
+[results/merge.csv](results/merge.csv)), saving **66 whole regulations** and **3,094 provisions** net:
 
-  One regulation applied to each body would do.
-* **1,154 alinéas** repeated word for word in three or more texts. For example, "le comité peut également autoriser
-  des personnes ou des représentants d'organismes concernés à participer à ses réunions" appears in 38 regulations.
-* **63 definitions** repeated in three or more texts. "Service continu" is defined in the same words in 12.
+| Route (`by`) | Families (reg. saved) | Clusters (prov. saved) | What it takes |
+|---|---:|---:|---|
+| `commencement` | 1 (9) | 59 (395) | Bring into force a single power already enacted (mainly C-26 s. 12.0.1.2, 2026, c. 8, for professional-order accounts arbitration) |
+| `regulation` | 11 (55) | 140 (1,078) | Make one regulation under a power already in force (e.g. C-26 ss. 12.0.1.1 / 12.0.1.3, A-3.001 ss. 63 / 454, C-61.01 s. 44, C-65.1) |
+| `statute` | 2 (2) | 302 (1,621) | Enact the rule once in a general statute or repeal copies already covered by one (N-1.1, G-1.02, C-26, R-18.1, A-6.01, C-25.01, C-25.1) |
+| **Total** | **14 (66)** | **501 (3,094)** | **515 confirmed merges (425 full, 90 partial)** |
+
+Standout merge opportunities:
+* **Professional orders (C-26):** 15 + 9 + 2 training-committee regulations fold into one Office des professions
+  regulation under s. 12.0.1.1 (already in force, saving 23 regulations), and 10 conciliation-and-arbitration-of-accounts
+  regulations merge once s. 12.0.1.2 (2026, c. 8) is brought into force (saving 9 regulations plus 395 repeated
+  provisions).
+* **Year-by-year rate and indemnity tables (A-3.001):** 16 annual employer-contribution-percentage regulations (s. 454)
+  and 7 + 6 annual income-replacement-indemnity-table regulations (s. 63) each fold into a single regulation with a
+  schedule by year (saving 26 regulations).
+* **Pure redundancies already in a general statute:** 26 clusters in D-2 collective-agreement decrees copy the *Loi sur
+  les normes du travail* (N-1.1) verbatim and can be repealed outright; likewise repeated clauses in state-corporation
+  statutes (already in G-1.02), codes of ethics (C-26 s. 60.4), coming-into-force clauses (R-18.1 s. 17) and annual
+  reports (A-6.01 s. 26).
+* **Municipal charters (C-11.1 to C-11.5):** 2001 merger transitional rules repeated across the five charters (saving 55
+  provisions in one cluster alone, many now spent).
 * **142 stubs**: regulations the official list gives as current that have no article, only a note that the text moved.
 
 The roughly 8,000 articles that print "(Modification intégrée au c. X, a. Y)" or "(Omis)" are not counted. They are
 amending provisions, already merged into the texts they amend.
+
+Exported datasets and an interactive single-page explorer covering all 2,811 faults, 2,240 simplification entries, 515
+confirmed merges and 6 bills are in [results/](results/) ([results/index.html](results/index.html),
+[results/faults.sqlite](results/faults.sqlite), [results/SCHEMA.md](results/SCHEMA.md)).
 
 ## Cautions
 

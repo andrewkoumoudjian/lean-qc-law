@@ -1,0 +1,17 @@
+{"class": "designation", "kind": "duplicateDesignation", "basis": "proved", "faults": 2}
+{"class": "language", "kind": "figureMismatch", "basis": "reading", "faults": 175}
+{"class": "language", "kind": "meaningMismatch", "basis": "reading", "faults": 46}
+{"class": "language", "kind": "versionMissing", "basis": "record", "faults": 1531}
+{"class": "reference", "kind": "authorityInactive", "basis": "proved", "faults": 21}
+{"class": "reference", "kind": "authorityMissing", "basis": "proved", "faults": 1}
+{"class": "reference", "kind": "danglingRef", "basis": "proved", "faults": 169}
+{"class": "reference", "kind": "refToInactive", "basis": "proved", "faults": 403}
+{"class": "reference", "kind": "wrongReference", "basis": "proved", "faults": 31}
+{"class": "reference", "kind": "wrongReference", "basis": "reading", "faults": 9}
+{"class": "temporal", "kind": "dormant", "basis": "record", "faults": 175}
+{"class": "temporal", "kind": "expired", "basis": "reading", "faults": 192}
+{"class": "text", "kind": "extraWord", "basis": "reading", "faults": 12}
+{"class": "text", "kind": "missingWord", "basis": "reading", "faults": 6}
+{"class": "text", "kind": "punctuation", "basis": "proved", "faults": 18}
+{"class": "text", "kind": "punctuation", "basis": "reading", "faults": 14}
+{"class": "text", "kind": "wrongWord", "basis": "reading", "faults": 6}

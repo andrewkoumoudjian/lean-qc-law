@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quebec Law Errors</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a65; --line: #e4e1d9; --accent: #1f5fa8;
+  --accent-soft: #e8f0fa; --chip: #f1efe9; --warn: #a14d12;
+  --c-reference: #1f5fa8; --c-designation: #7a4fb0; --c-text: #2f7d4f; --c-temporal: #b5701b; --c-language: #b03a4f; --c-semantic: #555;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a09e97; --line: #34332f; --accent: #7fb0ea;
+    --accent-soft: #22303f; --chip: #2a2a27; --warn: #e2a070;
+    --c-reference: #7fb0ea; --c-designation: #b897e0; --c-text: #7ccf9c; --c-temporal: #e0aa5c; --c-language: #ec8b9c; --c-semantic: #aaa;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a09e97; --line: #34332f; --accent: #7fb0ea;
+  --accent-soft: #22303f; --chip: #2a2a27; --warn: #e2a070;
+  --c-reference: #7fb0ea; --c-designation: #b897e0; --c-text: #7ccf9c; --c-temporal: #e0aa5c; --c-language: #ec8b9c; --c-semantic: #aaa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 28px 0 10px; }
+p.lede { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+a { color: var(--accent); }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 18px 0 18px; overflow-x: auto; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; font: inherit; color: var(--muted); cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 13px; }
+.matrix { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-variant-numeric: tabular-nums; }
+.matrix th, .matrix td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+.matrix th:first-child, .matrix td:first-child { text-align: left; }
+.matrix td.n { cursor: pointer; }
+.matrix td.n:hover { background: var(--accent-soft); }
+.matrix tr:last-child td { border-bottom: 0; font-weight: 600; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px; align-items: center; }
+.filters input, .filters select { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.filters input[type=search] { flex: 1 1 240px; }
+.count { color: var(--muted); font-size: 13px; margin-left: auto; }
+.list { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.item { border-bottom: 1px solid var(--line); padding: 10px 14px; cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.item .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.item .cit { font-weight: 600; }
+.item .title { color: var(--muted); font-size: 13px; }
+.chip { font-size: 12px; background: var(--chip); border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
+.item .words { margin: 4px 0 0; color: var(--ink); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item.open .words { display: block; }
+.detail { display: none; margin-top: 8px; font-size: 14px; }
+.item.open .detail { display: block; }
+.detail dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin: 0; }
+.detail dt { color: var(--muted); }
+.detail dd { margin: 0; overflow-wrap: anywhere; }
+.detail code { font-size: 12.5px; }
+.pager { display: flex; gap: 8px; justify-content: center; margin: 12px 0; align-items: center; }
+.pager button { font: inherit; padding: 5px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; cursor: pointer; }
+.pager button:disabled { opacity: .4; cursor: default; }
+.bars { display: grid; grid-template-columns: minmax(120px, 260px) 1fr 60px; gap: 6px 10px; align-items: center; font-size: 14px; }
+.bars .bar { height: 12px; background: var(--accent); border-radius: 3px; }
+.bars .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.bill { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+.bill h3 { margin: 0 0 6px; font-size: 15px; }
+.muted { color: var(--muted); }
+.ok { color: var(--c-text); }
+.bad { color: var(--warn); }
+footer { color: var(--muted); font-size: 13px; margin-top: 36px; }
+@media (max-width: 600px) { .detail dl { grid-template-columns: 1fr; } .detail dt { margin-top: 6px; } .bars { grid-template-columns: 1fr 1fr 44px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logical errors in Quebec law</h1>
+  <p class="lede" id="lede"></p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="errors" aria-selected="true">Errors</button>
+    <button role="tab" data-tab="origins" aria-selected="false">Where they came from</button>
+    <button role="tab" data-tab="simplify" aria-selected="false">Simplification</button>
+    <button role="tab" data-tab="bills" aria-selected="false">Bill lint</button>
+  </nav>
+
+  <section id="tab-errors">
+    <div class="kpis" id="kpis"></div>
+    <table class="matrix" id="matrix"></table>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search words, citation, title, act…">
+      <select id="fclass"></select><select id="fkind"></select><select id="fbasis"></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <section id="tab-origins" hidden>
+    <h2>The acts that introduced the most errors</h2>
+    <p class="muted">Each fault is traced to the act that introduced it, from the historical note of its article: the act that enacted the words, or the amendment that left them wrong.</p>
+    <div class="bars" id="origins"></div>
+    <h2>By cause</h2>
+    <div class="bars" id="causes"></div>
+  </section>
+
+  <section id="tab-simplify" hidden>
+    <p class="muted">Where the statute book could be smaller with the same legislative result. Provisions not in force are shown so by the kernel; repeated texts are recorded with their words, and merges are kept only when two readings agree.</p>
+    <div class="kpis" id="skpis"></div>
+    <div id="merges"></div>
+    <div class="filters">
+      <input type="search" id="sq" placeholder="Search…"><select id="scat"></select>
+      <span class="count" id="scount"></span>
+    </div>
+    <div class="list" id="slist"></div>
+    <div class="pager" id="spager"></div>
+  </section>
+
+  <section id="tab-bills" hidden>
+    <p class="muted">A bill's amending instructions applied in Lean to the official text and checked: each instruction finds its place and words, new numbers are free, every reference names a provision in force, bodies and statutes are named as the law names them. Each bill is shown as introduced and, where the lint found something, revised.</p>
+    <div id="bills"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const F = D.faults, S = D.simplify;
+const CLASSES = ['reference', 'designation', 'text', 'temporal', 'language', 'semantic'];
+const CLABEL = {reference: 'Reference', designation: 'Designation', text: 'Text', temporal: 'Temporal', language: 'Language', semantic: 'Semantic'};
+const BASIS = ['proved', 'record', 'reading'];
+const BLABEL = {proved: 'Proved in Lean', record: 'Official record', reading: 'Two readings'};
+const fmt = n => n.toLocaleString('en');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const dot = c => `<span class="dot" style="background:var(--c-${c})"></span>`;
+
+document.getElementById('lede').textContent =
+  `${fmt(F.length)} errors found in the ${fmt(D.corpus.statutes)} statutes and ${fmt(D.corpus.regulations)} regulations of Quebec, current to ${D.asof}. Each is placed at its article, carries its evidence in Lean, and is traced to the act that introduced it. The French text is the basis.`;
+
+// tabs
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + b.dataset.tab);
+});
+
+// KPIs and matrix
+const by = (xs, f) => xs.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + 1, m), {});
+const bb = by(F, x => x.basis);
+document.getElementById('kpis').innerHTML = [['Errors', F.length], ...BASIS.map(b => [BLABEL[b], bb[b] || 0])]
+  .map(([l, n]) => `<div class="kpi"><b>${fmt(n)}</b><span>${l}</span></div>`).join('');
+const cb = by(F, x => x.class + '|' + x.basis), cc = by(F, x => x.class);
+let mh = `<tr><th>Class</th>${BASIS.map(b => `<th>${BLABEL[b]}</th>`).join('')}<th>Total</th></tr>`;
+for (const c of CLASSES) {
+  mh += `<tr><td>${dot(c)}${CLABEL[c]}</td>${BASIS.map(b => `<td class="n" data-c="${c}" data-b="${b}">${cb[c + '|' + b] ? fmt(cb[c + '|' + b]) : ''}</td>`).join('')}<td class="n" data-c="${c}">${fmt(cc[c] || 0)}</td></tr>`;
+}
+mh += `<tr><td>Total</td>${BASIS.map(b => `<td class="n" data-b="${b}">${fmt(bb[b] || 0)}</td>`).join('')}<td class="n">${fmt(F.length)}</td></tr>`;
+const M = document.getElementById('matrix'); M.innerHTML = mh;
+M.querySelectorAll('td.n').forEach(td => td.onclick = () => {
+  fclass.value = td.dataset.c || ''; fbasis.value = td.dataset.b || ''; fillKinds(); page = 0; render();
+});
+
+// filters
+const fclass = document.getElementById('fclass'), fkind = document.getElementById('fkind'), fbasis = document.getElementById('fbasis'), q = document.getElementById('q');
+fclass.innerHTML = '<option value="">All classes</option>' + CLASSES.filter(c => cc[c]).map(c => `<option value="${c}">${CLABEL[c]}</option>`).join('');
+fbasis.innerHTML = '<option value="">Any way of finding</option>' + BASIS.map(b => `<option value="${b}">${BLABEL[b]}</option>`).join('');
+function fillKinds() {
+  const ks = by(F.filter(x => !fclass.value || x.class === fclass.value), x => x.kind);
+  const v = fkind.value;
+  fkind.innerHTML = '<option value="">All kinds</option>' + Object.keys(ks).sort().map(k => `<option value="${k}">${k} (${fmt(ks[k])})</option>`).join('');
+  fkind.value = ks[v] ? v : '';
+}
+fillKinds();
+let page = 0; const PER = 40;
+function hay(x) { return (x._h ??= [x.citation, x.title, x.words, x.words_en, x.explanation, x.fix, x.cause_act, x.kind, x.id, x.target_citation].join(' ').toLowerCase()); }
+function current() {
+  const t = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return F.filter(x => (!fclass.value || x.class === fclass.value) && (!fkind.value || x.kind === fkind.value) &&
+    (!fbasis.value || x.basis === fbasis.value) && t.every(w => hay(x).includes(w)));
+}
+function row(x) {
+  const dl = [
+    ['Citation', `<a href="${esc(x.official_url)}" target="_blank" rel="noopener">${esc(x.citation)}</a>`],
+    x.words_en && ['English version', esc(x.words_en)],
+    x.target_citation && ['Names', esc(x.target_citation)],
+    x.explanation && ['Why', esc(x.explanation)],
+    x.fix && ['Fix', esc(x.fix)],
+    x.strength && ['Strength', esc(x.strength)],
+    x.cause_act && ['Introduced by', `${esc(x.cause_act)} <span class="muted">(${esc(x.cause)}, ${esc(x.cause_certainty)})</span>`],
+    ['Found by', BLABEL[x.basis]],
+    ['Lean', `<code>${esc(x.lean_decl)}</code><br><span class="muted">${esc(x.lean_file)}</span>`],
+  ].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  return `<div class="item"><div class="head">${dot(x.class)}<span class="cit">${esc(x.citation)}</span><span class="chip">${esc(x.kind)}</span><span class="chip">${BLABEL[x.basis]}</span><span class="title">${esc(x.title)}</span></div><p class="words">${esc(x.words)}</p><div class="detail"><dl>${dl}</dl></div></div>`;
+}
+function pager(el, n, p, go) {
+  const pages = Math.max(1, Math.ceil(n / PER));
+  el.innerHTML = `<button ${p ? '' : 'disabled'}>Previous</button><span class="muted">Page ${p + 1} of ${pages}</span><button ${p + 1 < pages ? '' : 'disabled'}>Next</button>`;
+  const [a, b] = el.querySelectorAll('button'); a.onclick = () => go(p - 1); b.onclick = () => go(p + 1);
+}
+function render() {
+  const xs = current();
+  document.getElementById('count').textContent = `${fmt(xs.length)} errors`;
+  const L = document.getElementById('list');
+  L.innerHTML = xs.slice(page * PER, page * PER + PER).map(row).join('') || '<div class="item muted">Nothing matches.</div>';
+  L.querySelectorAll('.item').forEach(i => i.onclick = e => { if (e.target.tagName !== 'A') i.classList.toggle('open'); });
+  pager(document.getElementById('pager'), xs.length, page, p => { page = p; render(); window.scrollTo({top: M.offsetTop}); });
+}
+[fclass, fkind, fbasis].forEach(s => s.onchange = () => { if (s === fclass) fillKinds(); page = 0; render(); });
+q.oninput = () => { page = 0; render(); };
+render();
+
+// origins
+function bars(el, counts, n) {
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, n), max = top[0]?.[1] || 1;
+  el.innerHTML = top.map(([k, v]) => `<div>${esc(k)}</div><div><div class="bar" style="width:${(100 * v / max).toFixed(1)}%"></div></div><div class="v">${fmt(v)}</div>`).join('');
+}
+bars(document.getElementById('origins'), by(F.filter(x => x.cause_act), x => x.cause_act), 25);
+bars(document.getElementById('causes'), by(F.filter(x => x.cause), x => x.cause), 10);
+
+// simplification
+const SLABEL = {deadChapter: 'Whole text with nothing in force', inoperative: 'Inoperative articles never repealed', expired: 'Spent obligations', dormant: 'Dormant ten years or more', noBasis: 'Enabling power gone', stub: 'Stubs (publisher)', family: 'Families of regulations', sharedRule: 'Repeated alinéas', sharedDefinition: 'Repeated definitions'};
+const sc = by(S, x => x.category);
+document.getElementById('skpis').innerHTML = Object.keys(SLABEL).filter(k => sc[k]).map(k => `<div class="kpi"><b>${fmt(sc[k])}</b><span>${SLABEL[k]}</span></div>`).join('');
+if (D.merge && D.merge.length) {
+  const saves = D.merge.reduce((s, m) => s + (m.saves || 0), 0);
+  document.getElementById('merges').innerHTML = `<h2>Merges both readings agree on</h2><p class="muted">${fmt(D.merge.length)} merges, which would repeal about ${fmt(saves)} provisions or regulations: ${fmt(D.merge.filter(m => m.by === 'regulation').length)} by regulation under a power that exists, ${fmt(D.merge.filter(m => m.by === 'statute').length)} by statute.</p><div class="list" id="mlist"></div>`;
+  const ml = document.getElementById('mlist');
+  ml.innerHTML = D.merge.slice().sort((a, b) => (b.saves || 0) - (a.saves || 0)).map(m => `<div class="item"><div class="head"><span class="cit">${esc((m.members || []).length)} texts</span><span class="chip">by ${esc(m.by)}</span><span class="chip">saves ${esc(m.saves)}</span><span class="title">${esc((m.members || []).slice(0, 6).join(', '))}${(m.members || []).length > 6 ? '…' : ''}</span></div><p class="words">${esc(m.where)}</p><div class="detail"><dl><dt>Why</dt><dd>${esc(m.why)}</dd>${m.why1 ? `<dt>First reading</dt><dd>${esc(m.why1)}</dd>` : ''}${m.fix ? `<dt>Single text</dt><dd>${esc(m.fix)}</dd>` : ''}${m.check ? `<dt>To confirm</dt><dd>${esc(m.check)}</dd>` : ''}<dt>Members</dt><dd>${esc((m.members || []).join(', '))}</dd></dl></div></div>`).join('');
+  ml.querySelectorAll('.item').forEach(i => i.onclick = () => i.classList.toggle('open'));
+}
+const sq = document.getElementById('sq'), scat = document.getElementById('scat');
+scat.innerHTML = '<option value="">All categories</option>' + Object.keys(SLABEL).filter(k => sc[k]).map(k => `<option value="${k}">${SLABEL[k]} (${fmt(sc[k])})</option>`).join('');
+let spage = 0;
+function srow(x) {
+  const head = x.doc ? `<a href="${esc(x.official_url)}" target="_blank" rel="noopener">${esc(x.citation)}</a>` : esc(x.what);
+  const words = x.words || (x.members ? x.members.join(', ') : '') || x.what;
+  const places = Array.isArray(x.places) ? x.places.map(p => p.join(', a. ')).join('; ') : '';
+  return `<div class="item"><div class="head"><span class="cit">${head}</span><span class="chip">${esc(SLABEL[x.category] || x.category)}</span><span class="title">${esc(x.title)}</span></div><p class="words">${esc(words)}</p><div class="detail"><dl><dt>What</dt><dd>${esc(x.what)}</dd><dt>Shown by</dt><dd><code>${esc(x.proof)}</code></dd>${places ? `<dt>Places</dt><dd>${esc(places)}</dd>` : ''}${x.cited_by && x.cited_by.length ? `<dt>Cited by</dt><dd>${esc(JSON.stringify(x.cited_by))}</dd>` : ''}</dl></div></div>`;
+}
+function srender() {
+  const t = sq.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const xs = S.filter(x => (!scat.value || x.category === scat.value) && t.every(w => (x._h ??= JSON.stringify(x).toLowerCase()).includes(w)));
+  document.getElementById('scount').textContent = `${fmt(xs.length)} entries`;
+  const L = document.getElementById('slist');
+  L.innerHTML = xs.slice(spage * PER, spage * PER + PER).map(srow).join('') || '<div class="item muted">Nothing matches.</div>';
+  L.querySelectorAll('.item').forEach(i => i.onclick = e => { if (e.target.tagName !== 'A') i.classList.toggle('open'); });
+  pager(document.getElementById('spager'), xs.length, spage, p => { spage = p; srender(); });
+}
+sq.oninput = () => { spage = 0; srender(); }; scat.onchange = () => { spage = 0; srender(); };
+srender();
+
+// bills
+document.getElementById('bills').innerHTML = D.bills.map(b => `<div class="bill"><h3>${esc(b.title)}</h3>${b.findings.length
+  ? `<p class="bad">${b.findings.length} finding${b.findings.length > 1 ? 's' : ''} on the bill as introduced, proved by the kernel:</p><ul>${b.findings.map(f => `<li><span class="chip">${esc(f.kind)}</span> ${esc(f.site)}</li>`).join('')}</ul>${b.revised_clean ? '<p class="ok">The revised bill lints clean.</p>' : ''}`
+  : '<p class="ok">No finding: every instruction finds its place and every reference names a provision in force.</p>'}<p class="muted"><code>${esc(b.file)}</code></p></div>`).join('');
+
+document.getElementById('foot').innerHTML = `Source: Données Québec, <i>Lois et règlements codifiés du Québec</i>, current to ${D.asof}. Every row links to LégisQuébec and names its Lean declaration. Data: faults.csv, faults.jsonl, faults.sqlite, simplify.csv, beside this page.`;
+</script>
+</body>
+</html>
