@@ -421,6 +421,120 @@ Every rule is anchored to its live `QcLaw.Lois.N_1_1` provision (`anchors_ok` pr
 quotes machine-checked against the official JSON), paired with universal monotonicity/totality theorems, a concrete
 boundary test suite (`by decide`), and comparator-bug counterexample theorems (`bug_collective_at_10`, `bug_overtime_at_40h`).
 
+## Catala Executable Fiscal Formalization (L3/L4)
+
+The Lean layers above prove what the text says about itself. They do not compute what the text pays. [catala/](catala/)
+closes that gap: **74 measured Quebec fiscal statutes and regulations** written as executable law in **Catala 1.3.2**
+(the law-specific language whose compiler is validated against the *Code civil*), **11 modules**, **204/204 tests
+passing**, compiled to Python through `clerk build` and then run.
+
+### L3: the literal statute does not always define a function
+
+Six breakpoints in four legal texts, each transcribed word for word, compiled, and evaluated *exactly at the threshold
+the text leaves open*. Catala's default logic raises the error itself, so no reading is required to agree the value is
+undefined:
+
+| Text | Provision | Breakpoint | Runtime |
+|---|---|---:|---|
+| `L-0.1, r. 2` | a. 4, al. 3 | `$5,000,000` | **`NoValue`** |
+| `V-6.1` | a. 217 | `3 months` | **`NoValue`** |
+| `T-11.011` | a. 9, al. 1, par. 9 | `$50,000` | **`Conflict`** |
+| `T-11.011` | a. 9, al. 1, par. 9 | `$100,000` | **`Conflict`** |
+| `N-1.1` | a. 82, al. 2 | `60 months` | **`Conflict`** |
+| `N-1.1` | a. 82, al. 2 | `120 months` | **`Conflict`** |
+
+Two distinct defects, not one repeated. `NoValue` is an unbridged gap: `<` and `>` are not jointly exhaustive, so at
+the threshold neither limb applies — the loan fee at exactly $5,000,000, the merchant residing exactly three months.
+`Conflict` is a doubly-assigned endpoint: the closed form « de X à Y » puts each interior endpoint in two brackets, so
+$50,000 and $100,000 each yield two lobbying tiers, and exactly 60 or 120 months of service each yield two termination
+entitlements at once.
+
+Each fault is **point-shaped** — probed one unit below and one above, the literal scope is clean. Each fix is a
+one-bound edit (half-open intervals, or making « inférieur à » inclusive), and each fix is verified rather than
+proposed: the repaired `Fixed` twin runs **0 errors over 4,000 boundary probes** (1,000 per scope). Of the 79 findings
+in the dataset, 4 are already repaired in the `Qc_reformed` scope — precisely these four texts.
+
+### L4: quantified loopholes and simulated reform
+
+Across **13,771 live articles** and **1,187,894 live words** (22 statutes, 52 regulations, 5,060 repealed articles
+measured alongside), the executable model yields **79 verified findings** (8 critical, 24 high, 42 medium, 5 low). The
+largest are not rounding errors:
+
+* **A 91.7 % welfare wall** (`A-13.1.1`) — a single adult keeps 8 cents of every dollar earned across
+  `$2,400–$12,000`; mean METR **91.69 %** over the 19 steps of the `$500` grid and **90.72 %** over the 97 steps of a
+  `$100` grid, max **92.11 %**.
+* **A `$2,000,000 → $2,000,001` training cliff** (`D-8.3, a. 3`) — `$0` becomes `$20,000.01` on one dollar of payroll,
+  a **2,000,004 %** marginal rate, from the verb « excède ».
+* **An 860 % cliff** (`A-29.011, aa. 58-60`) — the QPIP premium is all-or-nothing at `$2,000`, so `$7.60` of
+  disposable income disappears between `$1,999` and `$2,000`: an **860 %** marginal rate on a single dollar.
+* **A `$2,694,611` share-deal bypass** (`D-15.1`) — a `$50M` Montreal tower bought as shares of its owner pays `$0` in
+  transfer duty, because the Act taxes the deed and not the shares.
+* **A 7.25 % FSS ramp** (`R-5, a. 34`) at 1.7× the headline rate, **a 53 % passive-income grind**
+  (`I-3, a. 771.2.1.8`, **34 %** once the `5:1` ratio is relaxed to `3:1`), and an **un-indexed `$175,000` AMT
+  exemption** (`I-3, a. 776.46`) eroding 18.4 % in real terms by 2036.
+
+**Reform is simulated, not asserted, and calibrated revenue-neutral.** The baseline `Qc_fiscal_system` and a
+counterfactual `Qc_reformed` (one unified refundable credit, one continuous credit ramp, a proportional FSS, a ramped
+D-8.3 levy, a share-deal duty) are run over **10,456 evaluations**: 4 archetypes × a 401-point income grid, 4 business
+sweeps, 4,000 boundary probes, 78 literal probes. The artifact self-checks with **30/30 assertions** — including the
+revenue-neutrality constraint, positive on the household side, on the business side and in total — and re-loads its own
+JSON before exiting.
+
+The reform closes the 860 % notch, collapses the welfare wall from **91.7 % to 39.8 %** on the `$500` grid
+(**90.7 % → 39.4 %** at `$100` resolution), and it pays for itself:
+
+| Revenue-neutral ledger | Value |
+|---|---:|
+| Weighted household government revenue, baseline → reformed | `−$2,658.05` → `−$2,491.32` |
+| **Household side, per weighted taxpayer-year** | **+$166.73** |
+| **Household side, annualised over 6.7M returns** | **+$1,117,105,963** (**+$1.12B/yr**) |
+| Business side, recurring sweeps only | `−$251,270` |
+| Business side, incl. one `$50M` `D-15.1` share deal | **+$2,443,341** |
+| **Peak sustained household METR after reform** | **73.38 %** (baseline 95.05 %) |
+| Childcare credit steps | `−$120`/`−$360` → **`≤ $0.02`** (continuous `78 % → 67 %` ramp) |
+| Audit assertions | **30/30** |
+
+The old calibration left a **103 %** childcare marginal rate at `$104,000–$104,500`. That step is gone: the ladder is
+now a continuous ramp, the largest residual step is **$0.02**, and the peak sustained household METR is **73.38 %**.
+Reaching revenue neutrality moved the cost, it did not delete it, and the remaining costs are reported as results:
+
+1. **Single parents carry the largest loss.** The `$20,000–$40,000` band is **−$4,276.95** a year and `$40,000–$60,000`
+   **−$3,292.35** for the single-parent archetype, almost entirely the merged refundable credit's capped work bonus
+   (**+$4,407.05** of revenue in the lower band); the childcare ramp adds **+$250.75** and **+$560.94** of revenue in
+   the same two bands. This is the explicit equity trade-off of the calibration, not an accident of it.
+2. **Middle-income seniors are now nearly square.** The `$40,000–$60,000` delta fell from `−$2,453.24` to
+   **−$36.37**; the worst senior band is **−$482.02**, 21 of 40 grid points there are worse off, and gains return from
+   `$80,000` upward (peaking at `+$782.25` in `$100,000–$120,000`). The `$0–$20,000` senior band gains `+$6,824`.
+3. **The business headline depends on one closure.** The recurring business sweeps are negative by construction —
+   removing a cliff collects less from the population that gains — so the **+$2,443,341** rests on collecting duty on a
+   single `$50,000,000` Montreal share deal (**+$2,694,611**). Using the whole 100-price ladder instead of one
+   transaction would book `+$133,417,043`, a ladder sum, not an annual flow.
+
+**Feasibility, stated plainly.** Two sweeps cannot both be smoothed and be revenue-neutral on their own. Removing the
+`5,000–5,500 h` CCPC hours test drops every corporation under `5,000` remunerated hours from `11.5 %` to `4.0 %`
+(`−$37,500` on `$500,000` of active income) and lifts those above `5,500 h` (`+$4,000`); neutralising that sweep alone
+needs a uniform CCPC rate near **8.36 %**, above the current statutory `3.2 %`, which would cancel the small-business
+relief. The passive sweep is the same shape: any smoother grind than `5:1` collects less, so neutralising it means
+keeping the `5:1` grind and its 53 % spike. Both are booked as costs, not hidden.
+
+This is why execution precedes enactment. A repair that balances one side of the ledger visibly unbalances another,
+and the size of each unbalance is available only from running the code.
+
+**Shedding.** 40 non-overlapping proposals (enforced by an assertion that per-proposal article counts equal distinct
+claimed live articles) remove **332 live articles**, **29,458 words** and **30 whole regulations** — **2.41 %** of
+measured live articles. The categories are disjoint: 17 zero-effect (165 articles), 13 structural consolidation
+(132 articles, all 30 whole texts being annual editions of `A-3.001, r. 11` and `r. 15`), 10 policy simplification
+(35 articles).
+
+Full white paper: **[docs/CATALA.md](docs/CATALA.md)**. Interactive explorer of every module, finding, French
+quotation and curve: **[results/catala_explorer.html](results/catala_explorer.html)** — whose Overview tab now carries
+the revenue-neutral ledger, reform line by reform line, and whose Household tab books the three trade-offs above.
+
+The dedicated loophole suite is **[docs/figures/catala_loopholes.png](docs/figures/catala_loopholes.png)**
+([tools/gen_loophole_viz.py](tools/gen_loophole_viz.py)): six panels of baseline against reformed for the welfare wall,
+the QPIP notch, the childcare ladder, the solidarity lease, the asset trap and the `D-15.1` share deal, with the
+revenue each closure raises.
+
 ## Cautions
 
 * **A two-reading fault is a reading, not a proof.** The kernel checks only its place and that it quotes the words.

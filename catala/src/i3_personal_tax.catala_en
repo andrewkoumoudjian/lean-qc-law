@@ -1,0 +1,578 @@
+> Module I3_personal_tax
+
+> Using Qc_parameters
+
+# Impôt sur le revenu des particuliers — Loi sur les impôts (RLRQ, c. I-3)
+
+Formalisation en Catala 1.3.2 du livre V de la *Loi sur les impôts* (« Impôt sur le revenu
+des particuliers ») pour l'année d'imposition 2026 :
+
+* **a. 750** — impôt progressif à quatre tranches (14 %, 19 %, 24 %, 25,75 %) ;
+* **aa. 750.1, 752.0.0.1, 752.0.1, 752.0.7.1, 752.0.7.4, 752.0.11, 752.0.14, 776.41.5** —
+  déductions non remboursables (montant personnel de base, transfert du conjoint, montant
+  pour personne vivant seule, pour revenu de pension et pour 65 ans ou plus, dons, frais
+  médicaux) ;
+* **a. 767** — crédit d'impôt pour dividendes (majoration et crédit) ;
+* **aa. 776.42 à 776.65** — impôt minimum de remplacement.
+
+Les montants indexés (seuils, montant personnel de base, montants de 752.0.7.4) sont lus
+dans `Qc_parameters.GetTaxParams`, qui porte les valeurs officielles publiées pour
+l'année d'imposition visée.
+
+## Article 750 — Taux d'imposition progressifs (tels qu'indexés par l'article 750.2)
+
+*« L'impôt à payer par un particulier, en vertu de la présente partie, sur son revenu
+imposable pour une année d'imposition est égal à l'ensemble des montants suivants : »*
+(`I-3, a. 750, al. 1`)
+
+*« a) 14 % du moindre de 49 275 $ et de son revenu imposable pour cette année; »*
+(`I-3, a. 750, al. 1, par. a`)
+
+*« b) 19 % de l'excédent, sur 49 275 $, du moindre de 98 540 $ et de son revenu imposable
+pour cette année; »* (`I-3, a. 750, al. 1, par. b`)
+
+*« c) 24 % de l'excédent, sur 98 540 $, du moindre de 119 910 $ et de son revenu imposable
+pour cette année; »* (`I-3, a. 750, al. 1, par. c`)
+
+*« d) 25,75 % de l'excédent, sur 119 910 $, de son revenu imposable pour cette année. »*
+(`I-3, a. 750, al. 1, par. d`)
+
+Les montants de 49 275 $, de 98 540 $ et de 119 910 $ sont ceux du texte en vigueur, qui
+doivent être indexés annuellement en vertu de l'article 750.2; pour 2026 les seuils
+officiels sont de 54 345 $, 108 680 $ et 132 245 $.
+
+## Article 750.1 — Pourcentage applicable aux déductions non remboursables
+
+*« Le pourcentage auquel les articles 752.0.0.1, 752.0.1, 752.0.7.4, 752.0.14, 776.41.14
+et 1015.3 font référence est de [...] 14 %, lorsque l'année d'imposition est l'année 2023
+ou une année subséquente. »* (`I-3, a. 750.1, al. 2, par. b`)
+
+## Article 750.2 — Indexation annuelle
+
+*« Les montants visés au quatrième alinéa qui doivent être utilisés pour une année
+d'imposition postérieure à l'année d'imposition 2017 doivent être indexés annuellement de
+façon que chacun de ces montants utilisés pour cette année d'imposition soit égal au total
+du montant utilisé pour l'année d'imposition précédente et de celui obtenu en multipliant
+ce dernier montant par le facteur déterminé selon la formule suivante : (A / B) - 1. »*
+(`I-3, a. 750.2, al. 1`)
+
+*« Les montants auxquels le premier alinéa fait référence sont les suivants : »*
+(`I-3, a. 750.2, al. 4`) — dont, au paragraphe a, *« les montants de 49 275 $, de 98 540 $
+et de 119 910 $, partout où ils sont mentionnés à l'article 750 »* et, au paragraphe b,
+*« le montant de 14 890 $ mentionné à l'article 752.0.0.1 »*.
+
+```catala-metadata
+declaration scope PersonalIncomeTax:
+  input tax_year content integer
+  input taxable_income content money
+  input filing_status content Qc_parameters.FilingStatus
+  input spouse_income content money
+  input age content integer
+  input eligible_pension_income content money
+  input lives_alone content boolean
+  input eligible_dividends_actual content money
+  input ordinary_dividends_actual content money
+  input capital_gains_actual content money
+  input charitable_donations content money
+  input medical_expenses content money
+  internal params content Qc_parameters.IndexedTaxParams
+  internal bracket_1_income content money
+  internal bracket_2_income content money
+  internal bracket_3_income content money
+  internal bracket_4_income content money
+  internal combined_income content money
+  internal family_income_net content money
+  internal basic_personal_credit content money
+  internal spouse_unused_amount content money
+  internal spousal_transfer_credit content money
+  internal senior_pension_amount content money
+  internal senior_amounts_total content money
+  internal senior_clawback content money
+  internal senior_amount_net content money
+  internal senior_living_credit content money
+  internal charitable_first_tier content money
+  internal donations_excess content money
+  internal donations_excess_top content money
+  internal donations_excess_regular content money
+  internal charitable_credit content money
+  internal medical_base content money
+  internal medical_credit content money
+  internal eligible_dividend_taxable content money
+  internal ordinary_dividend_taxable content money
+  internal adjusted_taxable_income content money
+  internal minimum_tax_deduction content money
+  output gross_tax content money
+  output non_refundable_credits content money
+  output dividend_tax_credit content money
+  output basic_income_tax content money
+  output alt_min_tax content money
+  output net_personal_tax content money
+  output marginal_rate content decimal
+```
+
+```catala
+scope PersonalIncomeTax:
+  definition params equals
+    (output of Qc_parameters.GetTaxParams with { -- tax_year: tax_year }).params
+
+  # Article 750, alinéa 1 — assiette de chaque tranche
+  definition bracket_1_income equals
+    Money.min of (taxable_income), (params.bracket_1_limit)
+
+  definition bracket_2_income equals
+    Money.positive of
+      (Money.min of (taxable_income), (params.bracket_2_limit) - (params.bracket_1_limit))
+
+  definition bracket_3_income equals
+    Money.positive of
+      (Money.min of (taxable_income), (params.bracket_3_limit) - (params.bracket_2_limit))
+
+  definition bracket_4_income equals
+    Money.positive of (taxable_income - params.bracket_3_limit)
+
+  definition gross_tax equals
+    bracket_1_income * params.rate_1
+    + bracket_2_income * params.rate_2
+    + bracket_3_income * params.rate_3
+    + bracket_4_income * params.rate_4
+
+  # Taux applicable au prochain dollar de revenu imposable (taux marginal effectif).
+  label marginal_schedule
+  definition marginal_rate equals params.rate_1
+
+  exception marginal_schedule
+  definition marginal_rate
+    under condition
+      taxable_income >= params.bracket_1_limit
+      and taxable_income < params.bracket_2_limit
+    consequence equals params.rate_2
+
+  exception marginal_schedule
+  definition marginal_rate
+    under condition
+      taxable_income >= params.bracket_2_limit
+      and taxable_income < params.bracket_3_limit
+    consequence equals params.rate_3
+
+  exception marginal_schedule
+  definition marginal_rate
+    under condition taxable_income >= params.bracket_3_limit
+    consequence equals params.rate_4
+```
+
+## Article 752.0.0.1 — Montant personnel de base
+
+*« Sous réserve de l'article 752.0.0.3, un particulier peut déduire de son impôt autrement
+à payer pour une année d'imposition en vertu de la présente partie, un montant égal au
+montant obtenu en multipliant le pourcentage déterminé à l'article 750.1 pour l'année par
+14 890 $ [18 952 $ pour 2026, après indexation]. »* (`I-3, a. 752.0.0.1`)
+
+## Articles 752.0.1 et 776.41.5 — Montant pour conjoint (transfert du conjoint admissible)
+
+Le montant pour conjoint n'existe plus comme montant autonome : l'article 752.0.1 ne
+subsiste, depuis la refonte de 2017, que pour les personnes à charge (par. d et f), les
+paragraphes a à c, e et g à j étant abrogés. Le soutien au conjoint sans revenu passe
+désormais par le transfert prévu à l'article 776.41.5 :
+
+*« Sous réserve du quatrième alinéa et des articles 776.41.6 à 776.41.10, un particulier
+qui a un conjoint admissible pour une année d'imposition peut déduire de son impôt
+autrement à payer pour l'année en vertu de la présente partie [...] le montant déterminé
+selon la formule suivante: A - B. »* (`I-3, a. 776.41.5, al. 1`)
+
+où A est *« l'ensemble des montants [...] que le conjoint admissible du particulier pour
+l'année d'imposition peut déduire [...] »* et B *« l'impôt autrement à payer du conjoint
+admissible [...] calculé sans tenir compte des déductions prévues au présent livre »*
+(`I-3, a. 776.41.5, al. 2`). Modélisation : le crédit du conjoint est inutilisé dans la
+mesure où son revenu est inférieur au montant personnel de base, plafonné à ce montant.
+
+## Article 752.0.7.1 — Revenu familial
+
+*« revenu familial d'un particulier pour une année d'imposition désigne l'excédent, sur
+33 755 $, de l'ensemble du revenu du particulier pour l'année et du revenu, pour l'année,
+de son conjoint admissible pour l'année. »* (`I-3, a. 752.0.7.1, al. 1`)
+
+## Article 752.0.7.4 — Montant pour personne vivant seule, revenu de pension et 65 ans ou plus
+
+*« Un particulier peut déduire de son impôt autrement à payer pour une année d'imposition
+en vertu de la présente partie un montant égal au montant obtenu en multipliant le
+pourcentage déterminé à l'article 750.1 pour l'année par l'excédent, sur 18,75 % de son
+revenu familial pour l'année, de l'ensemble des montants suivants : »* (`I-3, a. 752.0.7.4,
+al. 1`)
+
+*« a) à l'égard du particulier : i) 1 707 $, s'il [...] habite ordinairement, pendant toute
+l'année [...], un établissement domestique autonome qu'il maintient [...] ; ii) le moindre
+de 2 782 $ et du montant obtenu en multipliant le montant visé au troisième alinéa à son
+égard pour l'année par 125 % ; iii) s'il a atteint l'âge de 65 ans avant la fin de l'année,
+3 132 $. »* (`I-3, a. 752.0.7.4, al. 1, par. a`)
+
+Le montant de 2 107 $ (par. a, sous-par. i.1) n'est pas modélisé : il suppose un enfant
+étudiant admissible habitant avec le particulier et partageant l'établissement domestique.
+
+```catala
+scope PersonalIncomeTax:
+  # Revenu du couple (l'« ensemble du revenu » de l'article 752.0.7.1)
+  definition combined_income equals
+    if filing_status = Qc_parameters.FilingStatus.Couple then
+      taxable_income + spouse_income
+    else taxable_income
+
+  definition family_income_net equals
+    Money.positive of (combined_income - $33,755)
+
+  # Article 752.0.0.1
+  definition basic_personal_credit equals
+    params.basic_personal_amount * params.non_refundable_credit_rate
+
+  # Article 776.41.5 (transfert du conjoint admissible)
+  definition spouse_unused_amount equals
+    if filing_status = Qc_parameters.FilingStatus.Couple then
+      Money.positive of (params.basic_personal_amount - spouse_income)
+    else $0
+
+  definition spousal_transfer_credit equals
+    spouse_unused_amount * params.non_refundable_credit_rate
+
+  # Article 752.0.7.4
+  definition senior_pension_amount equals
+    Money.min of ($2,782), (eligible_pension_income * 125%)
+
+  definition senior_amounts_total equals
+    (if lives_alone then $1,707 else $0)
+    + (if age >= 65 then $3,132 else $0)
+    + senior_pension_amount
+
+  definition senior_clawback equals family_income_net * 18.75%
+
+  definition senior_amount_net equals
+    Money.positive of (senior_amounts_total - senior_clawback)
+
+  definition senior_living_credit equals
+    senior_amount_net * params.non_refundable_credit_rate
+```
+
+## Article 752.0.10.6 — Dons de bienfaisance (années d'imposition 2017 et suivantes)
+
+*« à compter de l'année d'imposition 2017, à l'ensemble des montants suivants : i) 20 % du
+moins élevé de 200 $ et de l'ensemble déterminé au deuxième alinéa ; ii) [...] 25,75 % du
+moins élevé des montants suivants : 1° l'excédent de l'ensemble déterminé au deuxième
+alinéa sur 200 $ ; 2° l'excédent du revenu imposable du particulier pour l'année sur le
+montant visé au paragraphe d de l'article 750 relativement à l'année ; iii) 24 % de
+l'excédent de l'ensemble déterminé au deuxième alinéa sur l'ensemble de 200 $ et du moins
+élevé des montants visés aux sous-paragraphes 1° et 2° du sous-paragraphe ii. »*
+(`I-3, a. 752.0.10.6, al. 1, par. e`)
+
+Le renvoi au « montant visé au paragraphe d de l'article 750 » est défectueux : ce
+paragraphe ne comporte aucun montant en dollars, mais un taux (25,75 %) et l'excédent sur
+le troisième seuil. La modélisation retient ce troisième seuil (132 245 $ pour 2026), seule
+lecture compatible avec l'objet de la disposition.
+
+## Article 752.0.11 — Frais médicaux
+
+*« Un particulier peut déduire de son impôt autrement à payer pour une année d'imposition
+en vertu de la présente partie un montant déterminé selon la formule suivante : A × (B −
+C). »* (`I-3, a. 752.0.11, al. 1`)
+
+*« a) la lettre A représente un taux de 20 %; b) la lettre B représente l'ensemble des frais
+médicaux visés à l'article 752.0.11.1 [...] c) la lettre C représente 3 % de l'ensemble du
+revenu du particulier pour l'année et du revenu, pour l'année, de la personne qui est son
+conjoint admissible [...] »* (`I-3, a. 752.0.11, al. 2`)
+
+```catala
+scope PersonalIncomeTax:
+  # Article 752.0.10.6, alinéa 1, paragraphe e
+  definition charitable_first_tier equals
+    (Money.min of (charitable_donations), ($200)) * 20%
+
+  definition donations_excess equals
+    Money.positive of (charitable_donations - $200)
+
+  definition donations_excess_top equals
+    Money.min of (donations_excess),
+      (Money.positive of (taxable_income - params.bracket_3_limit))
+
+  definition donations_excess_regular equals
+    donations_excess - donations_excess_top
+
+  definition charitable_credit equals
+    charitable_first_tier
+    + donations_excess_top * 25.75%
+    + donations_excess_regular * 24%
+
+  # Article 752.0.11
+  definition medical_base equals
+    Money.positive of (medical_expenses - combined_income * 3%)
+
+  definition medical_credit equals medical_base * 20%
+
+  definition non_refundable_credits equals
+    basic_personal_credit
+    + spousal_transfer_credit
+    + senior_living_credit
+    + charitable_credit
+    + medical_credit
+```
+
+## Article 767 — Crédit d'impôt pour dividendes
+
+*« Un particulier [...] peut déduire de son impôt autrement à payer en vertu de la présente
+partie pour une année d'imposition l'ensemble des montants suivants: a) le montant obtenu
+en multipliant le montant qu'il doit inclure dans le calcul de son revenu pour l'année en
+vertu du paragraphe a du deuxième alinéa de l'article 497 par la fraction [...] 3,933/15,
+lorsqu'il s'agit d'une année d'imposition postérieure à l'année d'imposition 2021; b) le
+montant obtenu en multipliant le montant qu'il doit inclure dans le calcul de son revenu
+pour l'année en vertu du paragraphe b du deuxième alinéa de l'article 497 par la fraction
+[...] 16,146/38, lorsqu'il s'agit d'une année d'imposition postérieure à l'année
+d'imposition 2019. »* (`I-3, a. 767, al. 1`)
+
+Les fractions s'appliquent au montant de la majoration incluse au revenu, ce qui équivaut
+à un crédit calculé sur le dividende majoré :
+
+| catégorie | majoration (a. 497) | crédit sur le dividende majoré |
+|---|---|---|
+| dividendes ordinaires (non déterminés) | 15 % | 3,42 % (3,933/15 × 15 %) |
+| dividendes déterminés (admissibles) | 38 % | 11,7 % (16,146/38 × 38 %) |
+
+```catala
+scope PersonalIncomeTax:
+  definition eligible_dividend_taxable equals
+    eligible_dividends_actual * 138%
+
+  definition ordinary_dividend_taxable equals
+    ordinary_dividends_actual * 115%
+
+  definition dividend_tax_credit equals
+    eligible_dividend_taxable * 11.7% + ordinary_dividend_taxable * 3.42%
+
+  definition basic_income_tax equals
+    Money.positive of
+      (gross_tax - non_refundable_credits - dividend_tax_credit)
+```
+
+## Articles 776.42 et 776.46 — Impôt minimum de remplacement
+
+*« Malgré toute autre disposition de la présente loi et sous réserve de l'article 766.3.7,
+lorsque le montant qui représente l'impôt autrement à payer d'un particulier pour une année
+d'imposition calculé en vertu du livre V, est inférieur à l'excédent de l'impôt minimum
+applicable au particulier pour l'année, calculé en vertu de l'article 776.46, sur l'ensemble
+des montants visés aux articles 772.2 à 772.13.3, l'impôt à payer en vertu de la présente
+partie par celui-ci pour l'année est égal à cet excédent. »* (`I-3, a. 776.42`)
+
+*« L'impôt minimum applicable à un particulier pour une année d'imposition est égal à
+l'ensemble du montant que le particulier doit ajouter à son impôt à payer pour l'année en
+vertu de la présente partie conformément à l'article 766.3.2 et du montant déterminé selon
+la formule suivante: A × (B - C) - D. »* (`I-3, a. 776.46, al. 1`)
+
+*« a) la lettre A représente un taux de [...] 19 %, lorsque l'année est l'année 2024 ou une
+année subséquente; b) la lettre B représente le revenu imposable modifié du particulier
+pour l'année calculé selon le titre IV; c) la lettre C représente: i) dans le cas d'un
+particulier, autre qu'une fiducie, [...] 175 000 $; [...] d) la lettre D représente sa
+déduction d'impôt minimum de base calculée selon l'article 776.65. »*
+(`I-3, a. 776.46, al. 2`)
+
+*« La déduction d'impôt minimum de base d'un particulier pour une année d'imposition
+correspond à l'ensemble des montants dont chacun est l'un des montants suivants: a) la
+moitié du montant déduit en vertu de l'un des articles 752.0.0.1 à 752.0.10.0.11, 752.0.14,
+[...] et 776.41.14 [...] ; b) la moitié du montant déduit en vertu de l'un des articles
+752.0.11 à 752.0.13.3 [...] ; c) les 4/5 du montant déduit en vertu de l'un des articles
+752.0.10.6 à 752.0.10.6.2 [...] »* (`I-3, a. 776.65, al. 1`)
+
+Le revenu imposable modifié (titre IV, `I-3, aa. 776.51 à 776.64`) réintègre notamment
+l'inclusion à 100 % des gains en capital : le revenu imposable ne comprenant que la moitié
+des gains en capital réalisés, la moitié additionnelle est réintégrée ici.
+
+```catala
+scope PersonalIncomeTax:
+  definition adjusted_taxable_income equals
+    taxable_income + capital_gains_actual * 50%
+
+  # Article 776.65 — déduction d'impôt minimum de base
+  definition minimum_tax_deduction equals
+    (basic_personal_credit + senior_living_credit + medical_credit) * 50%
+    + charitable_credit * 80%
+
+  definition alt_min_tax equals
+    Money.positive of
+      ((adjusted_taxable_income - $175,000) * 19% - minimum_tax_deduction)
+
+  # Article 776.42 : l'impôt payable est le plus élevé de l'impôt du livre V et de
+  # l'impôt minimum applicable. Les montants des articles 772.2 à 772.13.3 (crédit pour
+  # impôt étranger) sont réputés nuls dans le présent module.
+  definition net_personal_tax equals
+    Money.max of (basic_income_tax), (alt_min_tax)
+```
+
+## Scope diagnostique — `PersonalTaxReformed` (épuration des crédits et indexation)
+
+Trois défauts structurels sont isolés par ce scope de réforme :
+
+1. **Crédits émiettés à faible rendement (a. 752.0.7.4).** Trois montants (1 707 $, 2 782 $,
+   3 132 $) sont soumis à une réduction de 18,75 % du revenu familial, ce qui crée
+   (i) un taux marginal effectif supplémentaire de 2,625 % (14 % × 18,75 %) sur le revenu
+   familial, (ii) une ambiguïté d'attribution entre conjoints — les montants du paragraphe b
+   s'agrègent à ceux du paragraphe a dans un calcul unique fait par « un particulier », sans
+   qu'aucune des trois dispositions de l'article n'indique lequel des deux conjoints
+   revendique la déduction ni qu'elle ne peut l'être deux fois — et (iii) trois conditions
+   d'admissibilité documentaires distinctes pour un crédit maximal de 1 066,94 $. La réforme
+   consolide les trois montants (7 621 $) dans le montant personnel de base du particulier
+   de 65 ans ou plus et supprime la réduction.
+2. **Premier palier de dons à 20 % (a. 752.0.10.6, al. 1, par. e, sous-par. i).** Ce palier
+   ne modifie le crédit que de 4 points de pourcentage sur les premiers 200 $, soit 8 $
+   au maximum par déclaration, au prix d'un troisième taux et d'un seuil supplémentaire.
+   La réforme applique le barème 24 % / 25,75 % dès le premier dollar.
+3. **Incohérence de millésime de l'indexation (a. 750.2, al. 4).** Le paragraphe a vise
+   *« les montants de 49 275 $, de 98 540 $ et de 119 910 $, partout où ils sont mentionnés
+   à l'article 750 »* — montants de l'année 2023 — alors que le paragraphe b vise
+   *« le montant de 14 890 $ mentionné à l'article 752.0.0.1 »*, montant de 2017 (14 890 $
+   × chaîne d'indexation 2018-2023 = 17 183 $, montant officiel de 2023). Une même liste de
+   montants à indexer « pour une année d'imposition postérieure à l'année 2017 » mélange
+   donc deux millésimes : appliquée littéralement, elle majore les seuils des tranches de
+   la chaîne 2018-2023 (facteur cumulé d'environ 1,154), soit un seuil de première tranche
+   de 56 860 $ au lieu de 49 275 $ pour 2023. La réforme codifie un millésime unique
+   (2023) et interdit la réindexation d'un montant déjà indexé.
+
+```catala-metadata
+declaration scope PersonalTaxReformed:
+  input tax_year content integer
+  input taxable_income content money
+  input filing_status content Qc_parameters.FilingStatus
+  input spouse_income content money
+  input age content integer
+  input eligible_pension_income content money
+  input lives_alone content boolean
+  input eligible_dividends_actual content money
+  input ordinary_dividends_actual content money
+  input capital_gains_actual content money
+  input charitable_donations content money
+  input medical_expenses content money
+  internal params content Qc_parameters.IndexedTaxParams
+  internal baseline content PersonalIncomeTax
+  internal senior_amounts_total content money
+  internal reformed_basic_credit content money
+  internal reform_charitable_top content money
+  internal reform_charitable_regular content money
+  internal reformed_charitable_credit content money
+  internal combined_income content money
+  internal spouse_unused_amount content money
+  internal spousal_credit content money
+  internal medical_base_reformed content money
+  internal medical_credit_reformed content money
+  internal dividend_credit_reformed content money
+  internal adjusted_income_reformed content money
+  internal gross_tax_reformed content money
+  internal reformed_credit_total content money
+  internal reformed_income_tax content money
+  internal reformed_minimum_tax_deduction content money
+  internal reformed_alt_min_tax content money
+  output baseline_tax content money
+  output reformed_basic_personal_amount content money
+  output reformed_tax content money
+  output tax_delta content money
+```
+
+```catala
+scope PersonalTaxReformed:
+  definition params equals
+    (output of Qc_parameters.GetTaxParams with { -- tax_year: tax_year }).params
+
+  definition baseline equals
+    output of PersonalIncomeTax with {
+      -- tax_year: tax_year
+      -- taxable_income: taxable_income
+      -- filing_status: filing_status
+      -- spouse_income: spouse_income
+      -- age: age
+      -- eligible_pension_income: eligible_pension_income
+      -- lives_alone: lives_alone
+      -- eligible_dividends_actual: eligible_dividends_actual
+      -- ordinary_dividends_actual: ordinary_dividends_actual
+      -- capital_gains_actual: capital_gains_actual
+      -- charitable_donations: charitable_donations
+      -- medical_expenses: medical_expenses
+    }
+
+  definition baseline_tax equals baseline.net_personal_tax
+
+  # Montants consolidés de l'article 752.0.7.4 : 1 707 $ + 2 782 $ + 3 132 $
+  definition senior_amounts_total equals $7,621
+
+  definition reformed_basic_personal_amount equals
+    if age >= 65 then params.basic_personal_amount + senior_amounts_total
+    else params.basic_personal_amount
+
+  definition reformed_basic_credit equals
+    reformed_basic_personal_amount * params.non_refundable_credit_rate
+
+  # Dons : barème 24 % / 25,75 % dès le premier dollar
+  definition reform_charitable_top equals
+    Money.min of (charitable_donations),
+      (Money.positive of (taxable_income - params.bracket_3_limit))
+
+  definition reform_charitable_regular equals
+    charitable_donations - reform_charitable_top
+
+  definition reformed_charitable_credit equals
+    reform_charitable_top * 25.75% + reform_charitable_regular * 24%
+
+  definition reformed_credit_total equals
+    reformed_basic_credit
+    + spousal_credit
+    + reformed_charitable_credit
+    + medical_credit_reformed
+
+  definition reformed_income_tax equals
+    Money.positive of
+      (gross_tax_reformed - reformed_credit_total - dividend_credit_reformed)
+
+  definition reformed_minimum_tax_deduction equals
+    (reformed_basic_credit + medical_credit_reformed) * 50%
+    + reformed_charitable_credit * 80%
+
+  definition reformed_alt_min_tax equals
+    Money.positive of
+      ((adjusted_income_reformed - $175,000) * 19%
+        - reformed_minimum_tax_deduction)
+
+  definition reformed_tax equals
+    Money.max of (reformed_income_tax), (reformed_alt_min_tax)
+
+  definition tax_delta equals baseline_tax - reformed_tax
+
+  # Les variables internes du scope PersonalIncomeTax ne sont pas accessibles depuis un
+  # sous-scope : les composantes nécessaires à la réforme sont recalculées ici à
+  # l'identique (impôt brut, transfert du conjoint, crédit médical, crédit pour
+  # dividendes, revenu imposable modifié).
+  definition combined_income equals
+    if filing_status = Qc_parameters.FilingStatus.Couple then
+      taxable_income + spouse_income
+    else taxable_income
+
+  definition gross_tax_reformed equals
+    (Money.min of (taxable_income), (params.bracket_1_limit)) * params.rate_1
+    + (Money.positive of
+        (Money.min of (taxable_income),
+          (params.bracket_2_limit) - (params.bracket_1_limit))) * params.rate_2
+    + (Money.positive of
+        (Money.min of (taxable_income),
+          (params.bracket_3_limit) - (params.bracket_2_limit))) * params.rate_3
+    + (Money.positive of (taxable_income - params.bracket_3_limit)) * params.rate_4
+
+  definition spouse_unused_amount equals
+    if filing_status = Qc_parameters.FilingStatus.Couple then
+      Money.positive of (params.basic_personal_amount - spouse_income)
+    else $0
+
+  definition spousal_credit equals
+    spouse_unused_amount * params.non_refundable_credit_rate
+
+  definition medical_base_reformed equals
+    Money.positive of (medical_expenses - combined_income * 3%)
+
+  definition medical_credit_reformed equals medical_base_reformed * 20%
+
+  definition dividend_credit_reformed equals
+    (eligible_dividends_actual * 138%) * 11.7%
+    + (ordinary_dividends_actual * 115%) * 3.42%
+
+  definition adjusted_income_reformed equals
+    taxable_income + capital_gains_actual * 50%
+```

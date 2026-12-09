@@ -1,0 +1,160 @@
+> Module Qc_parameters
+
+# Paramètres fiscaux et socio-fiscaux du Québec (RLRQ — année d'imposition 2026)
+
+Ce module centralise les paramètres indexés et les structures communes utilisés à travers
+l'ensemble des lois fiscales et socio-fiscales du Québec formalisées en Catala :
+- *Loi sur les impôts* (`RLRQ, c. I-3`, aa. 750, 750.1, 750.2, 752.0.0.1)
+- *Loi sur le régime de rentes du Québec* (`RLRQ, c. R-9`, aa. 40, 44.1, 44.2, 50)
+- *Loi sur l'assurance parentale* (`RLRQ, c. A-29.011`, aa. 6, 58–60)
+- *Loi sur la Régie de l'assurance maladie du Québec* (`RLRQ, c. R-5`, a. 34)
+- *Loi sur l'assurance médicaments* (`RLRQ, c. A-29.01`, a. 37.6)
+- *Loi sur la taxe de vente du Québec* (`RLRQ, c. T-0.1`, aa. 16, 294, 386)
+- *Loi sur les normes du travail* (`RLRQ, c. N-1.1`, aa. 40, 52, 82)
+
+```catala-metadata
+declaration enumeration FilingStatus:
+  -- Single
+  -- Couple
+
+declaration structure IndexedTaxParams:
+  data tax_year content integer
+  ## I-3, a. 750 — Seuils des 4 tranches d'imposition (indexés selon a. 750.2)
+  data bracket_1_limit content money
+  data bracket_2_limit content money
+  data bracket_3_limit content money
+  ## I-3, a. 750 — Taux marginaux (14 %, 19 %, 24 %, 25,75 %)
+  data rate_1 content decimal
+  data rate_2 content decimal
+  data rate_3 content decimal
+  data rate_4 content decimal
+  ## I-3, a. 750.1 — Taux de conversion des crédits non remboursables (14 %)
+  data non_refundable_credit_rate content decimal
+  ## I-3, a. 752.0.0.1 — Montant personnel de base indexé
+  data basic_personal_amount content money
+  ## R-9, aa. 40, 44.1, 44.2 — RRQ (exemption de base, MGA, MGAP)
+  data qpp_basic_exemption content money
+  data qpp_ympe content money
+  data qpp_yampe content money
+  data qpp_base_rate content decimal
+  data qpp_tier1_rate content decimal
+  data qpp_tier2_rate content decimal
+  ## A-29.011 — RQAP (maximum de revenus assurables et taux)
+  data qpip_max_insurable content money
+  data qpip_employee_rate content decimal
+  data qpip_employer_rate content decimal
+  data qpip_self_employed_rate content decimal
+  ## N-1.1, a. 40 — Salaire minimum horaire
+  data minimum_wage_hourly content money
+  ## T-0.1, a. 16 — Taux de la TVQ
+  data qst_rate content decimal
+
+declaration scope GetTaxParams:
+  input tax_year content integer
+  output params content IndexedTaxParams
+```
+
+## I-3, a. 750.2 — Indexation annuelle (paramètres officiels 2024–2026)
+
+*« Les montants visés au quatrième alinéa qui doivent être utilisés pour une année d'imposition
+postérieure à l'année d'imposition 2017 doivent être indexés annuellement de façon que chacun
+de ces montants utilisés pour cette année d'imposition soit égal au total du montant utilisé
+pour l'année d'imposition précédente et de celui obtenu en multipliant ce dernier montant par
+le facteur déterminé selon la formule suivante : (A / B) - 1. »* (`I-3, a. 750.2, al. 1`)
+
+Paramètres officiels Revenu Québec / Retraite Québec :
+- **2026** (facteur d'indexation 2,05 % appliqué aux seuils 2025) :
+  - Tranches `I-3, a. 750` : `54 345 $`, `108 680 $`, `132 245 $` (taux `14 %`, `19 %`, `24 %`, `25,75 %`)
+  - Montant personnel de base `I-3, a. 752.0.0.1` : `18 952 $`
+  - RRQ `R-9` : exemption `3 500 $`, MGA `74 600 $`, MGAP `85 000 $`, taux salarié base `5,40 %` + supp. 1 `1,00 %` (= `6,40 %`), supp. 2 `4,00 %`
+  - RQAP `A-29.011` : max assurables `103 000 $`, salarié `0,430 %`, employeur `0,602 %`, autonome `0,764 %`
+  - Salaire minimum `N-1.1, r. 3, a. 3` : `16,10 $/h`
+  - TVQ `T-0.1, a. 16` : `9,975 %`
+
+```catala
+scope GetTaxParams:
+  label default_2026
+  definition params equals
+    IndexedTaxParams {
+      -- tax_year: 2026
+      -- bracket_1_limit: $54,345
+      -- bracket_2_limit: $108,680
+      -- bracket_3_limit: $132,245
+      -- rate_1: 14%
+      -- rate_2: 19%
+      -- rate_3: 24%
+      -- rate_4: 25.75%
+      -- non_refundable_credit_rate: 14%
+      -- basic_personal_amount: $18,952
+      -- qpp_basic_exemption: $3,500
+      -- qpp_ympe: $74,600
+      -- qpp_yampe: $85,000
+      -- qpp_base_rate: 5.4%
+      -- qpp_tier1_rate: 1.0%
+      -- qpp_tier2_rate: 4.0%
+      -- qpip_max_insurable: $103,000
+      -- qpip_employee_rate: 0.43%
+      -- qpip_employer_rate: 0.602%
+      -- qpip_self_employed_rate: 0.764%
+      -- minimum_wage_hourly: $16.10
+      -- qst_rate: 9.975%
+    }
+
+  exception default_2026
+  definition params
+    under condition tax_year = 2025
+    consequence equals
+      IndexedTaxParams {
+        -- tax_year: 2025
+        -- bracket_1_limit: $53,255
+        -- bracket_2_limit: $106,495
+        -- bracket_3_limit: $129,590
+        -- rate_1: 14%
+        -- rate_2: 19%
+        -- rate_3: 24%
+        -- rate_4: 25.75%
+        -- non_refundable_credit_rate: 14%
+        -- basic_personal_amount: $18,571
+        -- qpp_basic_exemption: $3,500
+        -- qpp_ympe: $71,300
+        -- qpp_yampe: $81,200
+        -- qpp_base_rate: 5.4%
+        -- qpp_tier1_rate: 1.0%
+        -- qpp_tier2_rate: 4.0%
+        -- qpip_max_insurable: $98,000
+        -- qpip_employee_rate: 0.494%
+        -- qpip_employer_rate: 0.692%
+        -- qpip_self_employed_rate: 0.878%
+        -- minimum_wage_hourly: $16.10
+        -- qst_rate: 9.975%
+      }
+
+  exception default_2026
+  definition params
+    under condition tax_year = 2023
+    consequence equals
+      IndexedTaxParams {
+        -- tax_year: 2023
+        -- bracket_1_limit: $49,275
+        -- bracket_2_limit: $98,540
+        -- bracket_3_limit: $119,910
+        -- rate_1: 14%
+        -- rate_2: 19%
+        -- rate_3: 24%
+        -- rate_4: 25.75%
+        -- non_refundable_credit_rate: 14%
+        -- basic_personal_amount: $17,183
+        -- qpp_basic_exemption: $3,500
+        -- qpp_ympe: $66,600
+        -- qpp_yampe: $66,600
+        -- qpp_base_rate: 5.4%
+        -- qpp_tier1_rate: 1.0%
+        -- qpp_tier2_rate: 0.0%
+        -- qpip_max_insurable: $91,000
+        -- qpip_employee_rate: 0.494%
+        -- qpip_employer_rate: 0.692%
+        -- qpip_self_employed_rate: 0.878%
+        -- minimum_wage_hourly: $15.25
+        -- qst_rate: 9.975%
+      }
+```

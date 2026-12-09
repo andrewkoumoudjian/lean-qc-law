@@ -1,0 +1,579 @@
+> Using Payroll_social_contrib
+
+> Using Qc_parameters
+
+# Tests — Cotisations sociales et charges de paie (Québec, 2026)
+
+Chaque test vise soit un cas normal, soit une **borne exacte** du droit fiscal : falaise
+RQAP de `2 000 $`, paliers RRQ (MGA `74 600 $` / MGAP `85 000 $`), barème et plafond de la
+prime d'assurance médicaments, rampe FSS (`1 M$` → seuil `7,8 M$`), et falaise de `2 M$` de
+la cotisation `D-8.3`.
+
+## Cas normal — salarié à `60 000 $`
+
+RRQ : `2,70 % × (60 000 − 3 500) = 1 525,50 $` ; palier 1 : `0,50 % × 56 500 = 282,50 $` ;
+palier 2 : nul (sous le MGA). RQAP : `0,43 % × 60 000 = 258,00 $`. Prime médicaments :
+barème `4 511,14 $` écrêté à `755 $`.
+
+```catala
+#[test]
+declaration scope TestEmployeeTypical:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestEmployeeTypical:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $60,000
+      -- self_employed_income: $0
+      -- family_net_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.qpp_base_contrib = $1,525.50)
+  assertion (res.qpp_tier1_contrib = $282.50)
+  assertion (res.qpp_tier2_contrib = $0)
+  assertion (res.qpip_contrib = $258.00)
+  assertion (res.ramq_drug_premium = $755.00)
+  assertion (res.total_employee_contrib = $2,821.00)
+```
+
+## RRQ palier 2 — écrêtement au MGAP (`85 000 $`)
+
+À `90 000 $`, la tranche MGA-MGAP est pleine : `2,00 % × 10 400 = 208,00 $`. L'assiette de
+base est déjà écrêtée au MGA depuis `74 600 $` : `2,70 % × 71 100 = 1 919,70 $`.
+
+```catala
+#[test]
+declaration scope TestTier2AboveYampe:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestTier2AboveYampe:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $90,000
+      -- self_employed_income: $0
+      -- family_net_income: $90,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.qpp_base_contrib = $1,919.70)
+  assertion (res.qpp_tier1_contrib = $355.50)
+  assertion (res.qpp_tier2_contrib = $208.00)
+  assertion (res.qpip_contrib = $387.00)
+  assertion (res.total_employee_contrib = $3,625.20)
+```
+
+## Bornes BB — MGA (`74 600 $`) et MGAP (`85 000 $`)
+
+Au MGA pile, le palier 2 est exactement nul (`85 000 $` plus loin donne `208,00 $`).
+
+```catala
+#[test]
+declaration scope TestAtYmpe:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestAtYmpe:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $74,600
+      -- self_employed_income: $0
+      -- family_net_income: $74,600
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.qpp_base_contrib = $1,919.70)
+  assertion (res.qpp_tier1_contrib = $355.50)
+  assertion (res.qpp_tier2_contrib = $0)
+  assertion (res.qpip_contrib = $320.78)
+
+#[test]
+declaration scope TestAtYampe:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestAtYampe:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $85,000
+      -- self_employed_income: $0
+      -- family_net_income: $85,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.qpp_tier2_contrib = $208.00)
+  assertion (res.qpip_contrib = $365.50)
+  assertion (res.total_employee_contrib = $3,603.70)
+```
+
+## Travailleur autonome — taux doublés, assiette partagée (`R-9, a. 53`)
+
+`60 000 $` de gains autonomes : `5,40 % × 56 500 = 3 051,00 $` (cotisation de base au taux
+plein), `1,00 % × 56 500 = 565,00 $` (palier 1 au taux plein), RQAP au taux autonome
+`0,764 % × 60 000 = 458,40 $`.
+
+```catala
+#[test]
+declaration scope TestSelfEmployedOnly:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestSelfEmployedOnly:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $0
+      -- self_employed_income: $60,000
+      -- family_net_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.qpp_base_contrib = $3,051.00)
+  assertion (res.qpp_tier1_contrib = $565.00)
+  assertion (res.qpp_tier2_contrib = $0)
+  assertion (res.qpip_contrib = $458.40)
+  assertion (res.total_employee_contrib = $4,829.40)
+```
+
+## Falaise RQAP de `2 000 $` (`A-29.011, a. 54`)
+
+À `1 999 $` de revenu de travail, art. 54 : « aucune cotisation n'est exigible ». À
+`2 000 $` pile, la cotisation salariale naît d'un coup : `0,43 % × 2 000 = 8,60 $`.
+
+```catala
+#[test]
+declaration scope TestQpipBelowThreshold:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestQpipBelowThreshold:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $1,999
+      -- self_employed_income: $0
+      -- family_net_income: $1,999
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.qpp_base_contrib = $0)
+  assertion (res.qpip_contrib = $0)
+  assertion (res.ramq_drug_premium = $0)
+  assertion (res.total_employee_contrib = $0)
+
+#[test]
+declaration scope TestQpipAtThreshold:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestQpipAtThreshold:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $2,000
+      -- self_employed_income: $0
+      -- family_net_income: $2,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.qpip_contrib = $8.60)
+  assertion (res.total_employee_contrib = $8.60)
+```
+
+## Prime d'assurance médicaments — régime privé, exemption, barème, plafond
+
+Régime privé d'entreprise : la personne n'est pas un bénéficiaire visé par l'art. 37.6
+(art. 37.7), donc prime nulle.
+
+```catala
+#[test]
+declaration scope TestRamqPrivatePlan:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestRamqPrivatePlan:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $60,000
+      -- self_employed_income: $0
+      -- family_net_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: true
+    }
+  assertion (res.ramq_drug_premium = $0)
+  assertion (res.total_employee_contrib = $2,066.00)
+```
+
+Revenu familial exactement à l'exemption d'une personne seule (`19 935 $`) : prime nulle.
+
+```catala
+#[test]
+declaration scope TestRamqExemptionSingle:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestRamqExemptionSingle:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $20,000
+      -- self_employed_income: $0
+      -- family_net_income: $19,935
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.ramq_drug_premium = $0)
+  assertion (res.total_employee_contrib = $614.00)
+```
+
+Barème partiel : `5 000 $` au-dessus de l'exemption, donc `7,82 % × 5 000 = 391,00 $`.
+
+```catala
+#[test]
+declaration scope TestRamqScalePartial:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestRamqScalePartial:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $30,000
+      -- self_employed_income: $0
+      -- family_net_income: $24,935
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.ramq_drug_premium = $391.00)
+  assertion (res.total_employee_contrib = $1,368.00)
+```
+
+Plafond atteint : `10 065 $` au-dessus de l'exemption donnent `391,00 + 11,75 % × 5 065 =
+986,14 $`, écrêtés à `755 $` par personne.
+
+```catala
+#[test]
+declaration scope TestRamqCapReached:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestRamqCapReached:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $30,000
+      -- self_employed_income: $0
+      -- family_net_income: $30,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_private_drug_plan: false
+    }
+  assertion (res.ramq_drug_premium = $755.00)
+  assertion (res.total_employee_contrib = $1,732.00)
+```
+
+Couple : l'exemption passe à `32 315 $`, donc prime nulle à ce revenu familial.
+
+```catala
+#[test]
+declaration scope TestRamqCoupleExemption:
+  output res content Payroll_social_contrib.EmployeeSocialContrib
+
+scope TestRamqCoupleExemption:
+  definition res equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: 2026
+      -- employment_income: $40,000
+      -- self_employed_income: $0
+      -- family_net_income: $32,315
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- has_private_drug_plan: false
+    }
+  assertion (res.ramq_drug_premium = $0)
+  assertion (res.total_employee_contrib = $1,340.00)
+```
+
+## FSS (`R-5, a. 34`) — palier `1 M$`, rampe, seuil `7,8 M$`
+
+Masse salariale d'au plus `1 000 000 $` : `1,65 %` sur toute la masse.
+
+```catala
+#[test]
+declaration scope TestFssSmallPayroll:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestFssSmallPayroll:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $1,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.fss_rate = 1.65%)
+  assertion (res.fss_contribution = $16,500.00)
+  assertion (res.training_levy_d83 = $0)
+```
+
+Employeur primaire ou manufacturier admissible : `1,25 %`.
+
+```catala
+#[test]
+declaration scope TestFssPrimarySmallPayroll:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestFssPrimarySmallPayroll:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $1,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: true
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.fss_rate = 1.25%)
+  assertion (res.fss_contribution = $12,500.00)
+```
+
+Rampe mi-course (`4 M$`, non admissible) : `A + B × 4 = 1,26617647 % + 0,38382353 % × 4 =
+2,80147059 %`, soit `112 058,82 $` — près du double du taux de tête.
+
+```catala
+#[test]
+declaration scope TestFssRampMidPayroll:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestFssRampMidPayroll:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $4,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.fss_contribution = $112,058.82)
+  assertion (res.training_levy_d83 = $40,000.00)
+  assertion (res.total_employer_payroll_cost = $154,264.02)
+
+#[test]
+declaration scope TestFssRampMidPrimary:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestFssRampMidPrimary:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $4,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: true
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.fss_contribution = $103,117.65)
+```
+
+Au seuil exact (`7 800 000 $` — « 7 800 000 $ pour une année postérieure à l'année 2024 »,
+`R-5, a. 33`) le taux bascule à `4,26 %` : `332 280,00 $`. Au-delà, même taux.
+
+```catala
+#[test]
+declaration scope TestFssAtThreshold:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestFssAtThreshold:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $7,800,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.fss_rate = 4.26%)
+  assertion (res.fss_contribution = $332,280.00)
+
+#[test]
+declaration scope TestFssAboveThreshold:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestFssAboveThreshold:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $8,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.fss_rate = 4.26%)
+  assertion (res.fss_contribution = $340,800.00)
+```
+
+Seuil historique : `7 200 000 $` pour 2023, donc `4,26 %` à cette masse.
+
+```catala
+#[test]
+declaration scope TestFssThreshold2023:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestFssThreshold2023:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2023
+      -- total_annual_payroll: $7,200,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.fss_rate = 4.26%)
+  assertion (res.fss_contribution = $306,720.00)
+```
+
+## Falaise `D-8.3` de `2 000 000 $`
+
+À `2 000 000 $` pile, la masse salariale n'« excède » pas le montant réglementaire :
+cotisation nulle. À `2 000 001 $`, avec zéro dépense de formation, elle bondit à `20 000,01 $`.
+
+```catala
+#[test]
+declaration scope TestTrainingLevyAtCliff:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestTrainingLevyAtCliff:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $2,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.training_levy_d83 = $0)
+  assertion (res.fss_contribution = $40,676.47)
+
+#[test]
+declaration scope TestTrainingLevyAboveCliff:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestTrainingLevyAboveCliff:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $2,000,001
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.training_levy_d83 = $20,000.01)
+  assertion (res.fss_contribution = $40,676.50)
+```
+
+Dépenses de formation admissibles : elles réduisent la cotisation dollar pour dollar.
+
+```catala
+#[test]
+declaration scope TestTrainingLevyWithSpend:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestTrainingLevyWithSpend:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $5,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $30,000
+    }
+  assertion (res.training_levy_d83 = $20,000.00)
+
+#[test]
+declaration scope TestTrainingLevyFullySpent:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestTrainingLevyFullySpent:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $5,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $60,000
+    }
+  assertion (res.training_levy_d83 = $0)
+```
+
+## CNT (`N-1.1, a. 39.0.2`) et moitié patronale RRQ/RQAP
+
+Plafond assurable `103 000 $` : `0,06 % × 103 000 = 61,80 $` même pour un salaire de
+`120 000 $`. La moitié patronale du RRQ (`R-9, a. 52`) vaut `3,20 %` sous le MGA et `2,00 %`
+dans la tranche MGA-MGAP ; la RQAP patronale `0,602 %`.
+
+```catala
+#[test]
+declaration scope TestCntCapAndEmployerParts:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestCntCapAndEmployerParts:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $1,000,000
+      -- employee_salary: $120,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.cnt_levy_n11 = $61.80)
+  assertion (res.employer_qpp = $2,483.20)
+  assertion (res.employer_qpip = $620.06)
+  assertion (res.total_employer_payroll_cost = $19,665.06)
+
+#[test]
+declaration scope TestEmployerTotal:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestEmployerTotal:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $1,000,000
+      -- employee_salary: $60,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.cnt_levy_n11 = $36.00)
+  assertion (res.employer_qpp = $1,808.00)
+  assertion (res.employer_qpip = $361.20)
+  assertion (res.total_employer_payroll_cost = $18,705.20)
+```
+
+Falaise RQAP côté employeur : à `1 999 $` de salaire, aucune cotisation patronale ; à
+`2 000 $`, `0,602 % × 2 000 = 12,04 $`.
+
+```catala
+#[test]
+declaration scope TestEmployerQpipBelThreshold:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestEmployerQpipBelThreshold:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $1,000,000
+      -- employee_salary: $1,999
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.employer_qpip = $0)
+  assertion (res.cnt_levy_n11 = $1.20)
+
+#[test]
+declaration scope TestEmployerQpipAtThreshold:
+  output res content Payroll_social_contrib.EmployerPayrollTax
+
+scope TestEmployerQpipAtThreshold:
+  definition res equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: 2026
+      -- total_annual_payroll: $1,000,000
+      -- employee_salary: $2,000
+      -- is_primary_or_manufacturing: false
+      -- qualifying_training_spend: $0
+    }
+  assertion (res.employer_qpip = $12.04)
+```

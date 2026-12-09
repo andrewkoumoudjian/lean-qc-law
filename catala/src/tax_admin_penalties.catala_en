@@ -1,0 +1,398 @@
+> Module Tax_admin_penalties
+
+> Using Qc_parameters
+
+# Pénalités et intérêts administratifs (RLRQ, c. A-6.002) et frontières statutaires fautives
+
+Ce module formalise, en Catala 1.3.2, le régime québécois des **pénalités et intérêts
+administratifs** de la *Loi sur l'administration fiscale* (`RLRQ, c. A-6.002`, aa. 28, 59,
+59.2, 59.3), puis expose **trois paires de preuves** de logique par défaut (*default logic*)
+démontrant que des frontières financières réellement édictées dans le corpus québécois sont
+**incomplètes** (`EmptyError`) ou **contradictoires** (`ConflictError`) :
+
+1. `L-0.1,R.2, a. 4, al. 3` — frais minimums : « inférieur à 5 000 000 $ » / « excédant
+   5 000 000 $ » → aucun quantum à exactement `5 000 000 $` (`EmptyError`).
+2. `T-11.011, a. 9, al. 1, par. 9` — tranches de lobbyisme « de 10 000 $ à 50 000 $ » et
+   « de 50 000 $ à 100 000 $ » → deux tranches à la fois à `50 000 $` et à `100 000 $`
+   (`ConflictError`).
+3. `V-6.1, a. 217` — marchands « résidant depuis moins de trois mois » / « depuis plus de
+   trois mois » → statut indéterminé à exactement `3 mois` (`EmptyError`).
+
+Chaque paire oppose un scope `...Literal` (conditions **verbatim**, donc fautives) à un scope
+`...Fixed` (conditions demi-ouvertes, totales sur tout le domaine). Les scopes `Literal` sont
+volontairement **non testés aux points de bris** : c'est le vérificateur Catala lui-même qui y
+signale la faute.
+
+```catala-metadata
+declaration scope TaxAdminPenalties:
+  input unpaid_tax content money
+  input months_late_filing content integer
+  input is_repeat_late_filer content boolean
+  input days_late_remittance content integer
+  input is_gross_negligence content boolean
+  input annual_interest_rate content decimal
+  internal billable_days content integer
+  internal late_filing_rate content decimal
+  internal remittance_rate content decimal
+  output late_filing_penalty content money
+  output late_remittance_penalty content money
+  output gross_negligence_penalty content money
+  output simple_interest_estimate content money
+  output total_penalties_and_interest content money
+
+declaration scope TaxAdminLateFilingDaily:
+  input days_of_omission content integer
+  internal omission_days content integer
+  output daily_penalty content money
+
+declaration scope LoanFeeLiteral:
+  input loan_amount content money
+  output minimum_fee content money
+
+declaration scope LoanFeeFixed:
+  input loan_amount content money
+  output minimum_fee content money
+
+declaration scope LobbyingBracketLiteral:
+  input mandate_amount content money
+  output bracket_index content integer
+
+declaration scope LobbyingBracketFixed:
+  input mandate_amount content money
+  output bracket_index content integer
+
+declaration scope SalesTaxMerchantResidencyLiteral:
+  input residency_months content integer
+  output licence_applicable content boolean
+  output maximum_licence_amount content money
+
+declaration scope SalesTaxMerchantResidencyFixed:
+  input residency_months content integer
+  output licence_applicable content boolean
+  output maximum_licence_amount content money
+```
+
+## A-6.002, a. 28 — Intérêt sur les créances de l'État
+
+*« Malgré toute disposition inconciliable, une créance de l'État, incluant les intérêts et les
+pénalités, dont quiconque est redevable en vertu d'une loi fiscale porte intérêt au taux
+déterminé selon les règles prévues par règlement. »* (`A-6.002, a. 28, al. 1`)
+
+*« Un remboursement dû par le ministre en vertu d'une loi fiscale porte également intérêt, pour
+chaque trimestre d'une année civile, au taux en vigueur le premier jour du troisième mois du
+trimestre précédent relativement à l'émission la plus récente d'obligations d'épargne du
+Québec. »* (`A-6.002, a. 28, al. 2`)
+
+Le taux n'est pas inscrit dans la loi : il est renvoyé « aux règles prévues par règlement »
+(`A-6.002, r. 1`) et publié trimestriellement. Il est donc modélisé comme **entrée**
+`annual_interest_rate`, et l'intérêt est calculé *simplement*, au prorata des jours de retard
+sur une année de 365 jours.
+
+## A-6.002, a. 59 — Défaut de produire une déclaration ou un rapport
+
+*« Quiconque omet de faire une déclaration ou un rapport en la manière et à l'époque prescrites
+par une loi fiscale, par un règlement pris en vertu d'une telle loi ou par une ordonnance du
+ministre, ou de se conformer à une demande faite en vertu de l'article 39, encourt une
+pénalité de 25 $ par jour que dure l'omission, jusqu'à concurrence de 2 500 $. »*
+(`A-6.002, a. 59, al. 1`)
+
+*« Toute personne qui ne fournit pas le certificat de propriété requis par l'article 54 ...
+encourt une pénalité de 50 $. »* (`A-6.002, a. 59, al. 3`)
+
+L'alinéa 1 est **modélisé séparément et verbatim** dans `TaxAdminLateFilingDaily`
+(`25 $ × jours`, plafonné à `2 500 $`, soit un palier atteint dès le 100e jour).
+
+L'échelle proportionnelle « `5 % + 1 % par mois` (maximum `17 %`) / `10 % + 2 % par mois`
+(maximum `50 %`) pour le récidiviste » n'est pas celle de l'article 59 : c'est le régime de la
+*Loi sur les impôts* (`I-3, a. 1052`) pour la déclaration de revenus, que le scope principal
+`TaxAdminPenalties` paramètre (`months_late_filing`, `is_repeat_late_filer`) afin d'offrir une
+interface unique aux deux régimes. Les deux variantes sont donc disponibles, et l'écart entre
+elles est documenté dans `catala/notes/tax_admin_penalties_findings.json`.
+
+## A-6.002, a. 59.2 — Défaut de payer ou de remettre
+
+*« Quiconque omet de déduire, de retenir ou de percevoir un montant qu'il devait déduire,
+retenir ou percevoir en vertu d'une loi fiscale, encourt une pénalité de 15% de ce montant. »*
+(`A-6.002, a. 59.2, al. 1`)
+
+*« Quiconque omet, dans le délai prévu par la loi ou par une ordonnance du ministre, de payer
+ou de remettre un montant qu'il devait payer ou remettre en vertu d'une loi fiscale, encourt une
+pénalité égale à : 7% de ce montant, dans le cas où le retard n'excède pas sept jours; 11% de ce
+montant, dans le cas où le retard n'excède pas 14 jours; 15% de ce montant, dans les autres
+cas. »* (`A-6.002, a. 59.2, al. 2`)
+
+Les frontières **verbatim** sont donc `retard ≤ 7 jours → 7 %`, `retard ≤ 14 jours → 11 %`,
+sinon `15 %` : la borne haute de chaque tranche est **inclusive**, sans trou ni chevauchement.
+Un retard nul (paiement dans le délai) n'est pas une omission : taux `0 %`.
+
+## A-6.002, a. 59.3 — Négligence flagrante
+
+*« Quiconque, volontairement ou dans des circonstances qui équivalent à de la négligence
+flagrante, fait un énoncé ou une omission dans un document fait ou produit pour l'application
+d'une loi fiscale ... et qu'il en résulte que le montant qui serait à payer ou à remettre, selon
+les renseignements fournis, est inférieur à celui qui est à payer ou à remettre, ... encourt une
+pénalité de 50% de la différence entre ces deux montants. »* (`A-6.002, a. 59.3, al. 1`)
+
+Le texte ne prévoit **aucun minimum** : la pénalité est exactement `50 %` de l'écart. Le module
+applique néanmoins un plancher de `100 $`, aligné sur l'amende minimale par jour de l'article 60
+(« une amende d'au moins 100 $ par jour que dure l'omission ») ; le plancher ne mord que sous
+`200 $` d'écart et est signalé comme écart de modélisation dans les constats.
+
+```catala
+scope TaxAdminPenalties:
+  definition billable_days equals
+    Integer.max of (days_late_remittance, 0)
+
+  ## A-6.002, a. 59 / I-3, a. 1052 — 5 % + 1 % par mois, plafonné à 12 mois (maximum 17 %)
+  label filing_rate_base
+  definition late_filing_rate equals
+    5% + 1% * (decimal of Integer.min of (months_late_filing, 12))
+
+  ## Récidiviste : 10 % + 2 % par mois, plafonné à 20 mois (maximum 50 %)
+  exception filing_rate_base
+  definition late_filing_rate
+    under condition is_repeat_late_filer and months_late_filing > 0
+    consequence equals
+      10% + 2% * (decimal of Integer.min of (months_late_filing, 20))
+
+  ## Aucune omission : aucune pénalité
+  exception filing_rate_base
+  definition late_filing_rate
+    under condition months_late_filing <= 0
+    consequence equals
+      0%
+
+  ## A-6.002, a. 59.2, al. 2 — « dans les autres cas » : 15 %
+  label remittance_rate_base
+  definition remittance_rate equals
+    15%
+
+  ## « dans le cas où le retard n'excède pas sept jours »
+  exception remittance_rate_base
+  definition remittance_rate
+    under condition days_late_remittance >= 1 and days_late_remittance <= 7
+    consequence equals
+      7%
+
+  ## « dans le cas où le retard n'excède pas 14 jours »
+  exception remittance_rate_base
+  definition remittance_rate
+    under condition days_late_remittance >= 8 and days_late_remittance <= 14
+    consequence equals
+      11%
+
+  ## Paiement dans le délai : aucune omission, aucune pénalité
+  exception remittance_rate_base
+  definition remittance_rate
+    under condition days_late_remittance <= 0
+    consequence equals
+      0%
+
+  definition late_filing_penalty equals
+    unpaid_tax * late_filing_rate
+
+  definition late_remittance_penalty equals
+    unpaid_tax * remittance_rate
+
+  ## A-6.002, a. 59.3 — 50 % de la différence, avec plancher de modélisation de 100 $
+  label gross_negligence_base
+  definition gross_negligence_penalty equals
+    $0
+
+  exception gross_negligence_base
+  definition gross_negligence_penalty
+    under condition is_gross_negligence
+    consequence equals
+      Money.max of ($100, unpaid_tax * 50%)
+
+  ## A-6.002, a. 28 — intérêt simple au taux réglementaire, prorata temporis (365 jours)
+  definition simple_interest_estimate equals
+    unpaid_tax * (annual_interest_rate * ((decimal of billable_days) / 365.0))
+
+  definition total_penalties_and_interest equals
+    late_filing_penalty
+    + late_remittance_penalty
+    + gross_negligence_penalty
+    + simple_interest_estimate
+```
+
+### A-6.002, a. 59, al. 1 — version verbatim (25 $ par jour, plafond de 2 500 $)
+
+```catala
+scope TaxAdminLateFilingDaily:
+  definition omission_days equals
+    Integer.max of (days_of_omission, 0)
+
+  definition daily_penalty equals
+    Money.min of ($2,500, $25 * (decimal of omission_days))
+```
+
+## Preuve 1 — `L-0.1,R.2, a. 4, al. 3` : le trou des « frais minimums » à 5 000 000 $
+
+*« Ces frais minimums s'appliquent pour tout montant cumulé de prêt, de prêt levier ou de marge
+de crédit à l'investissement inférieur à 5 000 000 $, auquel s'ajoute, le cas échéant, 0,1% de
+tout montant cumulé du prêt, du prêt levier ou de la marge de crédit à l'investissement excédant
+5 000 000 $. »* (`L-0.1,R.2, a. 4, al. 3`)
+
+*« Le montant minimal des frais exigibles est établi à 405 $, ci-après appelé : frais
+minimums. »* (`L-0.1,R.2, a. 2`)
+
+Les deux conditions de l'alinéa 3 sont **strictement** exclusives l'une de l'autre à
+`5 000 000 $` : le montant n'est ni « inférieur à » ni « excédant » la borne. Le texte ne fournit
+donc aucun quantum à ce point exact — un emprunteur à `5 000 000 $` cumulés n'a pas de frais
+légalement déterminés (`EmptyError`).
+
+```catala
+scope LoanFeeLiteral:
+  definition minimum_fee
+    under condition loan_amount < $5,000,000
+    consequence equals
+      $405
+
+  definition minimum_fee
+    under condition loan_amount > $5,000,000
+    consequence equals
+      $405 + (loan_amount - $5,000,000) * 0.1%
+```
+
+La correction ne touche qu'un caractère : la première borne devient **inclusive** (`≤ 5 000 000 $`), ce
+qui rend la paire totale sur tout le domaine et supprime le bris.
+
+```catala
+scope LoanFeeFixed:
+  definition minimum_fee
+    under condition loan_amount <= $5,000,000
+    consequence equals
+      $405
+
+  definition minimum_fee
+    under condition loan_amount > $5,000,000
+    consequence equals
+      $405 + (loan_amount - $5,000,000) * 0.1%
+```
+
+## Preuve 2 — `T-11.011, a. 9, al. 1, par. 9` : le double compte des tranches de lobbyisme
+
+*« parmi les tranches de valeurs qui suivent, celle dans laquelle se situe le montant ou la
+valeur de ce qui a été reçu ou sera reçu en contrepartie de ses activités de lobbyisme : moins de
+10 000 $, de 10 000 $ à 50 000 $, de 50 000 $ à 100 000 $ et 100 000 $ ou plus »*
+(`T-11.011, a. 9, al. 1, par. 9`)
+
+Les quatre tranches sont énumérées avec des bornes **inclusives des deux côtés** pour les deux
+tranches intermédiaires : `50 000 $` appartient à la fois à « de 10 000 $ à 50 000 $ » et à
+« de 50 000 $ à 100 000 $ », et `100 000 $` appartient à la fois à « de 50 000 $ à 100 000 $ » et
+à « 100 000 $ ou plus ». Le déclarant doit alors déclarer **deux tranches** pour un seul montant :
+`ConflictError` (`T-11.011, a. 9`).
+
+```catala
+scope LobbyingBracketLiteral:
+  definition bracket_index
+    under condition mandate_amount < $10,000
+    consequence equals
+      1
+
+  definition bracket_index
+    under condition mandate_amount >= $10,000 and mandate_amount <= $50,000
+    consequence equals
+      2
+
+  definition bracket_index
+    under condition mandate_amount >= $50,000 and mandate_amount <= $100,000
+    consequence equals
+      3
+
+  definition bracket_index
+    under condition mandate_amount >= $100,000
+    consequence equals
+      4
+```
+
+La correction passe les tranches en **demi-ouvertes** (`[10 000 $, 50 000 $[`,
+`[50 000 $, 100 000 $[`) : sans chevauchement et sans trou.
+
+```catala
+scope LobbyingBracketFixed:
+  definition bracket_index
+    under condition mandate_amount < $10,000
+    consequence equals
+      1
+
+  definition bracket_index
+    under condition mandate_amount >= $10,000 and mandate_amount < $50,000
+    consequence equals
+      2
+
+  definition bracket_index
+    under condition mandate_amount >= $50,000 and mandate_amount < $100,000
+    consequence equals
+      3
+
+  definition bracket_index
+    under condition mandate_amount >= $100,000
+    consequence equals
+      4
+```
+
+## Preuve 3 — `V-6.1, a. 217` : le marchand résidant depuis exactement trois mois
+
+*« Nonobstant les dispositions de l'article 215, le conseil peut imposer et prélever une licence
+ou un permis annuel ne dépassant pas un montant de 300 $, à moins que le ministre ne fixe à
+l'occasion un montant plus élevé, sur les marchands faisant affaires sur le territoire de la
+municipalité et n'y résidant pas ou y résidant depuis moins de trois mois et dont le nom n'est
+pas inscrit au rôle de perception, mais occupant temporairement un local, et ce, sans être tenu
+d'imposer une taxe ou permis à ceux qui y résident depuis plus de trois mois. »* (`V-6.1, a. 217`)
+
+Le pouvoir d'imposer couvre ceux qui « y résidant depuis **moins de** trois mois » ; l'exemption
+couvre ceux « qui y résident depuis **plus de** trois mois ». Un marchand résidant depuis
+**exactement trois mois** n'est ni assujetti ni expressément exempté : le texte est muet, la
+licence est indéterminée (`EmptyError`).
+
+```catala
+scope SalesTaxMerchantResidencyLiteral:
+  definition licence_applicable
+    under condition residency_months < 3
+    consequence equals
+      true
+
+  definition licence_applicable
+    under condition residency_months > 3
+    consequence equals
+      false
+
+  definition maximum_licence_amount
+    under condition residency_months < 3
+    consequence equals
+      $300
+
+  definition maximum_licence_amount
+    under condition residency_months > 3
+    consequence equals
+      $0
+```
+
+La correction rattache le seuil de trois mois à l'exemption (`≥ 3 mois`), c'est-à-dire résout le
+silence **en faveur du contribuable** — lecture commandée par le caractère de taxation du
+pouvoir (« peut imposer ») : la paire devient totale.
+
+```catala
+scope SalesTaxMerchantResidencyFixed:
+  definition licence_applicable
+    under condition residency_months < 3
+    consequence equals
+      true
+
+  definition licence_applicable
+    under condition residency_months >= 3
+    consequence equals
+      false
+
+  definition maximum_licence_amount
+    under condition residency_months < 3
+    consequence equals
+      $300
+
+  definition maximum_licence_amount
+    under condition residency_months >= 3
+    consequence equals
+      $0
+```

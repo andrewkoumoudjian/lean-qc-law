@@ -1,0 +1,670 @@
+> Module Payroll_social_contrib
+
+> Using Qc_parameters
+
+# Cotisations sociales et charges de paie du Québec (RLRQ — année d'imposition 2026)
+
+Ce module formalise la *paie* québécoise, c'est-à-dire l'ensemble des prélèvements calculés
+sur la rémunération, répartis entre **six lois distinctes** :
+
+| Loi | Objet | Assiette | Plafond |
+| --- | --- | --- | --- |
+| `R-9` — *Loi sur le régime de rentes du Québec* | RRQ : cotisation de base + 1re et 2e cotisations supplémentaires | salaire / gains de travail autonome | MGA `74 600 $`, MGAP `85 000 $` |
+| `A-29.011` — *Loi sur l'assurance parentale* | RQAP | salaire admissible | `103 000 $` |
+| `R-5` — *Loi sur la Régie de l'assurance maladie du Québec* | Fonds des services de santé (FSS) | **masse salariale totale** de l'employeur | aucun (taux variable) |
+| `A-29.01` — *Loi sur l'assurance médicaments* | prime du régime général d'assurance médicaments | revenu familial | `755 $` / personne |
+| `D-8.3` — *Loi favorisant le développement et la reconnaissance des compétences de la main-d'oeuvre* | cotisation de 1 % en formation | **masse salariale** | aucun |
+| `N-1.1` — *Loi sur les normes du travail* | cotisation au CNT (a. 39.0.2) | rémunération assujettie | `103 000 $` |
+
+Deux portées publiques sont exportées : `EmployeeSocialContrib` (ce que retient la personne
+salariée ou verse la personne travailleuse autonome) et `EmployerPayrollTax` (ce que verse
+l'employeur : FSS, formation, CNT, moitié patronale du RRQ et de la RQAP).
+
+```catala-metadata
+declaration scope EmployeeSocialContrib:
+  input tax_year content integer
+  input employment_income content money
+  input self_employed_income content money
+  input family_net_income content money
+  input filing_status content Qc_parameters.FilingStatus
+  input has_private_drug_plan content boolean
+  internal params_scope content Qc_parameters.GetTaxParams
+  internal params content Qc_parameters.IndexedTaxParams
+  internal total_work_income content money
+  internal qpp_base_ceiling content money
+  internal qpp_tier2_ceiling content money
+  internal employee_qpp_base_raw content money
+  internal employee_qpp_base_floored content money
+  internal employee_qpp_base content money
+  internal total_qpp_base_raw content money
+  internal total_qpp_base_floored content money
+  internal total_qpp_base content money
+  internal self_qpp_base content money
+  internal employee_qpp_tier2_raw content money
+  internal employee_qpp_tier2_floored content money
+  internal employee_qpp_tier2 content money
+  internal total_qpp_tier2_raw content money
+  internal total_qpp_tier2_floored content money
+  internal total_qpp_tier2 content money
+  internal self_qpp_tier2 content money
+  internal qpip_employee_base content money
+  internal qpip_self_base content money
+  internal qpip_employee_part content money
+  internal qpip_self_part content money
+  internal ramq_exemption content money
+  internal ramq_income_raw content money
+  internal ramq_income_base content money
+  internal ramq_first_slice content money
+  internal ramq_first_slice_charge content money
+  internal ramq_excess_raw content money
+  internal ramq_excess content money
+  internal ramq_excess_charge content money
+  internal ramq_scale content money
+  internal ramq_annual_cap content money
+  output qpp_base_contrib content money
+  output qpp_tier1_contrib content money
+  output qpp_tier2_contrib content money
+  output qpip_contrib content money
+  output ramq_drug_premium content money
+  output total_employee_contrib content money
+
+declaration scope EmployerPayrollTax:
+  input tax_year content integer
+  input total_annual_payroll content money
+  input employee_salary content money
+  input is_primary_or_manufacturing content boolean
+  input qualifying_training_spend content money
+  internal params_scope content Qc_parameters.GetTaxParams
+  internal params content Qc_parameters.IndexedTaxParams
+  internal qpp_base_ceiling content money
+  internal qpp_tier2_ceiling content money
+  internal fss_threshold content money
+  internal fss_seuil_ratio content decimal
+  internal fss_payroll_ratio content decimal
+  internal fss_slope_regular content decimal
+  internal fss_slope_primary content decimal
+  internal fss_slope_used content decimal
+  internal fss_intercept content decimal
+  internal d83_threshold content money
+  internal d83_required_investment content money
+  internal d83_shortfall content money
+  internal cnt_ceiling content money
+  internal cnt_base content money
+  internal employer_qpp_base_raw content money
+  internal employer_qpp_base_floored content money
+  internal employer_qpp_base content money
+  internal employer_qpp_tier2_raw content money
+  internal employer_qpp_tier2_floored content money
+  internal employer_qpp_tier2 content money
+  internal employer_qpip_base content money
+  output fss_rate content decimal
+  output fss_contribution content money
+  output training_levy_d83 content money
+  output cnt_levy_n11 content money
+  output employer_qpp content money
+  output employer_qpip content money
+  output total_employer_payroll_cost content money
+```
+
+## Paramètres indexés (`Qc_parameters`, `I-3, a. 750.2`)
+
+Les taux, l'exemption de base, le maximum des gains admissibles (MGA) et le maximum des
+gains admissibles supplémentaires (MGAP) proviennent de `Qc_parameters.GetTaxParams`, qui
+implante l'indexation annuelle prévue à l'article 750.2 de la *Loi sur les impôts*.
+
+*« Les montants visés au quatrième alinéa qui doivent être utilisés pour une année
+d'imposition postérieure à l'année d'imposition 2017 doivent être indexés annuellement
+[...] »* (`I-3, a. 750.2, al. 1`)
+
+```catala
+scope EmployeeSocialContrib:
+  definition params_scope equals
+    output of Qc_parameters.GetTaxParams with { -- tax_year: tax_year }
+
+  definition params equals params_scope.params
+
+  definition total_work_income equals employment_income + self_employed_income
+```
+
+## `R-9` — Régime de rentes du Québec : cotisation de base
+
+*« Le taux de cotisation de base est [...] de 5,4 % pour l'année 1995 [...] »* (`R-9, a. 44.1`)
+
+*« Le salarié qui exécute un travail visé pour un employeur doit, par déduction à la source,
+payer une cotisation de base égale au produit de la moitié du taux de cotisation de base
+établi selon l'article 44.1, pour l'année par le moindre des montants suivants : a) son
+salaire pour l'année [...] moins le montant prescrit de son exemption personnelle ; b) le
+maximum de ses gains cotisables pour l'année [...] »* (`R-9, a. 50, al. 1`)
+
+*« L'employeur doit payer des cotisations égales à celles que chacun de ses salariés est
+tenu de payer en vertu de l'article 50. »* (`R-9, a. 52, al. 1`)
+
+*« Le travailleur autonome [...] doit payer, pour chaque année, une cotisation de base égale
+au produit du taux de cotisation de base pour l'année par le moindre des montants suivants :
+a) l'excédent de l'ensemble, pour l'année, de ses gains admissibles d'un travail autonome
+[...] sur le plus élevé des montants suivants [...] ; b) l'excédent du maximum de ses gains
+cotisables pour l'année sur le total du montant de son salaire sur lequel une cotisation de
+base a été versée [...] »* (`R-9, a. 53, al. 1`)
+
+L'assiette est donc **partagée** entre salaire et travail autonome : une seule exemption
+personnelle de `3 500 $` et un seul MGA s'appliquent à l'ensemble des gains de l'année.
+
+```catala
+scope EmployeeSocialContrib:
+  definition qpp_base_ceiling equals
+    params.qpp_ympe - params.qpp_basic_exemption
+
+  definition qpp_tier2_ceiling equals
+    params.qpp_yampe - params.qpp_ympe
+
+  ## R-9, a. 50, al. 1, par. a) — salaire moins l'exemption personnelle
+  definition employee_qpp_base_raw equals
+    employment_income - params.qpp_basic_exemption
+
+  definition employee_qpp_base_floored equals
+    Money.max of $0, employee_qpp_base_raw
+
+  definition employee_qpp_base equals
+    Money.min of employee_qpp_base_floored, qpp_base_ceiling
+
+  ## R-9, a. 53, al. 1 — assiette combinée (salaire + travail autonome)
+  definition total_qpp_base_raw equals
+    total_work_income - params.qpp_basic_exemption
+
+  definition total_qpp_base_floored equals
+    Money.max of $0, total_qpp_base_raw
+
+  definition total_qpp_base equals
+    Money.min of total_qpp_base_floored, qpp_base_ceiling
+
+  ## R-9, a. 53 — la part autonome est le résidu de l'assiette combinée
+  definition self_qpp_base equals
+    total_qpp_base - employee_qpp_base
+
+  definition qpp_base_contrib equals
+    employee_qpp_base * (params.qpp_base_rate * 50%)
+    + self_qpp_base * params.qpp_base_rate
+```
+
+## `R-9` — Première cotisation supplémentaire (RRQ bonifié, palier 1)
+
+*« Le taux de première cotisation supplémentaire est : [...] de 2,0 % pour les années 2023 à
+2041 »* (`R-9, a. 44.2, al. 1, par. e`)
+
+*« Pour l'année 2019 et chaque année subséquente, le salarié doit payer, par déduction à la
+source, en sus de la cotisation de base prévue au premier alinéa, une première cotisation
+supplémentaire égale au produit de la moitié du taux de première cotisation supplémentaire
+[...] par le moindre des montants suivants : a) le montant déterminé à son égard pour
+l'année en vertu du paragraphe a du premier alinéa [de l'article 50] ; b) le maximum de ses
+gains cotisables pour l'année [...] »* (`R-9, a. 50, al. 2`)
+
+Le palier 1 frappe la même assiette que la cotisation de base (sous le MGA), mais à un taux
+supplémentaire : le taux effectif salarié passe de `5,40 %` à `6,40 %`.
+
+```catala
+scope EmployeeSocialContrib:
+  definition qpp_tier1_contrib equals
+    employee_qpp_base * (params.qpp_tier1_rate * 50%)
+    + self_qpp_base * params.qpp_tier1_rate
+```
+
+## `R-9` — Deuxième cotisation supplémentaire (RRQ bonifié, palier 2)
+
+*« Le taux de deuxième cotisation supplémentaire est de 8 % pour les années 2024 à 2041 et,
+pour l'année 2042 et chaque année subséquente, celui déterminé conformément à la section V
+du titre VI. »* (`R-9, a. 44.3, al. 1`)
+
+*« Pour l'année 2024 et chaque année subséquente, le salarié doit, par déduction à la source,
+payer, en sus des cotisations prévues aux premier et deuxième alinéas, une deuxième
+cotisation supplémentaire égale au produit de la moitié du taux de deuxième cotisation
+supplémentaire [...] »* (`R-9, a. 50, al. 3`)
+
+Le palier 2 ne frappe que la **tranche MGA → MGAP** (`74 600 $` à `85 000 $` en 2026), et
+sans exemption de base. Le taux affiché au salarié est de `4,0 %` (moitié de `8 %`).
+
+```catala
+scope EmployeeSocialContrib:
+  definition employee_qpp_tier2_raw equals
+    employment_income - params.qpp_ympe
+
+  definition employee_qpp_tier2_floored equals
+    Money.max of $0, employee_qpp_tier2_raw
+
+  definition employee_qpp_tier2 equals
+    Money.min of employee_qpp_tier2_floored, qpp_tier2_ceiling
+
+  definition total_qpp_tier2_raw equals
+    total_work_income - params.qpp_ympe
+
+  definition total_qpp_tier2_floored equals
+    Money.max of $0, total_qpp_tier2_raw
+
+  definition total_qpp_tier2 equals
+    Money.min of total_qpp_tier2_floored, qpp_tier2_ceiling
+
+  definition self_qpp_tier2 equals
+    total_qpp_tier2 - employee_qpp_tier2
+
+  definition qpp_tier2_contrib equals
+    employee_qpp_tier2 * (params.qpp_tier2_rate * 50%)
+    + self_qpp_tier2 * params.qpp_tier2_rate
+```
+
+## `A-29.011` — Régime québécois d'assurance parentale (RQAP)
+
+*« Un employé doit, pour une année, payer par déduction à la source, à l'égard d'un emploi,
+une cotisation égale au produit obtenu en multipliant le taux de cotisation visé au
+paragraphe 1° du premier alinéa de l'article 6 par le moindre des montants suivants : 1°
+l'ensemble des montants dont chacun est son salaire admissible pour l'année, à l'égard de cet
+emploi, relativement à un établissement de son employeur au Québec ; 2° le maximum de revenus
+assurables pour l'année. »* (`A-29.011, a. 58`)
+
+*« Un employeur doit, pour une année, payer au ministre, à l'égard de chacun de ses employés,
+une cotisation égale au produit obtenu en multipliant le taux de cotisation visé au
+paragraphe 2° du premier alinéa de l'article 6 par le moindre des montants suivants [...] »*
+(`A-29.011, a. 59`)
+
+*« Malgré les articles 50, 51 et 53, lorsque le revenu de travail d'un employé, d'une personne
+visée à l'article 51, d'un travailleur autonome, d'une ressource de type familial ou d'une
+ressource intermédiaire, pour une année, est inférieur à 2 000 $, aucune cotisation n'est
+exigible en vertu de ces articles. »* (`A-29.011, a. 54`)
+
+**Falaise de 2 000 $** : à `1 999 $` de revenu de travail, la cotisation est nulle ; à
+`2 000 $`, elle passe d'un coup à `8,60 $` (taux marginal infini sur ce dollar). La RQAP ne
+comporte en revanche **aucune exemption de base** : contrairement au RRQ, le premier dollar
+est cotisé.
+
+```catala
+scope EmployeeSocialContrib:
+  definition qpip_employee_base equals
+    Money.min of employment_income, params.qpip_max_insurable
+
+  definition qpip_self_base equals
+    Money.min of self_employed_income, params.qpip_max_insurable
+
+  label qpip_employee_rule
+  definition qpip_employee_part equals
+    qpip_employee_base * params.qpip_employee_rate
+
+  exception qpip_employee_rule
+  definition qpip_employee_part
+    under condition employment_income < $2,000
+    consequence equals $0
+
+  label qpip_self_rule
+  definition qpip_self_part equals
+    qpip_self_base * params.qpip_self_employed_rate
+
+  exception qpip_self_rule
+  definition qpip_self_part
+    under condition self_employed_income < $2,000
+    consequence equals $0
+
+  definition qpip_contrib equals qpip_employee_part + qpip_self_part
+```
+
+## `R-5, a. 37.6` et `A-29.01` — Prime du régime général d'assurance médicaments
+
+*« Un particulier doit payer pour une année, à la date d'exigibilité, un montant égal au
+moins élevé : a) de l'ensemble, pour chaque mois de l'année pendant lequel il est un
+bénéficiaire [...] 1/12 d'un montant de 710 $ [...] ; b) du montant déterminé à son égard pour
+l'année selon la formule suivante : C [(A × B) + (D × E)]. »* (`R-5, a. 37.6, al. 1`)
+
+*« la lettre A représente : soit le taux moyen de cotisation applicable pour l'année [...],
+lorsque le particulier a un conjoint admissible [...] ; [...] la lettre B représente le moindre
+du revenu familial du particulier pour l'année et de 5 000 $ [...] ; [...] la lettre E
+représente l'excédent du revenu familial du particulier pour l'année sur 5 000 $ [...] »*
+(`R-5, a. 37.6, al. 2`)
+
+*« Le montant de la prime annuelle, à l'égard des personnes dont la Régie assume la couverture,
+est déterminé conformément à l'article 37.6 de la Loi sur la Régie de l'assurance maladie du
+Québec. Il est d'au plus 789 $ par personne admissible. »* (`A-29.01, a. 23`)
+
+*« Les montants prévus aux articles 23, 26 et 28 [...] sont modifiés le 1er juillet de chaque
+année, selon les taux d'ajustement fixés annuellement par la Régie [...] »* (`A-29.01,
+a. 28.1, al. 1`)
+
+Deux points de modélisation, explicités ici pour la traçabilité :
+
+1. La prime n'est due que par le bénéficiaire **couvert par le régime général** ; une personne
+   couverte par un régime privé d'entreprise n'est pas un bénéficiaire visé par l'article
+   37.6 (`R-5, a. 37.7`).
+2. Le barème « taux moyen de cotisation » de l'article 37.6 al. 2 est fixé par règlement et
+   publié à la *Gazette officielle* ; il est ici représenté sous sa forme publiée par
+   Revenu Québec pour 2026, avec la bande d'exemption du revenu familial qui correspond aux
+   deux taux moyens (personne seule : `19 935 $` ; couple : `32 315 $`), un taux de `7,82 %`
+   sur les premiers `5 000 $` et de `11,75 %` sur l'excédent.
+
+**Interaction conjugale** : le montant de la prime dépend du *revenu familial* (donc du
+revenu du conjoint) alors que la prime demeure due *par personne admissible* — un couple dont
+un seul conjoint a un revenu élevé paie deux primes calculées sur le même revenu familial.
+
+```catala
+scope EmployeeSocialContrib:
+  label ramq_exemption_rule
+  definition ramq_exemption equals $19,935
+
+  exception ramq_exemption_rule
+  definition ramq_exemption
+    under condition filing_status = Qc_parameters.FilingStatus.Couple
+    consequence equals $32,315
+
+  definition ramq_income_raw equals
+    family_net_income - ramq_exemption
+
+  definition ramq_income_base equals
+    Money.max of $0, ramq_income_raw
+
+  definition ramq_first_slice equals
+    Money.min of ramq_income_base, $5,000
+
+  definition ramq_first_slice_charge equals
+    ramq_first_slice * 7.82%
+
+  definition ramq_excess_raw equals
+    ramq_income_base - $5,000
+
+  definition ramq_excess equals
+    Money.max of $0, ramq_excess_raw
+
+  definition ramq_excess_charge equals
+    ramq_excess * 11.75%
+
+  definition ramq_scale equals
+    ramq_first_slice_charge + ramq_excess_charge
+
+  ## A-29.01, a. 23 — prime maximale par personne admissible (2 adultes pour un couple)
+  label ramq_cap_rule
+  definition ramq_annual_cap equals $755
+
+  exception ramq_cap_rule
+  definition ramq_annual_cap
+    under condition filing_status = Qc_parameters.FilingStatus.Couple
+    consequence equals $1,510
+
+  label ramq_premium_rule
+  definition ramq_drug_premium equals
+    Money.min of ramq_scale, ramq_annual_cap
+
+  exception ramq_premium_rule
+  definition ramq_drug_premium
+    under condition has_private_drug_plan
+    consequence equals $0
+```
+
+## Total des cotisations de la personne
+
+Les six lois ne partagent ni la même assiette, ni le même plafond, ni le même seuil
+d'assujettissement : le RRQ exonère les premiers `3 500 $` et plafonne au MGA/MGAP, la RQAP
+n'exonère rien mais s'éteint sous `2 000 $` de revenu de travail, et la prime d'assurance
+médicaments ignore le salaire au profit du revenu familial.
+
+```catala
+scope EmployeeSocialContrib:
+  definition total_employee_contrib equals
+    qpp_base_contrib + qpp_tier1_contrib + qpp_tier2_contrib
+    + qpip_contrib + ramq_drug_premium
+```
+
+## `R-5, a. 34` — Fonds des services de santé (FSS), cotisation patronale proportionnelle
+
+*« Tout employeur, à l'exception d'un employeur prescrit, doit payer au ministre du Revenu une
+cotisation égale au pourcentage, prévu au deuxième alinéa, du salaire qu'il verse à son
+employé qui se présente au travail à son établissement au Québec [...] »* (`R-5, a. 34, al. 1`)
+
+*« Le pourcentage qui doit être appliqué à un salaire visé au premier alinéa est le suivant :
+a) sauf si le paragraphe b s'applique : i) [...] lorsque [...] sa masse salariale totale pour
+cette année est d'au plus 1 000 000 $ : [...] 1,65 % pour une année postérieure à l'année
+2019 ; i.1) [...] 1,25 % pour une année postérieure à l'année 2018 ; ii) le pourcentage
+déterminé selon la formule suivante, lorsque [...] sa masse salariale totale pour cette année
+est supérieure à 1 000 000 $ mais inférieure à son seuil relatif à la masse salariale totale
+pour l'année : A + (B × C) ; ii.1) [...] : D + (E × C) ; iii) 4,26 %, dans les autres cas ; »*
+(`R-5, a. 34, al. 2, par. a`)
+
+*« la lettre A représente : [...] pour une année postérieure à l'année 2019, le pourcentage
+que représente l'excédent de 1,65 % sur le quotient obtenu en divisant 2,61 % par l'excédent,
+sur 1, de la proportion que représente le rapport entre le seuil relatif à la masse salariale
+totale de l'employeur pour l'année et 1 000 000 $ ; [...] la lettre B représente : [...] pour
+une année postérieure à l'année 2019, le pourcentage que représente le quotient obtenu en
+divisant 2,61 % par l'excédent, sur 1, de la proportion [...] ; la lettre C représente le
+quotient obtenu en divisant la masse salariale totale de l'employeur pour l'année par
+1 000 000 $ ; »* (`R-5, a. 34, al. 3`)
+
+*« la lettre D représente : [...] pour une année postérieure à l'année 2018, le pourcentage
+que représente l'excédent de 1,25 % sur le quotient obtenu en divisant 3,01 % par l'excédent,
+sur 1, de la proportion [...] ; la lettre E représente [...] le pourcentage que représente le
+quotient obtenu en divisant 3,01 % par l'excédent, sur 1, de la proportion [...] »*
+(`R-5, a. 34, al. 3, par. d et e`)
+
+*« seuil relatif à la masse salariale totale : d'un employeur pour une année : [...] 7 500 000 $
+pour l'année 2024 ; 7 800 000 $ pour une année postérieure à l'année 2024 ; »* (`R-5, a. 33,
+al. 1`)
+
+**Anomalie structurelle du FSS** : le taux est fonction de la masse salariale **totale** mais
+s'applique à **chaque dollar** de salaire. Entre `1 M$` et `7,8 M$`, le taux croît donc
+linéairement avec la masse salariale, ce qui rend la cotisation **quadratique** : le taux
+*marginal* effectif atteint
+
+  d/dP [P × (A + B × P/10⁶)] = A + 2 B × P/10⁶  =  7,25 % à `P = 7,8 M$`
+
+soit `1,7 fois` le taux de tête de `4,26 %`. La cotisation elle-même est **continue**
+(`332 279,93 $` à `7 799 999 $`, `332 280,00 $` à `7 800 000 $`), mais sa dérivée est
+discontinue aux deux bornes : `1,65 %` → `2,03 %` à `1 M$`, puis `7,25 %` → `4,26 %` au
+seuil. C'est un **coude fiscal majeur** — le taux marginal culmine au seuil et retombe
+ensuite —, pas une falaise sur le montant dû.
+
+```catala
+scope EmployerPayrollTax:
+  definition params_scope equals
+    output of Qc_parameters.GetTaxParams with { -- tax_year: tax_year }
+
+  definition params equals params_scope.params
+
+  definition qpp_base_ceiling equals
+    params.qpp_ympe - params.qpp_basic_exemption
+
+  definition qpp_tier2_ceiling equals
+    params.qpp_yampe - params.qpp_ympe
+
+  label fss_threshold_rule
+  definition fss_threshold equals $7,800,000
+
+  exception fss_threshold_rule
+  definition fss_threshold
+    under condition tax_year = 2024
+    consequence equals $7,500,000
+
+  exception fss_threshold_rule
+  definition fss_threshold
+    under condition tax_year = 2023
+    consequence equals $7,200,000
+
+  exception fss_threshold_rule
+  definition fss_threshold
+    under condition tax_year = 2022
+    consequence equals $7,000,000
+
+  exception fss_threshold_rule
+  definition fss_threshold
+    under condition tax_year = 2021
+    consequence equals $6,500,000
+
+  exception fss_threshold_rule
+  definition fss_threshold
+    under condition tax_year >= 2019 and tax_year <= 2020
+    consequence equals $6,000,000
+
+  exception fss_threshold_rule
+  definition fss_threshold
+    under condition tax_year = 2018
+    consequence equals $5,500,000
+
+  definition fss_seuil_ratio equals fss_threshold / $1,000,000
+
+  definition fss_payroll_ratio equals total_annual_payroll / $1,000,000
+
+  definition fss_slope_regular equals
+    2.61% / (fss_seuil_ratio - 1.0)
+
+  definition fss_slope_primary equals
+    3.01% / (fss_seuil_ratio - 1.0)
+
+  label fss_slope_rule
+  definition fss_slope_used equals fss_slope_regular
+
+  exception fss_slope_rule
+  definition fss_slope_used
+    under condition is_primary_or_manufacturing
+    consequence equals fss_slope_primary
+
+  label fss_intercept_rule
+  definition fss_intercept equals 1.65% - fss_slope_regular
+
+  exception fss_intercept_rule
+  definition fss_intercept
+    under condition is_primary_or_manufacturing
+    consequence equals 1.25% - fss_slope_primary
+
+  label fss_rate_ramp
+  definition fss_rate equals
+    fss_intercept + fss_slope_used * fss_payroll_ratio
+
+  exception fss_rate_ramp
+  definition fss_rate
+    under condition total_annual_payroll <= $1,000,000 and not is_primary_or_manufacturing
+    consequence equals 1.65%
+
+  exception fss_rate_ramp
+  definition fss_rate
+    under condition total_annual_payroll <= $1,000,000 and is_primary_or_manufacturing
+    consequence equals 1.25%
+
+  exception fss_rate_ramp
+  definition fss_rate
+    under condition fss_payroll_ratio >= fss_seuil_ratio
+    consequence equals 4.26%
+
+  definition fss_contribution equals total_annual_payroll * fss_rate
+```
+
+## `D-8.3` — Cotisation de 1 % au développement des compétences
+
+*« Tout employeur, dont la masse salariale à l'égard d'une année civile excède le montant fixé
+par règlement du gouvernement, est tenu de participer pour cette année au développement des
+compétences de la main-d'oeuvre en consacrant à des dépenses de formation admissibles un
+montant représentant au moins 1 % de sa masse salariale. »* (`D-8.3, a. 3, al. 1`)
+
+*« La masse salariale est calculée conformément à l'annexe. »* (`D-8.3, a. 4, al. 1`)
+
+*« Un employeur assujetti aux dispositions de la section I, dont le total des dépenses de
+formation admissibles applicable à une année est inférieur au montant de la participation
+minimale fixée en application de l'article 3 pour la même année, est tenu de verser au Fonds
+de développement et de reconnaissance des compétences de la main-d'oeuvre [...] une cotisation
+égale à la différence entre ces montants. »* (`D-8.3, a. 14, al. 1`)
+
+Le montant réglementaire est de `2 000 000 $`. Le verbe est **« excède »** : à `2 000 000 $`
+pile, l'obligation n'existe pas ; à `2 000 001 $`, avec zéro dépense de formation, la
+cotisation passe de `0 $` à `20 000,01 $`. C'est une **falaise de 20 000 $ sur un dollar de
+masse salariale** (taux marginal effectif infini, ~ 2 000 000 %).
+
+```catala
+scope EmployerPayrollTax:
+  definition d83_threshold equals $2,000,000
+
+  definition d83_required_investment equals
+    total_annual_payroll * 1.0%
+
+  definition d83_shortfall equals
+    d83_required_investment - qualifying_training_spend
+
+  label d83_levy_rule
+  definition training_levy_d83 equals
+    Money.max of $0, d83_shortfall
+
+  exception d83_levy_rule
+  definition training_levy_d83
+    under condition total_annual_payroll <= d83_threshold
+    consequence equals $0
+```
+
+## `N-1.1, a. 39.0.2` — Cotisation au Conseil des normes du travail
+
+*« Tout employeur assujetti doit, à l'égard d'une année civile, payer au ministre du Revenu une
+cotisation égale au produit obtenu en multipliant, par le taux fixé par le règlement pris en
+application du paragraphe 7° de l'article 29, la rémunération assujettie qu'il verse dans
+l'année et celle qu'il est réputé verser à l'égard de l'année à sa personne salariée
+travaillant au Québec, ou à son égard. »* (`N-1.1, a. 39.0.2, al. 1`)
+
+Le taux réglementaire est de `0,06 %` et la rémunération assujettie est plafonnée au maximum
+des gains assurables (le même `103 000 $` que la RQAP en 2026). La cotisation du CNT n'a ni
+exemption de base ni seuil d'assujettissement : le premier dollar de paie est cotisé.
+
+```catala
+scope EmployerPayrollTax:
+  definition cnt_ceiling equals params.qpip_max_insurable
+
+  definition cnt_base equals
+    Money.min of employee_salary, cnt_ceiling
+
+  definition cnt_levy_n11 equals cnt_base * 0.06%
+```
+
+## `R-9, a. 52` — Moitié patronale du RRQ et de la RQAP
+
+*« L'employeur doit payer des cotisations égales à celles que chacun de ses salariés est tenu
+de payer en vertu de l'article 50. »* (`R-9, a. 52, al. 1`)
+
+L'employeur verse donc exactement le même montant que le salarié : `2,70 %` (base) +
+`0,50 %` (palier 1) sur les gains sous le MGA, et `2,00 %` (palier 2) sur la tranche MGA-MGAP,
+pour un total salarial de `6,40 %` sous le MGA.
+
+```catala
+scope EmployerPayrollTax:
+  definition employer_qpp_base_raw equals
+    employee_salary - params.qpp_basic_exemption
+
+  definition employer_qpp_base_floored equals
+    Money.max of $0, employer_qpp_base_raw
+
+  definition employer_qpp_base equals
+    Money.min of employer_qpp_base_floored, qpp_base_ceiling
+
+  definition employer_qpp_tier2_raw equals
+    employee_salary - params.qpp_ympe
+
+  definition employer_qpp_tier2_floored equals
+    Money.max of $0, employer_qpp_tier2_raw
+
+  definition employer_qpp_tier2 equals
+    Money.min of employer_qpp_tier2_floored, qpp_tier2_ceiling
+
+  definition employer_qpp equals
+    employer_qpp_base * ((params.qpp_base_rate * 50%) + (params.qpp_tier1_rate * 50%))
+    + employer_qpp_tier2 * (params.qpp_tier2_rate * 50%)
+
+  definition employer_qpip_base equals
+    Money.min of employee_salary, params.qpip_max_insurable
+
+  label employer_qpip_rule
+  definition employer_qpip equals
+    employer_qpip_base * params.qpip_employer_rate
+
+  exception employer_qpip_rule
+  definition employer_qpip
+    under condition employee_salary < $2,000
+    consequence equals $0
+```
+
+## Coût patronal total de la paie
+
+Cinq lois, cinq assiettes : le FSS frappe la masse salariale de l'**employeur** (taux variable),
+la cotisation `D-8.3` frappe la masse salariale au-delà de `2 M$`, le CNT frappe la
+rémunération **par personne** jusqu'au plafond assurable, et le RRQ/RQAP patronaux frappent le
+salaire individuel avec leurs propres exemptions et plafonds.
+
+```catala
+scope EmployerPayrollTax:
+  definition total_employer_payroll_cost equals
+    fss_contribution + training_levy_d83 + cnt_levy_n11
+    + employer_qpp + employer_qpip
+```

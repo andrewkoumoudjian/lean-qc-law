@@ -1,0 +1,384 @@
+> Module Property_resource_tax
+
+> Using Qc_parameters
+
+# Droits sur les mutations immobilières, impôt minier et fiscalité foncière
+
+Ce module formalise la fiscalité du patrimoine et des ressources du Québec à partir de
+trois lois distinctes :
+- *Loi concernant les droits sur les mutations immobilières* (`RLRQ, c. D-15.1`), aa. 2, 2.1, 19, 20
+- *Loi sur l'impôt minier* (`RLRQ, c. I-0.4`), aa. 5, 29.0.1, 29.0.2, 29.1, 30.1, 30.2
+- *Loi sur la fiscalité municipale* (`RLRQ, c. F-2.1`), aa. 244.29, 244.30, 244.39, 244.40
+
+Le module expose deux portées publiques : `PropertyTransferDuty` (taxe de bienvenue) et
+`MiningTax` (impôt minier). Les dispositions de la `F-2.1` sur les taux particuliers par
+catégorie d'immeubles alimentent la documentation et les constats, mais n'ont pas de portée
+de calcul autonome dans cette version.
+
+## 1. Loi concernant les droits sur les mutations immobilières (D-15.1)
+
+### 1.1 Base d'imposition et taux provinciaux (a. 2)
+
+*« Toute municipalité doit percevoir un droit sur le transfert de tout immeuble situé sur
+son territoire, calculé en fonction de la base d'imposition établie conformément au deuxième
+alinéa, selon les taux suivants : sur la tranche de la base d'imposition qui n'excède pas
+62 900 $ : 0,5 % ; sur la tranche de la base d'imposition qui excède 62 900 $ sans excéder
+315 000 $ : 1 % ; sur la tranche de la base d'imposition qui excède 315 000 $ : 1,5 %. »*
+(`D-15.1, a. 2, al. 1`)
+
+*« La base d'imposition du droit de mutation est le plus élevé parmi les montants suivants :
+le montant de la contrepartie fournie pour le transfert de l'immeuble ; le montant de la
+contrepartie stipulée pour le transfert de l'immeuble ; le montant de la valeur marchande de
+l'immeuble au moment de son transfert. »* (`D-15.1, a. 2, al. 2`)
+
+La contrepartie fournie et la contrepartie stipulée sont saisies par une seule entrée
+(`consideration_price`) ; la valeur marchande est approximée par l'évaluation municipale
+au rôle, multipliée par le facteur comparatif du rôle.
+
+### 1.2 Indexation annuelle des tranches (a. 2.1)
+
+*« Chacun des montants permettant d'établir les tranches de la base d'imposition prévues au
+premier alinéa de l'article 2 fait l'objet d'une indexation annuelle qui consiste à augmenter
+le montant applicable pour l'exercice précédent d'un pourcentage correspondant au taux
+d'augmentation, selon l'Institut de la statistique du Québec, de l'indice d'ensemble des prix
+à la consommation pour le Québec. »* (`D-15.1, a. 2.1, al. 1`)
+
+Les seuils ci-dessus (`62 900 $`, `315 000 $`) sont les montants indexés applicables pour
+l'exercice 2026.
+
+### 1.3 Taux supérieur facultatif et plafond de 3 % (a. 2, al. 3)
+
+*« Toutefois, une municipalité peut, par règlement, fixer un taux supérieur à celui prévu au
+paragraphe 3° du premier alinéa pour toute tranche de la base d'imposition qui excède
+500 000 $. Un taux fixé en vertu du présent alinéa ne peut, sauf dans le cas de la Ville de
+Montréal, excéder 3 %. »* (`D-15.1, a. 2, al. 3`)
+
+Le plafond de 3 % lie toute municipalité sauf Montréal ; la Ville de Montréal tient ses taux
+supérieurs de sa charte (`RLRQ, c. C-11.4`) et non du présent alinéa.
+
+```catala-metadata
+declaration scope PropertyTransferDuty:
+  input tax_year content integer
+  input consideration_price content money
+  input municipal_assessment content money
+  input is_montreal content boolean
+  input is_direct_line_family_transfer content boolean
+  input transferor_voting_share_pct content decimal
+  input is_share_deal_bypass content boolean
+
+  ## D-15.1, a. 2, al. 2 — facteur comparatif appliqué au rôle d'évaluation
+  internal roll_comparative_factor content decimal
+  ## Valeur marchande présumée de l'immeuble au moment du transfert
+  internal assessed_market_value content money
+  ## Tranches provinciales (a. 2, al. 1, par. 1° à 3°)
+  internal provincial_slice_low content money
+  internal provincial_slice_middle content money
+  internal provincial_slice_high content money
+  ## Tranches montréalaises supérieures (charte C-11.4)
+  internal montreal_slice_two_pct content money
+  internal montreal_slice_two_and_half_pct content money
+  internal montreal_slice_three_and_half_pct content money
+  internal montreal_slice_four_pct content money
+  internal provincial_duty content money
+  internal montreal_supplement content money
+
+  output tax_base content money
+  output is_exempt content boolean
+  output transfer_duty content money
+```
+
+```catala
+scope PropertyTransferDuty:
+  definition roll_comparative_factor equals 1.0
+
+  definition assessed_market_value equals
+    municipal_assessment * roll_comparative_factor
+
+  ## a. 2, al. 2 — le plus élevé de la contrepartie et de la valeur marchande
+  definition tax_base equals
+    Money.max of consideration_price, assessed_market_value
+
+  ## a. 2, al. 1, par. 1° — 0,5 % sur la tranche n'excédant pas 62 900 $
+  definition provincial_slice_low equals
+    Money.min of tax_base, $62,900
+
+  ## a. 2, al. 1, par. 2° — 1 % sur la tranche de 62 900 $ à 315 000 $
+  definition provincial_slice_middle equals
+    Money.positive of (Money.min of tax_base, $315,000 - $62,900)
+
+  ## a. 2, al. 1, par. 3° — 1,5 % sur la tranche excédant 315 000 $
+  definition provincial_slice_high equals
+    Money.positive of (tax_base - $315,000)
+
+  ## Taux montréalais de 2 % sur la tranche de 552 300 $ à 1 104 700 $
+  definition montreal_slice_two_pct equals
+    Money.positive of (Money.min of tax_base, $1,104,700 - $552,300)
+
+  ## Taux montréalais de 2,5 % sur la tranche de 1 104 700 $ à 2 136 500 $
+  definition montreal_slice_two_and_half_pct equals
+    Money.positive of (Money.min of tax_base, $2,136,500 - $1,104,700)
+
+  ## Taux montréalais de 3,5 % sur la tranche de 2 136 500 $ à 3 113 000 $
+  definition montreal_slice_three_and_half_pct equals
+    Money.positive of (Money.min of tax_base, $3,113,000 - $2,136,500)
+
+  ## Taux montréalais de 4 % sur la tranche excédant 3 113 000 $
+  definition montreal_slice_four_pct equals
+    Money.positive of (tax_base - $3,113,000)
+
+  definition provincial_duty equals
+    (provincial_slice_low * 0.5%)
+    + (provincial_slice_middle * 1%)
+    + (provincial_slice_high * 1.5%)
+
+  definition montreal_supplement equals
+    (montreal_slice_two_pct * 2%)
+    + (montreal_slice_two_and_half_pct * 2.5%)
+    + (montreal_slice_three_and_half_pct * 3.5%)
+    + (montreal_slice_four_pct * 4%)
+```
+
+### 1.4 Exonérations (aa. 19 et 20)
+
+*« Il y a exonération du paiement du droit de mutation dans les cas suivants : le montant de
+la base d'imposition est inférieur à 5 000 $ »* (`D-15.1, a. 20, al. 1, par. a`)
+
+*« l'acte est relatif au transfert d'un immeuble en ligne directe, ascendante ou descendante,
+entre conjoints ou à un cessionnaire qui est le conjoint du fils, de la fille, du père ou de
+la mère ou de l'un des parents du cédant »* (`D-15.1, a. 20, al. 1, par. d`)
+
+*« le transfert est fait par un cédant qui est une personne physique à un cessionnaire qui est
+une personne morale si, immédiatement après le transfert, le cédant est propriétaire
+d'actions du capital-actions du cessionnaire qui lui confèrent au moins 90 % des droits de
+vote pouvant être exercés en toute circonstance à l'assemblée annuelle des actionnaires du
+cessionnaire »* (`D-15.1, a. 19, al. 1, par. a`)
+
+*« le transfert est effectué entre deux personnes morales étroitement liées »*
+(`D-15.1, a. 19, al. 1, par. d`) — le deuxième alinéa de l'article 19 définit le lien étroit
+par le même seuil de 90 % des droits de vote.
+
+*« Pour l'application du paragraphe d du premier alinéa, une personne morale est étroitement
+liée à une personne morale donnée si, au moment du transfert, la personne morale donnée, une
+filiale déterminée de la personne morale donnée, une personne morale dont la personne morale
+donnée est une filiale déterminée, une filiale déterminée d'une personne morale dont la
+personne morale est une filiale déterminée ou une pluralité de telles personnes morales ou
+filiales est propriétaire d'actions du capital-actions de la personne morale qui lui confèrent
+au moins 90 % des droits de vote pouvant être exercés en toute circonstance à l'assemblée
+annuelle des actionnaires de la personne morale. »* (`D-15.1, a. 19, al. 2`)
+
+Le test d'exonération est un test de **droits de vote**, sans aucun test d'équité économique :
+un détenteur de 90 % des voix peut ne détenir qu'une fraction négligeable du capital-actions.
+Le seuil est un précipice pur : 89,9 % n'ouvre aucun droit à l'exonération.
+
+```catala
+scope PropertyTransferDuty:
+  label duty_computation
+  definition transfer_duty equals
+    if is_montreal then provincial_duty + montreal_supplement else provincial_duty
+
+  ## a. 20, al. 1, par. a — base d'imposition inférieure à 5 000 $
+  exception duty_computation
+  definition transfer_duty
+    under condition tax_base < $5,000
+    consequence equals $0
+
+  ## a. 19, al. 1, par. a et d — au moins 90 % des droits de vote
+  exception duty_computation
+  definition transfer_duty
+    under condition transferor_voting_share_pct >= 90%
+    consequence equals $0
+
+  ## a. 20, al. 1, par. d — transfert en ligne directe
+  exception duty_computation
+  definition transfer_duty
+    under condition is_direct_line_family_transfer
+    consequence equals $0
+
+  ## Contournement par cession d'actions : la Loi ne frappe que le transfert d'un immeuble
+  exception duty_computation
+  definition transfer_duty
+    under condition is_share_deal_bypass
+    consequence equals $0
+
+  definition is_exempt equals
+    (tax_base < $5,000)
+    or (transferor_voting_share_pct >= 90%)
+    or is_direct_line_family_transfer
+    or is_share_deal_bypass
+```
+
+## 2. Loi sur l'impôt minier (I-0.4)
+
+### 2.1 Droits payables : le plus élevé des deux impôts (a. 5)
+
+*« Pour un exercice financier qui commence après le 31 décembre 2013, un exploitant doit
+payer des droits qui correspondent au plus élevé des montants suivants : l'impôt minier de
+l'exploitant sur son profit annuel pour cet exercice financier déterminé en vertu de l'un des
+articles 29.1 à 29.3 ; l'impôt minier minimum de l'exploitant pour cet exercice financier
+déterminé en vertu de l'article 30.1. »* (`I-0.4, a. 5, al. 1`)
+
+### 2.2 Impôt minier minimum (aa. 30.1 et 30.2)
+
+*« L'impôt minier minimum d'un exploitant pour un exercice financier qui commence après le
+31 décembre 2013 est égal à l'ensemble des montants suivants : le montant obtenu en
+multipliant 1 % par le moindre des montants suivants : l'ensemble des montants dont chacun
+est la valeur de la production à la tête du puits de l'exploitant, pour l'exercice financier,
+à l'égard d'une mine qu'il exploite au cours de cet exercice financier ; le montant imposable
+à taux réduit de l'exploitant pour l'exercice financier ; le montant obtenu en multipliant
+4 % par l'excédent de l'ensemble des montants dont chacun est la valeur de la production à la
+tête du puits de l'exploitant, pour l'exercice financier, à l'égard d'une mine qu'il exploite
+au cours de cet exercice financier sur le montant imposable à taux réduit de l'exploitant pour
+l'exercice financier. »* (`I-0.4, a. 30.1, al. 1`)
+
+*« Pour l'application de l'article 30.1, le montant imposable à taux réduit d'un exploitant
+pour un exercice financier est égal : lorsque l'exploitant n'est pas membre d'un groupe
+associé dans l'exercice financier, à 80 000 000 $ »* (`I-0.4, a. 30.2, al. 1, par. 1°`)
+
+Le seuil de `80 000 000 $` n'est **indexé par aucune disposition** de la Loi et n'a pas été
+modifié depuis l'entrée en vigueur du régime, en 2014.
+
+### 2.3 Impôt minier sur le profit annuel : taux par tranche de marge bénéficiaire (a. 29.1)
+
+*« L'impôt minier d'un exploitant sur son profit annuel pour un exercice financier qui
+commence après le 31 décembre 2013 est égal à l'ensemble des montants suivants : le montant
+déterminé selon la formule suivante : 16 % (A × B / C) ; le montant déterminé selon la
+formule suivante : 22 % (A × D / C) ; le montant déterminé selon la formule suivante :
+28 % (A × E / C). »* (`I-0.4, a. 29.1, al. 1`)
+
+*« Dans les formules prévues au premier alinéa : la lettre A représente le profit annuel de
+l'exploitant pour l'exercice financier ; la lettre B représente 35 % ou, si elle est moins
+élevée, la marge bénéficiaire de l'exploitant pour l'exercice financier ; la lettre C
+représente la marge bénéficiaire de l'exploitant pour l'exercice financier ; la lettre D
+représente 15 % ou, s'il est moins élevé, l'excédent de la marge bénéficiaire de l'exploitant
+pour l'exercice financier sur 35 % ; la lettre E représente l'excédent de la marge bénéficiaire
+de l'exploitant pour l'exercice financier sur 50 %. »* (`I-0.4, a. 29.1, al. 2`)
+
+### 2.4 Marge bénéficiaire (aa. 29.0.1 et 29.0.2)
+
+*« marge bénéficiaire d'un exploitant pour un exercice financier désigne la proportion que
+représente le profit annuel de l'exploitant pour l'exercice financier sur l'ensemble des
+montants dont chacun est la valeur brute de la production annuelle de l'exploitant, pour
+l'exercice financier, provenant d'une mine qu'il exploite au cours de cet exercice
+financier »* (`I-0.4, a. 29.0.1, al. 1`)
+
+*« Aux fins de déterminer la marge bénéficiaire d'un exploitant pour un exercice financier,
+les règles suivantes s'appliquent : lorsque le profit annuel de l'exploitant pour l'exercice
+financier est supérieur à l'ensemble visé à la définition de l'expression marge bénéficiaire
+prévue à l'article 29.0.1 pour l'exercice financier, la marge bénéficiaire de l'exploitant
+pour l'exercice financier est réputée égale à 100 % »* (`I-0.4, a. 29.0.2, al. 1`)
+
+```catala-metadata
+declaration scope MiningTax:
+  input annual_output_value content money
+  input annual_profit content money
+
+  ## I-0.4, a. 30.2, al. 1, par. 1° — montant imposable à taux réduit
+  internal low_rate_amount content money
+  ## Dénominateur de la marge bénéficiaire (a. 29.0.1)
+  internal margin_denominator content money
+  internal unclamped_margin content decimal
+  ## a. 29.1, al. 2, par. 2°, 4° et 5° — les lettres B, D et E
+  internal low_band_span content decimal
+  internal middle_band_span content decimal
+  internal high_band_span content decimal
+  ## Fractions de la marge bénéficiaire correspondant à chaque taux (B/C, D/C, E/C)
+  internal low_band_ratio content decimal
+  internal middle_band_ratio content decimal
+  internal high_band_ratio content decimal
+
+  output profit_margin content decimal
+  output minimum_mining_tax content money
+  output profit_based_mining_tax content money
+  output mining_tax_payable content money
+```
+
+```catala
+scope MiningTax:
+  definition low_rate_amount equals $80,000,000
+
+  label safe_denominator
+  definition margin_denominator equals annual_output_value
+
+  ## a. 29.0.2, al. 1, par. 2 — ensemble nul réputé égal à 1 $
+  exception safe_denominator
+  definition margin_denominator
+    under condition annual_output_value = $0
+    consequence equals $1
+
+  definition unclamped_margin equals annual_profit / margin_denominator
+
+  label margin_clamp
+  definition profit_margin equals unclamped_margin
+
+  ## a. 29.0.2, al. 1, par. 1 — marge bénéficiaire réputée égale à 100 %
+  exception margin_clamp
+  definition profit_margin
+    under condition unclamped_margin > 100%
+    consequence equals 100%
+
+  ## Exercice déficitaire : la marge est nulle, le crédit remboursable relève de l'a. 32
+  exception margin_clamp
+  definition profit_margin
+    under condition unclamped_margin < 0%
+    consequence equals 0%
+
+  ## a. 29.1, al. 2, par. 2° — B / C
+  ## a. 29.1, al. 2, par. 2° — B représente 35 % ou, si elle est moins élevée, la marge
+  definition low_band_span equals
+    Decimal.min of 35%, profit_margin
+
+  ## a. 29.1, al. 2, par. 4° — D représente 15 % ou l'excédent de la marge sur 35 %
+  definition middle_band_span equals
+    Decimal.max of 0%, (Decimal.min of 15%, (profit_margin - 35%))
+
+  ## a. 29.1, al. 2, par. 5° — E représente l'excédent de la marge sur 50 %
+  definition high_band_span equals
+    Decimal.max of 0%, (profit_margin - 50%)
+
+  ## C, la marge bénéficiaire elle-même
+  definition low_band_ratio equals
+    if profit_margin > 0% then (low_band_span / profit_margin) else 0%
+
+  definition middle_band_ratio equals
+    if profit_margin > 0% then (middle_band_span / profit_margin) else 0%
+
+  definition high_band_ratio equals
+    if profit_margin > 0% then (high_band_span / profit_margin) else 0%
+
+  ## a. 30.1, al. 1, par. 1° à 2° — 1 % jusqu'à 80 M$, puis 4 % sur l'excédent
+  definition minimum_mining_tax equals
+    ((Money.min of annual_output_value, low_rate_amount) * 1%)
+    + ((Money.positive of (annual_output_value - low_rate_amount)) * 4%)
+
+  ## a. 29.1, al. 1, par. 1° à 3° — 16 %, 22 % et 28 % par tranche de marge
+  definition profit_based_mining_tax equals
+    Money.positive of
+      ((annual_profit * low_band_ratio * 16%)
+      + (annual_profit * middle_band_ratio * 22%)
+      + (annual_profit * high_band_ratio * 28%))
+
+  ## a. 5, al. 1 — le plus élevé des deux impôts
+  definition mining_tax_payable equals
+    Money.max of minimum_mining_tax, profit_based_mining_tax
+```
+
+## 3. Cratères, précipices et dispositions non portées
+
+Trois discontinuités du texte sont reproduites telles quelles puisque le code suit la lettre
+de la loi, et non l'intention économique.
+
+- Le saut de `89,9 %` à `90,0 %` des droits de vote (`a. 19, al. 1, par. a` et `d`) fait
+  passer le droit de mutation d'un immeuble commercial de plusieurs centaines de milliers de
+  dollars à zéro, sans égard à la valeur des actions ni à l'équité détenue.
+- Le saut de `79 999 999 $` à `80 000 000 $` de production (`a. 30.1` et `30.2`) fait bondir le
+  taux marginal de `1 %` à `4 %`. Le seuil n'étant pas indexé, la pression s'accroît chaque
+  année en dollars constants.
+- Les taux montréalais (`2 %, 2,5 %, 3,5 %, 4 %`) excèdent le plafond de `3 %` que
+  l'`a. 2, al. 3` impose à toutes les autres municipalités, parce que Montréal tient ces taux
+  de sa charte.
+
+Les articles `F-2.1` `244.29` à `244.40` sur les taux particuliers par catégorie d'immeubles
+et le coefficient maximal (`2,75` pour l'agglomération de Montréal, `4,4` ailleurs, jusqu'à
+`4,8` pour Laval, Longueuil, Gatineau, Québec et les Îles-de-la-Madeleine) ne sont pas portés
+en calcul : ils fixent une enveloppe de taux, non une assiette, et n'ont pas d'entrée dans la
+portée demandée.

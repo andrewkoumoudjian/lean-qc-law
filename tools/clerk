@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REL_PWD="$(python3 -c 'import os,sys; print(os.path.relpath(os.getcwd(), sys.argv[1]))' "$REPO_ROOT")"
+WORKDIR="/workspace"
+if [ "$REL_PWD" != "." ] && [[ "$REL_PWD" != ..* ]]; then
+  WORKDIR="/workspace/$REL_PWD"
+fi
+exec docker run --rm \
+  -u "$(id -u):$(id -g)" \
+  -v "$REPO_ROOT:/workspace" \
+  -w "$WORKDIR" \
+  registry.gitlab.inria.fr/catala/ci-images:1.3.2-python \
+  clerk "$@"

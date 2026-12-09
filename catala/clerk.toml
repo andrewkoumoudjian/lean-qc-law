@@ -1,0 +1,23 @@
+[project]
+include_dirs = ["src", "tests"]
+build_dir = "_build"
+target_dir = "_target"
+
+[[target]]
+name = "qc-fiscal"
+modules = [
+  "Qc_parameters",
+  "I3_personal_tax",
+  "I3_refundable_credits",
+  "I3_corporate_tax",
+  "Payroll_social_contrib",
+  "Consumption_excise_tax",
+  "Property_resource_tax",
+  "Social_benefits_labour",
+  "Tax_admin_penalties",
+  "Qc_fiscal_system",
+  "Qc_reformed",
+  "Qc_macro_reforms",
+]
+tests = ["tests"]
+backends = ["python"]

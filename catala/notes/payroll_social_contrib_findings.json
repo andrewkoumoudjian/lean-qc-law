@@ -1,0 +1,328 @@
+{
+  "module": "Payroll_social_contrib",
+  "chapters": [
+    "RLRQ, c. R-9 — Loi sur le régime de rentes du Québec",
+    "RLRQ, c. A-29.011 — Loi sur l'assurance parentale",
+    "RLRQ, c. R-5 — Loi sur la Régie de l'assurance maladie du Québec (FSS, a. 34; prime, a. 37.6)",
+    "RLRQ, c. A-29.01 — Loi sur l'assurance médicaments",
+    "RLRQ, c. D-8.3 — Loi favorisant le développement et la reconnaissance des compétences de la main-d'oeuvre",
+    "RLRQ, c. N-1.1 — Loi sur les normes du travail (a. 39.0.2)"
+  ],
+  "scope": "Six prélèvements de paie québécois formalisés en deux portées publiques : EmployeeSocialContrib (RRQ base + palier 1 + palier 2, RQAP salarié/autonome, prime du régime général d'assurance médicaments) et EmployerPayrollTax (FSS avec rampe et seuil, cotisation de formation D-8.3, cotisation CNT, moitié patronale du RRQ et de la RQAP, coût patronal total)",
+  "corpus_asof": "20261015",
+  "catala_source": "catala/src/payroll_social_contrib.catala_en",
+  "tests": "catala/tests/test_payroll_social_contrib.catala_en",
+  "test_result": {
+    "command": "../tools/clerk test --build-dir=_build_payroll tests/test_payroll_social_contrib.catala_en",
+    "total": 27,
+    "passed": 27,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+
+  "articles_formalized": [
+    "R-9, a. 44.1 (taux de cotisation de base : échelle 1966-2017, puis règle d'équilibre 2018+)",
+    "R-9, a. 44.2 (taux de première cotisation supplémentaire : 0,3 % 2019 → 2,0 % 2023-2041)",
+    "R-9, a. 44.3 (taux de deuxième cotisation supplémentaire : 8 % 2024-2041)",
+    "R-9, a. 50, al. 1, par. a et b (moitié du taux de base sur le salaire moins l'exemption personnelle, écrêté au MGA)",
+    "R-9, a. 50, al. 2 (palier 1 : moitié du taux supplémentaire, même assiette que la base)",
+    "R-9, a. 50, al. 3 (palier 2 : moitié du taux supplémentaire sur la tranche MGA-MGAP)",
+    "R-9, a. 52, al. 1 (l'employeur paie l'équivalent exact de la cotisation du salarié)",
+    "R-9, a. 53, al. 1 (travailleur autonome : taux plein, assiette partagée avec le salaire, exemption et MGA uniques)",
+    "A-29.011, a. 58 (RQAP salarié : taux × moindre du salaire admissible et du maximum de revenus assurables)",
+    "A-29.011, a. 59 (RQAP employeur, par employé, même plafond)",
+    "A-29.011, a. 54 (aucune cotisation si le revenu de travail de l'année est inférieur à 2 000 $)",
+    "R-5, a. 34, al. 1 (FSS : pourcentage du salaire versé à l'établissement au Québec)",
+    "R-5, a. 34, al. 2, par. a i, i.1, ii, ii.1 et iii (1,65 % / 1,25 % sous 1 M$, formules A + (B × C) et D + (E × C) dans la rampe, 4,26 % au seuil et au-delà)",
+    "R-5, a. 34, al. 3, par. a à e (paramètres A, B, C, D, E de la rampe)",
+    "R-5, a. 33, al. 1 (seuil relatif à la masse salariale totale : 5,5 M$ 2018 ; 6,0 M$ 2019-2020 ; 6,5 M$ 2021 ; 7,0 M$ 2022 ; 7,2 M$ 2023 ; 7,5 M$ 2024 ; 7,8 M$ après 2024)",
+    "R-5, a. 37.6, al. 1 et 2 (prime : moindre du 1/12 mensuel et de C [(A × B) + (D × E)], B = min(revenu familial, 5 000 $), E = excédent sur 5 000 $)",
+    "R-5, a. 37.7, al. 1, par. a à g (bénéficiaires visés : la prime ne frappe pas les personnes couvertes par un régime privé)",
+    "A-29.01, a. 23 (prime annuelle d'au plus 789 $ par personne admissible)",
+    "A-29.01, a. 28.1, al. 1 (modification annuelle des montants au 1er juillet par la Régie)",
+    "D-8.3, a. 3, al. 1 (participation minimale de 1 % de la masse salariale au-dessus du montant réglementaire)",
+    "D-8.3, a. 4, al. 1 (masse salariale calculée selon l'annexe)",
+    "D-8.3, a. 14, al. 1 (cotisation égale à l'insuffisance de dépenses de formation admissibles)",
+    "N-1.1, a. 39.0.2, al. 1 (cotisation CNT : taux réglementaire × rémunération assujettie)",
+    "N-1.1, a. 39.0.1, al. 1 (définitions « employeur assujetti » et « rémunération assujettie »)"
+  ],
+
+  "article_number_discrepancy": {
+    "detail": "Trois écarts entre les paramètres de la spécification de tâche et le texte en vigueur du corpus (asof 20261015) ont été relevés et corrigés dans le module : (1) le seuil supérieur du FSS n'est pas 7,5 M$ mais 7 800 000 $ pour toute année postérieure à 2024 (R-5, a. 33, al. 1, définition « seuil relatif à la masse salariale totale ») — 7,5 M$ était le seuil de 2024 seulement; (2) le montant de la prime d'assurance médicaments n'est pas fixé par l'a. 37.6 de la R-5 au-delà de 710 $ : l'a. 37.6 dit « un montant de 710 $ » (montant de base 2024) et c'est l'a. 23 de la A-29.01 qui plafonne la prime à 789 $ par personne admissible, les montants étant modifiés chaque 1er juillet par la Régie (a. 28.1); (3) l'exemption de revenu familial (19 935 $ / 32 315 $) et le barème 7,82 % / 11,75 % ne figurent littéralement ni dans l'a. 37.6 ni dans l'a. 23 : ce sont les « taux moyens de cotisation » fixés par règlement et publiés à la Gazette officielle. Ils sont encodés comme paramètres du barème (voir modeled_parameters).",
+    "impact": "Aucun sur la structure du calcul : les six assiettes, les deux falaises (2 000 $ et 2 000 000 $) et les trois régimes de plafond sont conformes au texte. Les seuls chiffres substitués sont ceux que la loi délègue au règlement (taux moyens de la prime médicaments) et le montant indexé de la prime (755 $ retenu comme valeur 2026, contre 710 $ de base et 789 $ de plafond légal)."
+  },
+
+  "loopholes_and_errors": [
+    {
+      "id": "d83_two_million_cliff",
+      "type": "falaise/seuil_d_assujettissement",
+      "severity": "critical",
+      "articles": ["D-8.3, a. 3, al. 1", "D-8.3, a. 14, al. 1"],
+      "detail": "Le verbe « excède » de l'a. 3, al. 1 crée une discontinuité pure. À 2 000 000 $ de masse salariale la cotisation est nulle; à 2 000 001 $, avec zéro dépense de formation admissible, elle est de 20 000,01 $. Un dollar de paie supplémentaire déclenche donc 20 000,01 $ de cotisation, soit un taux marginal effectif de 2 000 001 %.",
+      "why": "Le test TestTrainingLevyAtCliff donne 0 $ et TestTrainingLevyAboveCliff donne 20 000,01 $ pour 1 $ d'écart de masse salariale. La cotisation étant calculée sur la masse salariale TOTALE et non sur l'excédent, le seuil n'est pas une franchise mais un interrupteur.",
+      "magnitude": "Falaise de 20 000,01 $; écart de 20 000,00 $ net entre 1 999 999 $ et 2 000 001 $ de masse salariale.",
+      "fix_direction": "Remplacer le seuil d'assujettissement par une franchise : 1 % × max(0, masse salariale − 2 000 000 $). La cotisation deviendrait continue et la pente resterait 1 %."
+    },
+    {
+      "id": "d83_split_employers",
+      "type": "contournement_par_morcellement",
+      "severity": "high",
+      "articles": ["D-8.3, a. 3, al. 1", "D-8.3, a. 4, al. 1"],
+      "detail": "L'obligation est définie « employeur par employeur » et la masse salariale se calcule selon l'annexe. Deux personnes morales du même groupe, chacune à 1 999 999 $ de masse salariale, ne versent aucune cotisation; une seule entité à 3 999 998 $ verserait 39 999,98 $. Aucune règle d'agrégation des employeurs associés n'a été repérée dans les articles lus (aa. 3, 4 et 14); si elle existe, elle se trouve dans l'annexe ou dans un règlement absent du corpus.",
+      "why": "Corollaire direct de la falaise : le gain du morcellement est égal à 1 % de la masse salariale totale du groupe, sans plafond.",
+      "magnitude": "Pour un groupe de 20 M$ de paie réparti en 11 entités sous le seuil : 200 000 $ de cotisation évitée par année.",
+      "fix_direction": "Assiette consolidée par groupe associé (règle d'agrégation explicite à l'a. 3), ou franchise graduée qui rend le morcellement sans objet."
+    },
+    {
+      "id": "fss_quadratic_ramp",
+      "type": "coude_de_taux_marginal",
+      "severity": "high",
+      "articles": ["R-5, a. 34, al. 2, par. a ii et ii.1", "R-5, a. 34, al. 3, par. a à e"],
+      "detail": "Le FSS n'est pas une falaise sur le montant dû : la cotisation est continue à 1 M$ et au seuil. Mais le taux est fonction de la masse salariale TOTALE alors qu'il s'applique à CHAQUE dollar de salaire, ce qui rend la cotisation quadratique dans la rampe. Le taux marginal effectif est A + 2 × B × (P/1 M$), il saute de 1,65 % à 2,03 % dès le franchissement de 1 M$, culmine à 7,25 % juste sous le seuil de 7,8 M$, puis retombe à 4,26 % au-delà.",
+      "why": "TestFssAtThreshold (332 280,00 $) contre un calcul à 7 799 999 $ (332 279,93 $) : continuité du montant, discontinuité de la dérivée. TestFssRampMidPayroll : 4 M$ de paie paie 112 058,82 $, soit un taux moyen de 2,80 % et un taux marginal effectif de 4,34 % (A + 2 B × 4).",
+      "magnitude": "Multiplier la masse salariale par 7,8 (de 1 M$ à 7,8 M$) multiplie le FSS par 20,1 (de 16 500 $ à 332 280 $). Le taux marginal culmine à 7,25 %, soit 1,7 fois le taux de tête affiché.",
+      "fix_direction": "Appliquer le taux à la seule tranche excédentaire (barème progressif par tranche) plutôt qu'à la masse entière : la cotisation devient linéaire par morceaux, le taux marginal est égal au taux affiché et le taux moyen ne dépasse jamais 4,26 %."
+    },
+    {
+      "id": "fss_per_period_and_prior_year_smoothing",
+      "type": "dépendance_à_la_période_de_paie",
+      "severity": "medium",
+      "articles": ["R-5, a. 34.0.0.0.1, al. 1, par. a i et ii"],
+      "detail": "L'a. 34.0.0.0.1 permet à l'employeur de verser la cotisation selon la masse salariale de l'année PRÉCÉDENTE (ou selon la masse salariale annualisée à la fin de la période de déclaration) et d'ajuster plus tard. Le montant effectivement décaissé dans l'année dépend donc de la trajectoire de la paie et non seulement du total annuel.",
+      "why": "Deux employeurs avec la même masse salariale annuelle peuvent verser des FSS différents selon le moment où la paie a crû; l'employeur en forte croissance bénéficie d'un décalage de trésorerie d'un an.",
+      "magnitude": "Non quantifié : le module retient la masse salariale annuelle finale (a. 34, al. 2), ce qui correspond au calcul après ajustement.",
+      "fix_direction": "Modéliser la cotisation provisoire comme une entrée distincte si l'objectif est de reproduire la trésorerie plutôt que la charge annuelle."
+    },
+    {
+      "id": "fss_rate_rounded_to_two_decimals",
+      "type": "arrondi_légal_non_modélisé",
+      "severity": "low",
+      "articles": ["R-5, a. 34, al. 4"],
+      "detail": "L'a. 34, al. 4 impose de tronquer le pourcentage de la rampe à deux décimales (la deuxième augmentée si la troisième dépasse 4). Le module calcule le taux exact, sans cet arrondi. L'écart est d'au plus 0,01 point de pourcentage, soit 780 $ sur une masse de 7,8 M$, mais il transforme la rampe en escalier.",
+      "why": "Quatre décimales sont par ailleurs retenues pour A, B, D et E (al. 4, deuxième phrase), ce que le module ne fait pas non plus.",
+      "magnitude": "Écart maximal 0,01 pp, soit 0,01 % × 7 800 000 $ = 780 $ par année.",
+      "fix_direction": "Ajouter un arrondi à deux décimales sur fss_rate et à quatre sur A, B, D, E; attention, cela crée des sauts de cotisation et rend les assertions fragiles."
+    },
+    {
+      "id": "qpip_two_thousand_cliff",
+      "type": "falaise/seuil_d_assujettissement",
+      "severity": "high",
+      "articles": ["A-29.011, a. 54", "A-29.011, aa. 58 et 59"],
+      "detail": "L'a. 54 exonère totalement de cotisation lorsque le revenu de travail de l'année est inférieur à 2 000 $. À 1 999 $ la cotisation est nulle; à 2 000 $ elle naît d'un coup : 8,60 $ (salarié, 0,43 %), 12,04 $ (employeur, 0,602 %) et 15,28 $ (travailleur autonome, 0,764 %).",
+      "why": "Tests TestQpipBelowThreshold (0 $) et TestQpipAtThreshold (8,60 $) : la RQAP n'a pas d'exemption de base, contrairement au RRQ qui exonère les premiers 3 500 $ progressivement. Le seuil est un interrupteur binaire, non une franchise.",
+      "magnitude": "Falaise de 8,60 $ par personne salariée et de 20,64 $ en incluant la part patronale; taux marginal infini sur le 2 000e dollar.",
+      "fix_direction": "Remplacer le seuil par une franchise : cotisation = taux × max(0, revenu de travail − 2 000 $), ou supprimer le seuil et assumer une cotisation dès le premier dollar."
+    },
+    {
+      "id": "qpip_threshold_not_indexed",
+      "type": "erosion_silencieuse",
+      "severity": "medium",
+      "articles": ["A-29.011, a. 54"],
+      "detail": "Le seuil de 2 000 $ est un montant nominal fixe, sans mécanisme d'indexation, alors que tous les autres paramètres de la paie (MGA, MGAP, maximum assurable, seuil du FSS, seuil de formation) sont indexés. Le nombre de travailleurs sous le seuil diminue donc mécaniquement chaque année.",
+      "why": "Le seuil est nominal alors que le maximum assurable est indexé : sa part relative diminue chaque année (2 000 $ sur 103 000 $ en 2026, soit 1,9 %).",
+      "magnitude": "1,9 % du maximum assurable en 2026, et ce ratio baisse à chaque indexation.",
+      "fix_direction": "Indexer le seuil sur le maximum de revenus assurables, ou l'exprimer en pourcentage de celui-ci."
+    },
+    {
+      "id": "rrq_dead_rate_ladder_1966_2017",
+      "type": "texte_mort",
+      "severity": "medium",
+      "articles": ["R-9, a. 44.1, al. 1 à 3", "R-9, a. 44.2, al. 1, par. a à e", "R-9, a. 44.3, al. 1"],
+      "detail": "Les alinéas 1 à 3 de l'a. 44.1 énumèrent les taux de cotisation de base de chaque année de 1966 à 2017 (3,6 % → 9,9 %, avec +0,15 % par année de 2012 à 2017). Ces taux sont sans effet pour toute année courante mais occupent la majorité du texte de l'article. L'a. 44.2 fait de même pour le palier 1 (0,3 % en 2019, 0,6 % en 2020, 1,0 % en 2021, 1,5 % en 2022, 2,0 % de 2023 à 2041) et l'a. 44.3 fixe le palier 2 (8 % de 2024 à 2041).",
+      "why": "Formellement, un calcul rétroactif pour une année antérieure exigerait de coder les 52 taux annuels; le module utilise plutôt les paramètres indexés de Qc_parameters pour 2023, 2025 et 2026 et ignore les années antérieures.",
+      "magnitude": "52 taux annuels de base, 6 taux de palier 1 et 2 taux de palier 2 dont un seul intervalle est encore actif.",
+      "fix_direction": "Consolider en un seul paramètre « taux de cotisation de base de l'année », publié par Retraite Québec, et reléguer l'échelle historique dans une table de valeurs."
+    },
+    {
+      "id": "rrq_rate_delegated_to_government",
+      "type": "taux_délégué",
+      "severity": "medium",
+      "articles": ["R-9, a. 44.1, al. 3 et 4"],
+      "detail": "Depuis 2018, le taux de base est celui de l'année précédente, sauf si le taux d'équilibre publié par Retraite Québec à la Gazette officielle dépasse de 0,1 % le taux prévu; le gouvernement peut alors hausser de 0,1 %, ou ne rien faire. Le législateur ne fixe donc plus le taux : il fixe une clause d'ajustement conditionnelle à une publication administrative.",
+      "why": "Le taux applicable à une année donnée n'est pas déterminable à partir du seul texte de la loi; il faut consulter la Gazette officielle. Le module lit le taux dans Qc_parameters.",
+      "magnitude": "Variation maximale autorisée de 0,1 point de pourcentage par année (soit environ 71 $ par salarié au MGA).",
+      "fix_direction": "Modéliser la règle conditionnelle (entrée : taux d'équilibre publié) plutôt que le seul taux résultant, afin de rendre la délégation visible."
+    },
+    {
+      "id": "rrq_base_exemption_shared_but_withheld_per_employer",
+      "type": "artefact_de_la_retenue_à_la_source",
+      "severity": "medium",
+      "articles": ["R-9, a. 50, al. 1, par. a", "R-9, a. 53, al. 1, par. a i"],
+      "detail": "L'assiette annuelle du RRQ est calculée sur le salaire total de l'année (tous employeurs confondus), mais la retenue à la source est effectuée par chaque employeur, qui applique chacun sa propre exemption de 3 500 $. Un salarié cumulant deux emplois à temps partiel bénéficie donc de deux exemptions à la source; l'a. 53, al. 1, par. a i corrige ensuite l'assiette du travailleur autonome en fonction des retenues déjà effectuées, mais pas l'exemption salariée.",
+      "why": "Le module partage correctement l'exemption entre salaire et travail autonome (a. 53) mais ne peut pas la partager entre employeurs, faute d'une entrée « nombre d'employeurs ».",
+      "magnitude": "2,70 % (base) + 0,50 % (palier 1) × 3 500 $ = 112,00 $ d'économie par exemption excédentaire, récupérée à la déclaration de revenus.",
+      "fix_direction": "Ajouter une entrée « exemption déjà appliquée par d'autres employeurs » pour distinguer la cotisation à la source de la cotisation annuelle."
+    },
+    {
+      "id": "ramq_premium_marriage_and_income_interaction",
+      "type": "discontinuité_conjugale",
+      "severity": "high",
+      "articles": ["R-5, a. 37.6, al. 1, par. b et al. 2, par. a et d", "A-29.01, a. 23"],
+      "detail": "La prime est due PAR PERSONNE admissible mais calculée sur le REVENU FAMILIAL, et l'exemption saute de 19 935 $ (personne seule) à 32 315 $ (couple). Une personne seule dont le revenu familial est de 32 315 $ paie la prime maximale (le barème donne 1 258,15 $, écrêté à 755 $) alors qu'un couple au même revenu familial ne paie rien. Le mariage déplace donc la prime de 755 $ par personne, soit 1 510 $ pour le couple, sans aucun changement de revenu.",
+      "why": "Tests TestRamqExemptionSingle (prime nulle à 19 935 $), TestRamqCapReached (755 $ à 30 000 $) et TestRamqCoupleExemption (prime nulle à 32 315 $ en couple). Le barème étant écrêté à 755 $, toute personne seule dont le revenu familial dépasse environ 28 033 $ paie le maximum.",
+      "magnitude": "Saut de 755 $ par personne au seuil conjugal de 32 315 $; prime annuelle maximale de 1 510 $ pour un couple à deux revenus modestes.",
+      "fix_direction": "Calculer la prime par personne sur un revenu individuel (ou sur le revenu familial divisé par le nombre d'adultes) et indexer l'exemption sur le maximum assurable plutôt que la fixer par règlement."
+    },
+    {
+      "id": "ramq_premium_due_even_when_not_claimed",
+      "type": "asymétrie_d'information",
+      "severity": "medium",
+      "articles": ["R-5, a. 37.6, al. 1", "A-29.01, a. 23 et 28.1"],
+      "detail": "La prime est due d'office par tout bénéficiaire du régime général, qu'il ait ou non adhéré formellement; l'exonération pour régime privé (a. 37.7, par. a) est une exception à revendiquer. Le montant change chaque 1er juillet par décision de la Régie, sans modification législative.",
+      "why": "Le module traite has_private_drug_plan comme une entrée : le fardeau de la preuve est donc chez le particulier.",
+      "magnitude": "Prime maximale 755 $ par personne et par année, révisée annuellement (710 $ de base légale, 789 $ de plafond à l'a. 23).",
+      "fix_direction": "Inverser la charge : prime nulle par défaut, assujettissement sur déclaration du régime général."
+    },
+    {
+      "id": "six_disjoint_bases_and_ceilings",
+      "type": "complexité_structurelle",
+      "severity": "high",
+      "articles": ["R-9, aa. 44.1 à 53", "A-29.011, aa. 54 à 59", "R-5, aa. 33, 34 et 37.6", "A-29.01, a. 23", "D-8.3, aa. 3 et 14", "N-1.1, a. 39.0.2"],
+      "detail": "Les six prélèvements de paie utilisent huit seuils et six assiettes différentes : exemption de 3 500 $ (RRQ), MGA de 74 600 $, MGAP de 85 000 $, plancher de 2 000 $ (RQAP), maximum assurable de 103 000 $ (RQAP et CNT), seuil inférieur de 1 M$ (FSS), seuil supérieur de 7,8 M$ (FSS) et seuil de 2 M$ (formation). Un seul employé peut donc être soumis à quatre plafonds distincts, et l'employeur à trois assiettes agrégées différentes.",
+      "why": "Le module doit exposer deux portées et vingt-trois variables internes pour reproduire ces interactions; aucune des six lois ne renvoie aux définitions des cinq autres.",
+      "magnitude": "Coût total employeur d'un salarié à 60 000 $ : 18 705,20 $, dont 16 500,00 $ de FSS attribuable à la masse de 1 M$, 36,00 $ de CNT, 1 808,00 $ de RRQ et 361,20 $ de RQAP. Pour la même personne, le total des retenues salariales est de 2 821,00 $.",
+      "fix_direction": "Voir shedding_candidates : un barème unique de cotisations de paie du Québec."
+    }
+  ],
+
+  "modeled_parameters": [
+    {
+      "parameter": "qpp_basic_exemption, qpp_ympe, qpp_yampe, qpp_base_rate, qpp_tier1_rate, qpp_tier2_rate",
+      "value": "3 500 $, 74 600 $, 85 000 $, 5,4 %, 1,0 %, 4,0 %",
+      "status": "2026_indexed",
+      "note": "Lus depuis Qc_parameters.GetTaxParams (a. 750.2 de la I-3 pour l'indexation). Les taux annuels codés en dur aux aa. 44.1 à 44.3 pour 1966-2017 ne sont pas reproduits."
+    },
+    {
+      "parameter": "qpip_max_insurable, qpip_employee_rate, qpip_employer_rate, qpip_self_employed_rate",
+      "value": "103 000 $, 0,430 %, 0,602 %, 0,764 %",
+      "status": "2026_indexed",
+      "note": "Lus depuis Qc_parameters. Les taux sont fixés par règlement de Retraite Québec (a. 6) et non par la loi elle-même."
+    },
+    {
+      "parameter": "qpip_work_income_floor",
+      "value": "2 000 $",
+      "status": "statutory_literal",
+      "note": "A-29.011, a. 54 : exonération totale si le revenu de travail est INFÉRIEUR à 2 000 $. Montant nominal non indexé, codé en dur dans la portée."
+    },
+    {
+      "parameter": "fss_threshold",
+      "value": "7 800 000 $ (2026), échelle 5 500 000 $ à 7 800 000 $ selon l'année",
+      "status": "statutory_literal",
+      "note": "R-5, a. 33, al. 1, définition « seuil relatif à la masse salariale totale ». Codé en dur année par année plutôt que lu de Qc_parameters, qui ne contient pas ce paramètre. La spécification de tâche indiquait 7,5 M$, qui est le seuil de 2024."
+    },
+    {
+      "parameter": "fss_lower_bracket",
+      "value": "1 000 000 $",
+      "status": "statutory_literal",
+      "note": "R-5, a. 34, al. 2, par. a i et i.1 : masse salariale « d'au plus 1 000 000 $ »."
+    },
+    {
+      "parameter": "fss_top_rate",
+      "value": "4,26 %",
+      "status": "statutory_literal",
+      "note": "R-5, a. 34, al. 2, par. a iii, « dans les autres cas ». Non indexé."
+    },
+    {
+      "parameter": "ramq_annual_cap",
+      "value": "755 $ par personne (1 510 $ pour un couple de deux adultes)",
+      "status": "2026_published",
+      "note": "Valeur retenue comme prime 2026. Le texte de l'a. 37.6 porte un montant de base de 710 $ et l'a. 23 de la A-29.01 plafonne à 789 $ par personne admissible; les montants sont modifiés au 1er juillet par la Régie (a. 28.1). Le module traite deux adultes comme deux primes plafonnées séparément."
+    },
+    {
+      "parameter": "ramq_income_exemption",
+      "value": "19 935 $ (personne seule), 32 315 $ (couple)",
+      "status": "regulation_published",
+      "note": "Ne figure pas littéralement à l'a. 37.6 : correspond à la bande nulle du barème des « taux moyens de cotisation » fixés par règlement. Modélisé comme une exemption explicite pour rendre la discontinuité conjugale visible."
+    },
+    {
+      "parameter": "ramq_scale_rates",
+      "value": "7,82 % sur les 5 000 premiers dollars au-dessus de l'exemption, 11,75 % sur l'excédent",
+      "status": "regulation_published",
+      "note": "Représentation du barème C [(A × B) + (D × E)] de l'a. 37.6, al. 1, par. b, avec B = min(revenu familial, 5 000 $) et E = excédent sur 5 000 $ (al. 2, par. b et e). Les lettres A et D sont les taux moyens publiés; le module les fusionne en un barème à deux tranches."
+    },
+    {
+      "parameter": "d83_threshold",
+      "value": "2 000 000 $",
+      "status": "regulation",
+      "note": "D-8.3, a. 3, al. 1 renvoie au « montant fixé par règlement du gouvernement ». Le chiffre de 2 000 000 $ est le montant réglementaire connu; il n'est pas dans le corpus."
+    },
+    {
+      "parameter": "d83_rate",
+      "value": "1 %",
+      "status": "statutory_literal",
+      "note": "D-8.3, a. 3, al. 1, et a. 14, al. 1 (cotisation = participation minimale − dépenses admissibles)."
+    },
+    {
+      "parameter": "cnt_rate",
+      "value": "0,06 %",
+      "status": "regulation",
+      "note": "N-1.1, a. 39.0.2 renvoie au taux fixé par le règlement pris en application du par. 7° de l'a. 29. Le taux de 0,06 % n'est pas dans le corpus."
+    },
+    {
+      "parameter": "cnt_ceiling",
+      "value": "103 000 $ (égal au maximum de revenus assurables de la RQAP)",
+      "status": "2026_indexed",
+      "note": "Lu via params.qpip_max_insurable. Le texte de l'a. 39.0.2 ne fixe pas le plafond; il résulte de la définition de « rémunération assujettie » (a. 39.0.1)."
+    }
+  ],
+
+  "shedding_candidates": [
+    {
+      "target": "Six assiettes et huit seuils répartis sur six lois (R-9, A-29.011, R-5, A-29.01, D-8.3, N-1.1)",
+      "action": "Unifier en un seul « Barème des cotisations de paie du Québec » : une assiette annuelle par personne (le salaire assujetti), un plafond commun (le maximum des gains assurables), un taux salarial unique, un taux patronal unique, et un seul seuil d'assujettissement par employeur. Les spécificités (palier 2 du RRQ, volet formation, volet médicaments) deviennent des lignes du barème plutôt que des lois distinctes.",
+      "rationale": "Les six prélèvements frappent la même matière (la rémunération) avec des bornes incohérentes : 3 500 $ d'exemption au RRQ, 2 000 $ de plancher à la RQAP, aucun plancher au CNT, 103 000 $ de plafond à la RQAP et au CNT, 74 600 $ et 85 000 $ au RRQ, 1 M$ et 7,8 M$ au FSS, 2 M$ à la formation. Une assiette et un plafond uniques supprimeraient quatre des six interactions croisées et rendraient la charge calculable en une seule formule.",
+      "risk": "Perte de la visibilité politique de chaque régime (santé, formation, normes du travail) et de la traçabilité de l'affectation des recettes; le RRQ et la RQAP sont des régimes d'assurance contributifs dont la contrepartie doit rester lisible. À compenser par une ventilation comptable des recettes du barème unique."
+    },
+    {
+      "target": "Échelle annuelle des taux de cotisation de base du RRQ (R-9, a. 44.1, al. 1 à 4: 52 taux de 1966 à 2017, puis clause d'équilibre)",
+      "action": "Remplacer l'énumération historique par un paramètre unique « taux de cotisation de base de l'année », publié par Retraite Québec, accompagné de la clause d'ajustement de l'a. 44.1, al. 4 modélisée comme une entrée (taux d'équilibre publié).",
+      "rationale": "Les taux antérieurs à 2018 sont sans effet pour tout calcul courant, occupent la majorité du texte de l'article et empêchent une formalisation exacte du calcul rétroactif. La clause d'équilibre délègue de toute façon le taux à une publication administrative.",
+      "risk": "Supprime la possibilité de recalculer une cotisation pour une année antérieure sans table de valeurs historiques; à conserver dans un tableau de paramètres datés."
+    },
+    {
+      "target": "Rampe quadratique du FSS (R-5, a. 34, al. 2 et 3, paramètres A, B, C, D, E)",
+      "action": "Remplacer la formule A + (B × C) appliquée à la masse entière par un barème progressif par tranche : taux nuls ou réduits sous 1 M$, taux marginal croissant par tranche jusqu'au seuil, taux de tête au-delà. Le taux affiché devient le taux marginal, et le taux moyen ne dépasse jamais 4,26 %.",
+      "rationale": "La rampe actuelle produit un taux marginal de 7,25 % pour un taux affiché de 4,26 % et un coude de 1,65 % à 2,03 % au premier seuil. Un barème par tranche conserve le même rendement pour une masse salariale médiane tout en éliminant la distorsion au seuil.",
+      "risk": "Redistribution de la charge entre employeurs de tailles différentes; les employeurs juste au-dessus de 1 M$ paieraient davantage à taux marginal égal et les employeurs juste sous le seuil moins. À calibrer sur les recettes actuelles."
+    },
+    {
+      "target": "Falaise de 2 000 000 $ de la cotisation de formation (D-8.3, a. 3, al. 1)",
+      "action": "Remplacer le seuil d'assujettissement (« excède ») par une franchise : 1 % × max(0, masse salariale − 2 000 000 $). Supprimer corrélativement l'exception textuelle qui en fait un interrupteur et ajouter une règle d'agrégation par groupe associé.",
+      "rationale": "La cotisation reste identique au-delà de 2 M$ tout en supprimant une falaise de 20 000,01 $ sur un dollar de paie et le gain du morcellement en entités sous le seuil (1 % de la masse du groupe par année).",
+      "risk": "Coût budgétaire nul pour les employeurs déjà au-dessus du seuil (assiette et taux inchangés) mais perte de recettes si les groupes associés sont consolidés; effet incitatif sur les employeurs sous le seuil, qui cotiseraient désormais sur leur excédent."
+    },
+    {
+      "target": "Falaise de 2 000 $ de la RQAP (A-29.011, a. 54) et absence d'exemption de base",
+      "action": "Aligner la RQAP sur la structure du RRQ : une exemption de base unique et progressive (franchise), partagée par tous les régimes de paie, indexée sur le maximum des gains assurables.",
+      "rationale": "Le régime est le seul des six à exonérer entièrement sous un seuil nominal, ce qui crée une cotisation nulle puis un saut de 8,60 $ par personne. Une franchise unique partagée avec le RRQ supprimerait le saut et l'érosion du seuil non indexé.",
+      "risk": "La RQAP n'a pas d'exemption historique; introduire une franchise réduit les recettes d'environ 0,43 % × 2 000 $ par travailleur à faible revenu, montant à compenser par le taux."
+    },
+    {
+      "target": "Prime du régime général d'assurance médicaments (R-5, a. 37.6; A-29.01, aa. 23 et 28.1)",
+      "action": "Calculer la prime par personne sur un revenu individuel (ou familial divisé par le nombre d'adultes), avec un barème unique indexé sur le maximum des gains assurables et un plafond unique par personne. Remplacer la formule C [(A × B) + (D × E)] par une assiette explicite et un taux unique.",
+      "rationale": "La formule actuelle masque l'exemption dans des « taux moyens » fixés par règlement, ce qui rend la prime invérifiable à partir du seul texte de la loi, et produit un saut de 755 $ par personne au seuil conjugal de 32 315 $.",
+      "risk": "Modifie la répartition de la charge entre personnes seules et couples à revenu égal; les couples à deux adultes couverts verraient leur prime doubler par rapport à un calcul strictement familial."
+    },
+    {
+      "target": "Interaction RRQ / RQAP / CNT sur les plafonds (74 600 $, 85 000 $, 103 000 $)",
+      "action": "Un seul maximum des gains assurables pour les trois régimes, avec le palier 2 du RRQ exprimé comme une tranche supplémentaire de ce maximum plutôt que comme un second plafond autonome.",
+      "rationale": "Trois plafonds pour la même personne créent trois points d'arrêt différents sur la même fiche de paie et empêchent un calcul en une passe. Les écarts (74 600 $ / 85 000 $ / 103 000 $) ne correspondent à aucune différence de risque assuré.",
+      "risk": "Le palier 2 finance une prestation additionnelle du RRQ dont l'assiette ne peut pas dépasser le maximum assurable de la RQAP; la fusion exigerait de revoir le taux du palier 2 à la hausse ou la prestation à la baisse."
+    }
+  ],
+
+  "key_numbers": {
+    "employee_qpp_max_2026": "$2,483.20 (1 919,70 $ de base + 355,50 $ de palier 1 + 208,00 $ de palier 2)",
+    "employee_qpip_max_2026": "$442.90 (0,43 % × 103 000 $)",
+    "employer_qpip_max_2026": "$620.06 (0,602 % × 103 000 $)",
+    "ramq_premium_max_2026": "$755.00 par personne, 1 510 $ pour deux adultes",
+    "fss_at_1M": "$16,500.00 (1,65 %)",
+    "fss_at_4M": "$112,058.82 (taux 2,8015 %, marginal effectif 4,34 %)",
+    "fss_at_threshold_7_8M": "$332,280.00 (4,26 %, marginal effectif 7,25 % juste sous le seuil)",
+    "d83_cliff": "0 $ à 2 000 000 $, 20 000,01 $ à 2 000 001 $",
+    "qpip_cliff": "0 $ à 1 999 $, 8,60 $ salarié / 12,04 $ employeur / 15,28 $ autonome à 2 000 $",
+    "total_employee_contrib_at_60k": "$2,821.00",
+    "total_employer_cost_at_60k_with_1M_payroll": "$18,705.20"
+  }
+}

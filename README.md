@@ -63,6 +63,63 @@ Two interactive white-paper HTML tools let you inspect every article and cross-l
 * **[results/tax_explorer.html](results/tax_explorer.html)** ([tools/gen_tax_explorer.py](tools/gen_tax_explorer.py)): 2,325 full French articles, 232-row division table covering all 8,778 articles, all external citations with plain law names, 99 faults, 634+636 held-apart repealed refs, and 3,121 L2 `$`/`%` rules with exact French quotes.
 * **[results/tax_graph.html](results/tax_graph.html)** ([tools/gen_tax_graph.py](tools/gen_tax_graph.py)): zoomable article-to-article citation graph (all 2,822 cross-statute citations + 634 held-apart repealed refs); filter by external law, direction, or `I-3` article, and click any edge to read the exact French citing sentence.
 
+## Executable Fiscal Formalization in Catala 1.3.2 (`catala/`)
+
+Lean proves what the text says about itself. It cannot tell you what the text *pays*. [catala/](catala/) does: **74
+measured Quebec fiscal statutes and regulations** formalized in **Catala 1.3.2** — the law-specific language whose
+compiler is validated against the *Code civil* — **11 modules**, **204/204 tests passing**, compiled to Python and then
+actually executed.
+
+![Quebec Fiscal Law Formalized in Catala 1.3.2](docs/figures/catala_fiscal_audit.png)
+
+* **6/6 statutory boundary defects machine-proved at runtime.** Six breakpoints in four legal texts where the literal
+  wording leaves the value undefined, and Catala's default logic says so itself: `NoValue` at `$5,000,000`
+  (`L-0.1, r. 2, a. 4`) and at `3 months` (`V-6.1, a. 217`); `Conflict` at `$50k`/`$100k` (`T-11.011, a. 9`) and at
+  `60`/`120 months` (`N-1.1, a. 82`). The repaired twins run **0 errors over 4,000 probes**.
+* **79 verified findings** across **13,771 live articles** and **1,187,894 live words**: a **90.7 %** welfare wall
+  (`A-13.1.1`, `$2,400–$12,000`, peak 92.11 %), a **2,000,004 %** training cliff (`D-8.3`, `$2,000,000 → $2,000,001`
+  costs `$20,000.01`), an **860 %** parental-insurance notch (`A-29.011, aa. 58-60`), a **53 %** passive-income grind
+  inside a CCPC (`I-3, a. 771.2.1.8`), and a `$50M` Montreal tower paying **$0** instead of **$2,694,611** in transfer
+  duty as a share deal (`D-15.1`).
+* **40 non-overlapping shedding proposals**: **332 live articles**, **29,458 words** and **30 whole regulations**
+  removable — **2.41 %** of the measured corpus, with no article counted twice.
+* **Reform is simulated, not assumed, and calibrated revenue-neutral.** Baseline vs. `Qc_reformed` over **10,456
+  evaluations**, held to a **30/30 assertion audit** that government revenue does not fall on either side: the
+  household side collects **+$166.73 per weighted taxpayer-year** (**+$1.12B/year** over 6.7M assumed returns) and the
+  business side **+$2,443,341**, including the `D-15.1` share-deal closure. The reform closes the 860 % notch, drops
+  the welfare wall from **90.7 %** to **39.4 %**, removes the childcare step entirely and caps the peak sustained
+  household METR at **73.38 %** (was 95.05 %).
+* **What it still costs, stated plainly.** Revenue neutrality is not painlessness. The single-parent archetype loses
+  **−$4,276.95** a year in `$20k–$40k` and **−$3,292.35** in `$40k–$60k`, almost all of it the merged refundable
+  credit's capped work bonus (**+$4,407.05** of revenue in that band); middle-income seniors are close to square
+  (**−$36.37** in `$40k–$60k`, worst band **−$482.02**); and the recurring business sweeps alone are negative
+  (**−$251,270**), so the **+$2,443,341** business headline rests on closing the `D-15.1` share deal. The CCPC hours
+  test is the hard one: neutralising that sweep alone would need a uniform rate near **8.36 %**, above the statutory
+  **3.2 %**, which would cancel the small-business relief. [docs/CATALA.md](docs/CATALA.md) carries the arithmetic.
+* **Broad, measured corpus:** 22 statutes + 52 regulations, **13,771 live articles**, **5,060 repealed articles** and
+  **1,187,894 live words** over the RLRQ chapters `I-3`, `T-0.1`, `I-1`, `I-2`, `T-1`, `T-4`, `R-9`, `A-29.011`, `R-5`,
+  `A-29.01`, `D-8.3`, `N-1.1`, `D-15.1`, `I-0.4`, `F-2.1`, `A-13.1.1`, `A-3.001`, `A-25`, `D-2`, `A-6.002`,
+  `L-0.1, r. 2`, `T-11.011` and `V-6.1`.
+
+Two dedicated loophole visualizations sit beside the audit: the six-panel archival figure
+**[docs/figures/catala_loopholes.png](docs/figures/catala_loopholes.png)** ([tools/gen_loophole_viz.py](tools/gen_loophole_viz.py))
+— welfare wall, QPIP notch, childcare ladder, solidarity lease, asset trap and the `D-15.1` share deal, each baseline
+against reformed — and the same defects in **[results/catala_explorer.html](results/catala_explorer.html)**, whose
+Overview tab now carries the revenue-neutral ledger line by line.
+
+Full white paper: **[docs/CATALA.md](docs/CATALA.md)**. Browse every module, finding, French quotation and simulation
+curve in **[results/catala_explorer.html](results/catala_explorer.html)**. Raw data:
+[data/catala_findings.jsonl](data/catala_findings.jsonl) (79 findings with verbatim French quotes),
+[data/catala_shedding.json](data/catala_shedding.json) (corpus coverage + 40 proposals),
+[data/catala_sim_results.json](data/catala_sim_results.json) (fault proofs, curves, distributional tables).
+
+```
+cd catala && ../tools/clerk test && ../tools/clerk build   # 204/204 tests, Python backend
+python3 tools/aggregate_catala_findings.py                 # findings + shedding proposals
+python3 tools/catala_sim_audit.py                          # 10,456 evaluations, 30/30 assertions
+python3 tools/gen_catala_explorer.py                       # results/catala_explorer.html + the audit figure
+```
+
 ## Status
 
 Phases 1 to 3 are built: the structure and references of every statute and every regulation, and the enabling

@@ -1,0 +1,409 @@
+{
+  "module": {
+    "name": "I3_personal_tax",
+    "path": "catala/src/i3_personal_tax.catala_en",
+    "tests": "catala/tests/test_i3_personal_tax.catala_en",
+    "language": "Catala 1.3.2 (.catala_en)",
+    "chapter": "I-3",
+    "chapter_title": "Loi sur les impôts (RLRQ, c. I-3), livre V — Impôt sur le revenu des particuliers",
+    "tax_year_modelled": 2026,
+    "parameters_source": "Qc_parameters.GetTaxParams",
+    "parameters_2026": {
+      "bracket_thresholds": [
+        "$54,345",
+        "$108,680",
+        "$132,245"
+      ],
+      "rates": [
+        "14%",
+        "19%",
+        "24%",
+        "25.75%"
+      ],
+      "basic_personal_amount": "$18,952",
+      "non_refundable_credit_rate": "14%",
+      "amt_rate": "19%",
+      "amt_exemption": "$175,000",
+      "senior_amounts": {
+        "living_alone": "$1,707",
+        "parent_of_student": "$2,107",
+        "pension_cap": "$2,782",
+        "age_65_plus": "$3,132"
+      },
+      "senior_family_income_threshold": "$33,755",
+      "senior_clawback_rate": "18.75%",
+      "charitable_tiers": [
+        "20% on first $200",
+        "24% regular",
+        "25.75% above top bracket"
+      ],
+      "medical_rate": "20%",
+      "medical_threshold": "3% of combined income",
+      "eligible_dividend_gross_up": "38%",
+      "eligible_dividend_credit": "11.7% of grossed-up",
+      "ordinary_dividend_gross_up": "15%",
+      "ordinary_dividend_credit": "3.42% of grossed-up"
+    },
+    "verification": {
+      "command": "cd catala && ../tools/clerk test --build-dir=_build_i3_personal tests/test_i3_personal_tax.catala_en",
+      "tests_total": 25,
+      "tests_passed": 25,
+      "ratio": "100%",
+      "errors": 0
+    }
+  },
+  "statutes": [
+    {
+      "chapter": "I-3",
+      "article": "750",
+      "role": "Four-bracket progressive tax (14%, 19%, 24%, 25.75%) on taxable income",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "750.1",
+      "role": "14% conversion rate for non-refundable deductions (par. b, 2023 and later)",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "750.2",
+      "role": "Annual indexation formula (A / B) - 1 and list of amounts to index",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "752.0.0.1",
+      "role": "Basic personal amount ($18,952 in 2026) x 14%",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "752.0.1",
+      "role": "Dependant amounts ($3,537 per session, $5,154 per dependant); par. a-c, e, g-j repealed",
+      "modelled": false
+    },
+    {
+      "chapter": "I-3",
+      "article": "752.0.7.1",
+      "role": "Definition of family income: excess over $33,755 of the couple's combined income",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "752.0.7.4",
+      "role": "Living-alone ($1,707), pension ($2,782 capped at 125% of pension income) and age-65 ($3,132) amounts less 18.75% of family income",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "752.0.10.6",
+      "role": "Charitable donations: 20% up to $200, 25.75% above the top bracket, 24% in between",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "752.0.11",
+      "role": "Medical expenses: 20% x (expenses - 3% of combined income)",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "752.0.14",
+      "role": "Severe and prolonged disability amount ($3,307)",
+      "modelled": false
+    },
+    {
+      "chapter": "I-3",
+      "article": "767",
+      "role": "Dividend tax credit: 3,933/15 on the ordinary gross-up and 16,146/38 on the eligible gross-up",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "776.41.5",
+      "role": "Transfer of the spouse's unused non-refundable deductions (the effective 'spouse amount')",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "776.42",
+      "role": "Alternative minimum tax floor: tax payable is the excess of the minimum tax over the 772.2-772.13.3 amounts",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "776.46",
+      "role": "AMT formula A x (B - C) - D at 19%, with a $175,000 exemption and 100% capital gains inclusion",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "776.51",
+      "role": "Definition of adjusted taxable income (titre IV rules)",
+      "modelled": true
+    },
+    {
+      "chapter": "I-3",
+      "article": "776.65",
+      "role": "Basic minimum tax deduction: 1/2 of most credits, 1/2 of medical, 4/5 of charitable donations",
+      "modelled": true
+    }
+  ],
+  "scopes": [
+    {
+      "name": "PersonalIncomeTax",
+      "kind": "public",
+      "inputs": [
+        "tax_year",
+        "taxable_income",
+        "filing_status",
+        "spouse_income",
+        "age",
+        "eligible_pension_income",
+        "lives_alone",
+        "eligible_dividends_actual",
+        "ordinary_dividends_actual",
+        "capital_gains_actual",
+        "charitable_donations",
+        "medical_expenses"
+      ],
+      "outputs": [
+        "gross_tax",
+        "non_refundable_credits",
+        "dividend_tax_credit",
+        "basic_income_tax",
+        "alt_min_tax",
+        "net_personal_tax",
+        "marginal_rate"
+      ],
+      "notes": "Articles 750, 752.0.0.1, 752.0.7.1, 752.0.7.4, 752.0.10.6, 752.0.11, 767, 776.41.5, 776.42-776.65. Default logic (label/exception) encodes the marginal-rate schedule. Money.positive implements the implicit zero floor that the statute never states."
+    },
+    {
+      "name": "PersonalTaxReformed",
+      "kind": "public (diagnostic)",
+      "inputs": [
+        "tax_year",
+        "taxable_income",
+        "filing_status",
+        "spouse_income",
+        "age",
+        "eligible_pension_income",
+        "lives_alone",
+        "eligible_dividends_actual",
+        "ordinary_dividends_actual",
+        "capital_gains_actual",
+        "charitable_donations",
+        "medical_expenses"
+      ],
+      "outputs": [
+        "baseline_tax",
+        "reformed_basic_personal_amount",
+        "reformed_tax",
+        "tax_delta"
+      ],
+      "notes": "Consolidates the three 752.0.7.4 amounts ($1,707 + $2,782 + $3,132 = $7,621) into an expanded basic personal amount for filers aged 65 and over and abolishes the 18.75% family-income clawback; replaces the 20% first charitable tier with the 24%/25.75% schedule from the first dollar; codifies a single indexation vintage (2023) so that amounts already indexed under 750.2 are never re-indexed."
+    }
+  ],
+  "loopholes_and_errors": [
+    {
+      "id": "I3-750.2-MILLESIME",
+      "chapter": "I-3",
+      "article": "750.2, al. 1 and al. 4 (par. a and b)",
+      "severity": "high",
+      "category": "indexation / internal inconsistency",
+      "french_quote": "Les montants auxquels le premier alinéa fait référence sont les suivants: a) les montants de 49 275 $, de 98 540 $ et de 119 910 $, partout où ils sont mentionnés à l'article 750; b) le montant de 14 890 $ mentionné à l'article 752.0.0.1.",
+      "issue": "One and the same list of amounts to be indexed 'for a taxation year after 2017' mixes two vintages: the bracket figures of paragraph a (49,275 / 98,540 / 119,910) are the amounts in force for 2023, whereas the basic personal amount of paragraph b (14,890, which grows to exactly 17,183 by 2023 under the same indexation chain) is the 2017 amount. Applied literally, the article requires indexing the 2023 bracket thresholds from 2018 onwards, i.e. compounding a chain (about 1.1540) that is already embedded in the printed figures.",
+      "quantitative_effect": "The 2023 first threshold implied by the literal reading is 49,275 x 1.1540 = 56,865, i.e. $7,590 above the published 49,275; at the 14% rate that is $1,062 of tax understated per taxpayer in the first bracket, and the error compounds with each additional year of indexation. Symmetrically, a reader who treats the printed brackets as 2017 amounts and the 14,890 as a 2023 amount overstates every threshold by 15.4%.",
+      "proposed_fix": "Replace both paragraphs with a single base-year statement ('the base amounts are those in force for the 2023 taxation year') and index only from that base, or delete al. 4 and refer directly to the annual amounts published by the Minister, so that no amount already indexed can be indexed a second time."
+    },
+    {
+      "id": "I3-752.0.10.6-CROSSREF",
+      "chapter": "I-3",
+      "article": "752.0.10.6, al. 1, par. e, sous-par. ii, sub 2",
+      "severity": "high",
+      "category": "defective cross-reference",
+      "french_quote": "25,75 % du moins élevé des montants suivants: [...] 2° l'excédent du revenu imposable du particulier pour l'année sur le montant visé au paragraphe d de l'article 750 relativement à l'année;",
+      "issue": "Paragraph d of article 750 contains no dollar amount: it sets a 25.75% rate on the excess of taxable income over the third threshold. The cap on the 25.75% charitable band is therefore undefined; the only amount in paragraph d is the third threshold referenced by the words 'l'excédent sur 119 910 $'.",
+      "quantitative_effect": "For a filer with $150,000 of taxable income and $2,000 of donations, the correct credit (cap = $17,755 of excess income) is $40 + 25.75% x $1,800 = $503.50, whereas reading the cap as nil gives $40 + 24% x $1,800 = $472.00: $31.50 of credit lost, and the gap widens without limit as donations grow ($463.50 of credit at stake for a $20,000 gift).",
+      "proposed_fix": "Replace 'le montant visé au paragraphe d de l'article 750' with 'l'excédent visé au paragraphe d du premier alinéa de l'article 750', i.e. the third indexed threshold."
+    },
+    {
+      "id": "I3-752.0.10.0.3-NEGATIVE",
+      "chapter": "I-3",
+      "article": "752.0.10.0.3, al. 1 and al. 2",
+      "severity": "high",
+      "category": "unfloored subtraction (silent negative deduction)",
+      "french_quote": "un montant déterminé selon la formule suivante: (A × B) − (0,07 × C). [...] la lettre C représente l'excédent du revenu du particulier pour l'année sur 56 500 $.",
+      "issue": "The work-income credit for filers aged 65 or over subtracts 7% of all income above $56,500 with no zero floor and no cap. Because A x B is capped at 14% x $12,500 = $1,750, the formula becomes negative as soon as income exceeds about $81,500, turning a tax credit into an addition to tax. No provision deems a negative amount to be nil, unlike comparable federal drafting.",
+      "quantitative_effect": "At $300,000 of income: C = $243,500, 0.07 x C = $17,045, and (A x B) - (0.07 x C) = $1,750 - $17,045 = -$15,295, i.e. a $15,295 increase in tax presented as a deduction. The formula turns negative for any income above $81,500 and is unbounded beyond that.",
+      "proposed_fix": "Add a closing paragraph: 'If the amount determined under the first paragraph is negative, it is deemed to be zero', and cap C at the level at which the deduction reaches zero."
+    },
+    {
+      "id": "I3-752.0.7.4-NO-FLOOR",
+      "chapter": "I-3",
+      "article": "752.0.7.4, al. 1",
+      "severity": "medium",
+      "category": "unfloored subtraction (silent negative deduction)",
+      "french_quote": "un montant égal au montant obtenu en multipliant le pourcentage déterminé à l'article 750.1 pour l'année par l'excédent, sur 18,75% de son revenu familial pour l'année, de l'ensemble des montants suivants:",
+      "issue": "The deduction is the 'excess' of the three senior amounts over 18.75% of family income. Article 752.0.7.4 never states that the excess is deemed nil when the reduction exceeds the amounts, and the Act defines no general floor for 'excédent'. Combined with 752.0.7.1 (which already nets $33,755 out of family income), the base on which the 18.75% applies is not the same as the medical-expense base in 752.0.11.",
+      "quantitative_effect": "For a 66-year-old living alone with $75,000 of income and no pension income the amounts total $4,839 while 18.75% x ($75,000 - $33,755) = $7,733.44; the difference is -$2,894.44 and, at 14%, a $405.22 addition to tax. The modelled and adjudicated reading (zero floor) is verified by the test TestSeniorClawbackWipesOutCredit.",
+      "proposed_fix": "Insert 'si ce montant est négatif, il est réputé nul' at the end of the first paragraph, and use a single definition of family income for 752.0.7.4, 752.0.10.6 and 752.0.11."
+    },
+    {
+      "id": "I3-752.0.7.4-NO-ALLOCATION",
+      "chapter": "I-3",
+      "article": "752.0.7.4 (al. 1, par. a and b; the article has only three paragraphs)",
+      "severity": "high",
+      "category": "allocation gap between spouses / double claim, and literal exclusion of the spouse from the living-alone condition",
+      "french_quote": "l'excédent, sur 18,75% de son revenu familial pour l'année, de l'ensemble des montants suivants: a) à l'égard du particulier: i) 1 707 $, s'il [...] habite ordinairement, pendant toute l'année [...], un établissement domestique autonome qu'il maintient et dans lequel aucune personne, autre que lui, qu'une personne âgée de moins de 18 ans ou qu'une personne dont il est le père, la mère [...] n'habite pendant l'année; [...] b) à l'égard du conjoint admissible du particulier pour l'année: i) 1 707 $, si les conditions suivantes sont remplies: [...] 2° ce conjoint admissible habite ordinairement, pendant toute l'année, un établissement domestique autonome qu'il maintient [...]",
+      "issue": "The article aggregates, in a single computation performed by 'un particulier', the amounts of paragraph a (for the filer) and of paragraph b (for the same filer's spouse) and reduces the sum by 18.75% of family income, but it contains no allocation rule: no provision says that only one of the two spouses may claim it, nor that the deduction must be split between them, in contrast with 776.41.5 which contains explicit anti-double-dip paragraphs. Symmetrically, the living-alone condition of paragraph a, sub-paragraph i, 2 excludes any person other than the filer, a minor or a parent who is a student, so a filer's own spouse literally defeats the condition.",
+      "quantitative_effect": "Two spouses aged 65 and over, both with pension income, living alone with $40,000 of family income: the amounts reach 2 x ($1,707 + $2,782 + $3,132) = $15,242, less 18.75% x ($40,000 - $33,755) = $1,170.94, giving a credit of 14% x $14,071.06 = $1,969.95. Since nothing forbids the second spouse from computing the very same amount, the statute allows a duplicate claim of $1,969.95; read literally on the cohabitation condition, it instead denies each spouse the $1,707 living-alone amount, i.e. $477.96 of credit ($238.98 per spouse) that a couple living alone cannot claim while two unmarried neighbours can.",
+      "proposed_fix": "State that the deduction is granted to one spouse only, designate the claiming spouse (or provide for a 50/50 split), and add 'other than the filer's spouse' to the list of persons whose presence does not defeat the living-alone condition."
+    },
+    {
+      "id": "I3-752.0.11-RATE-ARBITRAGE",
+      "chapter": "I-3",
+      "article": "752.0.11, al. 2 (par. a and c) with 752.0.7.1",
+      "severity": "medium",
+      "category": "inconsistent base and rate across credits in the same chapter",
+      "french_quote": "a) la lettre A représente un taux de 20%; [...] c) la lettre C représente 3 % de l'ensemble du revenu du particulier pour l'année et du revenu, pour l'année, de la personne qui est son conjoint admissible pour l'année au sens des articles 776.41.1 à 776.41.4;",
+      "issue": "Medical expenses are converted at 20% while every other non-refundable deduction is converted at 14% (750.1) and charitable donations at 24%/25.75%: three different conversion rates in the same chapter. The 3% threshold is computed on the couple's combined income before the $33,755 exclusion, whereas 752.0.7.1 defines family income net of that exclusion, so the same expression ('revenu familial' vs 'ensemble du revenu') yields two different poverty thresholds in the same chapter.",
+      "quantitative_effect": "For a couple with $100,000 of combined income and $3,000 of medical expenses the credit is nil (3% x $100,000 = $3,000), whereas applying the 752.0.7.1 base would allow $1,012.65 of expenses and $202.53 of credit. The 20% rate also makes every medical dollar worth 1.43 times every basic personal dollar, at equal cost to the Treasury.",
+      "proposed_fix": "Use the 14% rate of article 750.1 for 752.0.11 and apply the same family-income definition as 752.0.7.1, or keep 20% but state expressly that it is a 'super credit' whose base is the combined income without the $33,755 exclusion."
+    },
+    {
+      "id": "I3-767-RATIO-FRACTIONS",
+      "chapter": "I-3",
+      "article": "767, al. 1, par. a and b",
+      "severity": "medium",
+      "category": "drafting / misreadable rate",
+      "french_quote": "a) le montant obtenu en multipliant le montant qu'il doit inclure dans le calcul de son revenu pour l'année en vertu du paragraphe a du deuxième alinéa de l'article 497 par la fraction suivante: [...] 3,933/15, lorsqu'il s'agit d'une année d'imposition postérieure à l'année d'imposition 2021; b) [...] 16,146/38, lorsqu'il s'agit d'une année d'imposition postérieure à l'année d'imposition 2019.",
+      "issue": "The dividend tax credit is expressed as fractions whose numerators and denominators are themselves percentages of the gross-up, giving printed rates of 26.22% and 42.49% that apply to the gross-up amount rather than to taxable income. Nothing in the section states that the fractions only make sense when applied to the 15% and 38% gross-ups, and the spent 2018-2020 transitional fractions (7.2848/16, 6.3825/15, 5.4855/15, 4.6115/15, 16.3668/38, 16.2564/38) remain in the text.",
+      "quantitative_effect": "Read as rates on the dividend itself, the printed fractions over-credit by a factor of 2.63 and 6.67: $10,000 of eligible dividends would generate $4,248.95 of credit instead of the correct 11.7% x $13,800 = $1,614.60 (over-credit $2,634.35), and $10,000 of ordinary dividends $2,622.00 instead of 3.42% x $11,500 = $393.30 (over-credit $2,228.70). Both over-credits are verified against the model outputs of tests TestEligibleAndOrdinaryDividends and TestNonEligibleDividendOnly.",
+      "proposed_fix": "State the credit directly as a percentage of the grossed-up dividend ('11.7% of the amount included under paragraph b of the second paragraph of article 497' and '3.42%' for ordinary dividends) and remove the 2018-2020 fractions into a transitional provision."
+    },
+    {
+      "id": "I3-776.46-EXEMPTION-NOT-INDEXED",
+      "chapter": "I-3",
+      "article": "776.46, al. 2, par. c, sub i",
+      "severity": "medium",
+      "category": "indexation omission / bracket creep",
+      "french_quote": "c) la lettre C représente: i) dans le cas d'un particulier, autre qu'une fiducie, ou d'une fiducie admissible pour personne handicapée au sens du premier alinéa de l'article 768.2, 175 000 $;",
+      "issue": "The $175,000 AMT exemption is a fixed amount and does not appear in the exhaustive list of amounts to be indexed in the fourth paragraph of article 750.2 (which enumerates only the 750, 752.0.1, 752.0.7.1, 752.0.7.4, 752.0.10.0.3, 752.0.10.0.5, 752.0.10.0.7, 752.0.14 and 776.41.14 amounts). Every bracket threshold rises with indexation while the AMT floor does not, so the minimum tax captures a growing share of ordinary middle-class income.",
+      "quantitative_effect": "At a 2.05% annual factor the exemption is worth only $142,850 in 2026 dollars by 2036 (a 18.4% real erosion); each 2% of nominal income growth also pushes about $3,500 of income into the 19% AMT base, i.e. about $665 of additional minimum tax per affected filer per year.",
+      "proposed_fix": "Add the $175,000 amount of paragraph c of the second paragraph of article 776.46 to the list in the fourth paragraph of article 750.2."
+    },
+    {
+      "id": "I3-776.46-766.3.2-DUPLICATION",
+      "chapter": "I-3",
+      "article": "776.46, al. 1 with 776.42",
+      "severity": "medium",
+      "category": "double counting / articulation of two tests",
+      "french_quote": "L'impôt minimum applicable à un particulier pour une année d'imposition est égal à l'ensemble du montant que le particulier doit ajouter à son impôt à payer pour l'année en vertu de la présente partie conformément à l'article 766.3.2 et du montant déterminé selon la formule suivante: A × (B - C) - D.",
+      "issue": "The minimum tax defined by article 776.46 already includes the retroactive-benefit add-back of article 766.3.2. Article 776.42 then compares 'the tax otherwise payable computed under book V' - which already contains that same 766.3.2 addition - with the minimum tax, so the 766.3.2 amount is counted on both sides of the comparison. Article 776.42 also gives no rule for a negative excess nor for a filer whose tax otherwise payable is nil.",
+      "quantitative_effect": "For a filer receiving a retroactive workers' compensation benefit of $40,000, article 766.3.2 adds roughly $9,000 of tax to book V; that amount is counted a second time inside the minimum tax, so the AMT floor applies to a base inflated by about $9,000 and can bite for a taxpayer whose regular tax already exceeds the true minimum tax by an amount up to the 766.3.2 addition.",
+      "proposed_fix": "Exclude the amount added under article 766.3.2 from the formula of article 776.46 (or from the comparator in 776.42), and add a closing paragraph deeming a negative excess to be nil."
+    },
+    {
+      "id": "I3-752.0.1-DEAD-PARAGRAPH",
+      "chapter": "I-3",
+      "article": "752.0.1, al. 1 (par. a-c, e, g-j repealed; par. d)",
+      "severity": "low",
+      "category": "obsolete / near-empty provision",
+      "french_quote": "d) pour chaque personne qui est âgée de moins de 18 ans tout au long de l'année et qui est un enfant du particulier si, d'une part, pendant l'année, elle est à la charge du particulier [...] 3 537 $ à l'égard de chaque session complétée, sans excéder deux, commencée dans l'année et durant laquelle cette personne poursuivait à plein temps des études dans un établissement d'enseignement désigné [...]",
+      "issue": "Paragraph d grants $3,537 per completed study session to the parent of a child who is under 18 for the whole year and enrolled full time in a designated post-secondary programme. The intersection is close to empty (a child under 18 in a full-time post-secondary programme), and claiming it requires session-by-session evidence plus an attestation from the institution. Eight of the twelve paragraphs of article 752.0.1 are repealed, so the section survives only as a shell.",
+      "quantitative_effect": "Maximum credit $990.36 (14% x $3,537 x 2 sessions), against an attestation cost per claim (institutional certificate, session-by-session tracking) that plausibly exceeds the credit itself; the repealed paragraphs also impose a reading cost on every filer.",
+      "proposed_fix": "Repeal paragraph d and transfer its policy intent to the education credit of articles 752.0.18.10 to 752.0.18.15, which already covers tuition, then renumber article 752.0.1 to a single dependant amount."
+    },
+    {
+      "id": "I3-AMT-100PCT-CAPITAL-GAINS",
+      "chapter": "I-3",
+      "article": "776.42, 776.46 and 776.51-776.64",
+      "severity": "high",
+      "category": "base-broadening / threshold cliff",
+      "french_quote": "lorsque le montant qui représente l'impôt autrement à payer d'un particulier pour une année d'imposition calculé en vertu du livre V, est inférieur à l'excédent de l'impôt minimum applicable au particulier pour l'année, calculé en vertu de l'article 776.46, sur l'ensemble des montants visés aux articles 772.2 à 772.13.3, l'impôt à payer [...] est égal à cet excédent.",
+      "issue": "Adjusted taxable income includes 100% of capital gains while the ordinary tax base includes only 50%, so the minimum tax is effectively a 9.5% surtax on the excluded half of realised gains once adjusted income exceeds $175,000. The threshold is a hard cliff with no phase-in, and the dividend tax credit is not recoverable against it.",
+      "quantitative_effect": "Verified by the test TestAmtTriggeredByCapitalGains: an individual with $60,000 of taxable income and $800,000 of realised gains owes $6,029.47 under article 750 but $52,823.36 after article 776.42, i.e. the AMT multiplies the tax by 8.8x and captures $46,793.89 of the $400,000 grossed-up gain base; one dollar of extra income at the threshold makes the whole 19% AMT floor applicable at once.",
+      "proposed_fix": "Phase the AMT in over a band (as several provinces do) instead of applying it as a cliff, index the $175,000 exemption, and allow the dividend tax credit, at least partially, against the minimum tax."
+    },
+    {
+      "id": "I3-750.2-ROUNDING-SILENCE",
+      "chapter": "I-3",
+      "article": "750.2, al. 3",
+      "severity": "low",
+      "category": "drafting / missing round-off rule",
+      "french_quote": "Si le facteur déterminé selon la formule prévue au premier alinéa a plus de quatre décimales, seules les quatre premières sont retenues et la quatrième est augmentée d'une unité si la cinquième est supérieure au chiffre 4.",
+      "issue": "The round-off rule covers only the indexation factor, not the indexed dollar amounts themselves. The Act nowhere states how the products (thresholds, basic personal amount, senior amounts) are rounded, so the same factor can produce $54,344.52 or $54,345 for a threshold, and the amount printed in the statute and the amount used by the administration may differ.",
+      "quantitative_effect": "One dollar of threshold difference moves $1 of income between the 14% and 19% bands (5 cents of tax) but, at an exact boundary, changes the marginal rate reported to the taxpayer and the amount of every downstream credit computed on an amount truncated differently; the effect is bounded by about $0.26 per boundary per return and by the truncation of the 18.75% and 3% clawback bases.",
+      "proposed_fix": "Add: 'Each amount obtained by applying the factor is rounded to the nearest dollar, the half-dollar being rounded up.'"
+    }
+  ],
+  "shedding_candidates": [
+    {
+      "id": "SHED-776.41.14-STUDENT-TRANSFER",
+      "chapter": "I-3",
+      "articles": [
+        "776.41.14",
+        "752.0.2.1",
+        "776.41.12"
+      ],
+      "words_or_clauses": "Formula A - B - C over three paragraphs and two sub-paragraphs, plus a third paragraph that rewrites paragraph a of the second paragraph for students turning 18 during the year (interpolation over the number of months following the birthday), plus a fourth paragraph of two filing conditions.",
+      "rationale": "The credit is a per-session computation ($12,638 for two sessions, $12,638 - $3,537 for one) that depends on the student's own tax, on amounts deducted under 752.0.0.4 to 752.0.0.6 and on monthly proration for 18-year-olds. It duplicates the tuition credit of 752.0.18.10 and requires the parent and the student to file jointly-supported forms.",
+      "fiscal_effect": "The maximum transferable amount is 14% x $12,638 = $1,769.32 per student. Replacing the per-session formula with a single flat amount of $12,638 transferred at 14% (the current maximum) would keep the maximum benefit identical, remove the 18-month interpolation and the A - B - C computation, and cost nothing at the cap while removing an entire class of proration disputes."
+    },
+    {
+      "id": "SHED-752.0.7.4-SENIOR-AMOUNTS",
+      "chapter": "I-3",
+      "articles": [
+        "752.0.7.4",
+        "752.0.7.1",
+        "752.0.8"
+      ],
+      "words_or_clauses": "Three amounts ($1,707 living alone with the domestic-establishment and property-tax-bill conditions of sub-paragraphs 2 and 3, $2,107 for a parent sharing with a student child, $2,782 capped at 125% of pension income computed under article 752.0.8) reduced by 18.75% of family income as defined in 752.0.7.1, plus a pro-ration for recipients of the social-assistance top-up.",
+      "rationale": "Three eligibility tracks, five conditions on the domestic establishment, a cross-referenced pension-income definition (752.0.8), an aggregation of the spouse's amounts with no allocation rule, and a family-income clawback all serve a maximum credit of 14% x $7,621 = $1,066.94 per spouse. The clawback adds 2.625% to the marginal rate, and the article gives no rule on which spouse claims it.",
+      "fiscal_effect": "Consolidating the three amounts into an expanded basic personal amount for filers aged 65 and over ($18,952 + $7,621 = $26,573), granting it per individual and abolishing the clawback is verified by the test TestReformSeniorConsolidation: a senior living alone with $30,000 of income and $10,000 of pension income pays exactly the same $479.78 under both regimes (no windfall at the bottom), while a senior with $60,000 pays $688.93 less (the 2.625% surtax removed). The reform therefore shifts about $689 per high-income senior into a single flat per-person amount and removes three conditions, one cross-reference and one clawback, with no change for the poorest seniors."
+    },
+    {
+      "id": "SHED-752.0.10.6-FIRST-TIER",
+      "chapter": "I-3",
+      "articles": [
+        "752.0.10.6"
+      ],
+      "words_or_clauses": "Paragraph e, sub-paragraph i ($200 threshold at 20%) inserted before the 25.75%/24% schedule of sub-paragraphs ii and iii, on top of the 2017-2016 transitional schedules of paragraphs a to d that remain printed for years 2000 to 2016.",
+      "rationale": "The 20% first tier changes the credit by 4 percentage points on the first $200, i.e. at most $8 per return, at the price of a third rate, an extra threshold and a three-branch computation. The four historical schedules of paragraphs a to d are spent and only add reading cost.",
+      "fiscal_effect": "Abolishing the tier and applying 24%/25.75% from the first dollar costs at most $8 per filer with donations (verified: a $1,000 donation at $60,000 of income yields $240 instead of $232, a $8 difference, test TestReformCharitableFirstTier) and removes one rate, one threshold and one branch from the computation. Repealing paragraphs a to d of the first paragraph has no fiscal effect at all for years after 2016."
+    },
+    {
+      "id": "SHED-752.0.10.0.3-WORK-CREDIT-SENIORS",
+      "chapter": "I-3",
+      "articles": [
+        "752.0.10.0.3"
+      ],
+      "words_or_clauses": "Formula (A x B) - (0,07 x C) with three indexed amounts ($12,500, $7,500, $56,500), residency condition on the last day of the year, age 65 condition and a definition of eligible work income attributable to the year.",
+      "rationale": "The credit tops out at 14% x $12,500 = $1,750, requires a separate eligible-work-income computation, and as drafted becomes negative (see finding I3-752.0.10.0.3-NEGATIVE). A flat age-65 amount reaches the same policy objective with one condition instead of four.",
+      "fiscal_effect": "Folding the maximum $1,750 into the age-65 amount of article 752.0.7.4 would cost at most $1,750 x 14% = $245 per senior otherwise entitled to the cap, i.e. about $0.1% of personal income tax revenue, and would remove a formula that can invert into a $15,295 tax increase."
+    },
+    {
+      "id": "SHED-752.0.1-DEPENDANT-SESSIONS",
+      "chapter": "I-3",
+      "articles": [
+        "752.0.1"
+      ],
+      "words_or_clauses": "Paragraph d ($3,537 per completed session, up to two, for a child under 18 in a designated post-secondary programme) and paragraph f ($5,154 per dependant with five conditions on kinship, age, cohabitation, dependency and non-transferability), surrounded by eight repealed paragraphs.",
+      "rationale": "Paragraph d's target population is nearly empty and requires per-session attestations; paragraph f's five-condition test duplicates the dependency test used elsewhere in the Act. The section survives with two live paragraphs out of twelve.",
+      "fiscal_effect": "Paragraph d: maximum $990.36 per child (14% x $3,537 x 2); paragraph f: $721.56 per dependant (14% x $5,154). Replacing both with a single per-dependant amount of $5,154 would keep the maximum benefit for the ordinary case, remove the session-by-session tracking and delete eight repealed paragraphs from the statute."
+    },
+    {
+      "id": "SHED-752.0.7.4-SOCIAL-ASSISTANCE-PRORATION",
+      "chapter": "I-3",
+      "articles": [
+        "752.0.7.4, al. 2",
+        "752.0.7.4, al. 4"
+      ],
+      "words_or_clauses": "The second paragraph substituting a special living-alone test for recipients of the Programme de revenu de base (three conditions and three sub-items listing social-assistance programmes), and the fourth paragraph pro-rating the disability amount of 752.0.14 by the number of months for which a child-benefit top-up is received.",
+      "rationale": "These paragraphs encode the interaction between the tax system and last-resort social assistance month by month, inside a credit whose maximum is $1,066.94, and they require the administration to reconcile monthly welfare records with annual tax data.",
+      "fiscal_effect": "The proration changes the credit by 14% x $3,307 / 12 = $38.58 per month of overlap per filer; replacing it with a single annual condition (benefit received on 31 December) keeps the same annual cost for the typical case and removes the monthly reconciliation."
+    }
+  ]
+}

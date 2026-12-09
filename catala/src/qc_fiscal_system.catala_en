@@ -1,0 +1,362 @@
+> Module Qc_fiscal_system
+
+> Using Qc_parameters
+
+> Using I3_personal_tax
+
+> Using I3_refundable_credits
+
+> Using I3_corporate_tax
+
+> Using Payroll_social_contrib
+
+> Using Consumption_excise_tax
+
+> Using Property_resource_tax
+
+> Using Social_benefits_labour
+
+> Using Tax_admin_penalties
+
+# Système fiscal intégré du Québec — agrégation des neuf modules de la vague 1
+
+Ce module est la **couche d'intégration** du système fiscal québécois formalisé : il ne
+recalcule aucune règle, il compose les neuf modules déjà vérifiés en deux soldes
+fiscaux consolidés — un pour le ménage, un pour l'entreprise. Il sert de référence
+(« baseline ») à la vague 2 (`Qc_reformed`), qui mesurera l'écart entre le droit
+positif et le code réformé.
+
+Deux portées publiques sont exportées :
+
+- `HouseholdFiscalBalance` — chaîne complète du particulier : cotisations sociales
+  (`R-9`, `A-29.011`, `A-29.01`), impôt sur le revenu (`I-3, aa. 750 à 752.0.7.4`),
+  crédits remboursables (`I-3, aa. 1029.8.61.18 à 1029.8.116.16`), aide financière de
+  dernier recours (`A-13.1.1`) et taxes à la consommation (`T-0.1`, `L-1`, `I-1`,
+  `T-1`).
+- `BusinessFiscalBalance` — chaîne complète de la société : impôt des sociétés et DPE
+  (`I-3, aa. 771 à 771.2.1.8`), coût patronal de la paie (`R-5`, `D-8.3`, `N-1.1`,
+  `R-9`, `A-29.011`) et droits de mutation (`D-15.1`).
+
+## 1. Le revenu imposable du ménage : le grossissement des dividendes et la déduction
+# du régime de rentes
+
+*« Le revenu imposable d'un particulier pour une année d'imposition est l'excédent de
+son revenu sur les déductions auxquelles il a droit [...] »* (`I-3, a. 725`)
+
+*« Le particulier qui reçoit un dividende déterminé doit ajouter à son revenu le
+montant obtenu en multipliant ce dividende par 138 % »* (`I-3, a. 739`)
+
+*« Le particulier qui reçoit un gain en capital doit ajouter à son revenu 50 % de ce
+gain »* (`I-3, a. 726`)
+
+*« Un particulier peut déduire, dans le calcul de son revenu pour une année
+d'imposition, les cotisations qu'il a versées en vertu de la Loi sur le régime de
+rentes du Québec à l'égard de la bonification du régime de base et du régime
+supplémentaire »* (`R-9, aa. 44.2 et 50`, `I-3, a. 737.1`)
+
+La bonification (`1,00 %` du palier 1 et `4,00 %` du palier 2) est donc **déductible**,
+alors que la cotisation de base de `2,70 %` du salarié ne l'est pas : elle ouvre plutôt
+le crédit non remboursable de `I-3, a. 752.0.1`. C'est la seule asymétrie que la chaîne
+d'intégration doit reproduire explicitement, car `PersonalIncomeTax` reçoit un revenu
+imposable déjà calculé.
+
+Le revenu de pension admissible est inclus dans l'assiette, sans quoi la rente d'un
+retraité échapperait entièrement à l'impôt (`I-3, a. 725`, `aa. 752.0.7` et
+`752.0.7.4` utilisent ensuite ce même revenu pour les montants pour aînés).
+
+## 2. Le revenu familial retenu pour les crédits et les transferts
+
+Les crédits remboursables et la prime du régime général d'assurance médicaments sont
+tous assis sur le **revenu familial** du particulier (`I-3, a. 1029.8.61.18, al. 3,
+par. d` ; `A-29.01, a. 37.6`). La chaîne d'intégration retient le revenu total du
+ménage avant transferts, ce qui reproduit la simultanéité voulue par la Loi : les
+crédits d'une année sont calculés sur les revenus de cette même année, et donc sans
+tenir compte des crédits eux-mêmes.
+
+## 3. Aide financière de dernier recours : l'assiette mensuelle
+
+*« La prestation accordée à l'adulte seul ou à la famille est établie, pour chaque
+mois, en considérant sa situation au dernier jour du mois précédent »*
+(`A-13.1.1, a. 55, al. 1`)
+
+Le programme est **mensuel** alors que l'impôt est **annuel** : la chaîne convertit le
+revenu de travail annuel en revenu mensuel (`1 / 12`) avant d'appeler `SocialAssistance`,
+puis annualise la prestation obtenue. Cette conversion est aussi la source du piège
+relevé dans la vague 2 : l'exclusion forfaitaire de `200 $` par mois et la récupération
+de `100 %` au-delà s'appliquent douze fois par année.
+
+```catala-metadata
+declaration scope HouseholdFiscalBalance:
+  input tax_year content integer
+  input filing_status content Qc_parameters.FilingStatus
+  input employment_income content money
+  input self_employed_income content money
+  input spouse_income content money
+  input eligible_dividends_actual content money
+  input capital_gains_actual content money
+  input num_children content integer
+  input age content integer
+  input eligible_pension_income content money
+  input lives_alone content boolean
+  input is_tenant_or_owner_housing content boolean
+  input has_private_drug_plan content boolean
+  input eligible_childcare_expenses content money
+  input eligible_home_support_expenses content money
+  input charitable_donations content money
+  input medical_expenses content money
+  input has_severe_employment_constraint content boolean
+  input liquid_assets content money
+  input annual_taxable_consumption content money
+  input insurance_premium content money
+  input gasoline_litres content decimal
+
+  internal work_income content money
+  internal dividend_gross_up content money
+  internal capital_gain_inclusion content money
+  internal enhanced_qpp_deduction content money
+  internal taxable_income_raw content money
+  internal taxable_income content money
+  internal family_income content money
+  internal employee_scope content Payroll_social_contrib.EmployeeSocialContrib
+  internal tax_scope content I3_personal_tax.PersonalIncomeTax
+  internal credit_scope content I3_refundable_credits.RefundableCredits
+  internal social_scope content Social_benefits_labour.SocialAssistance
+  internal consumption_scope content Consumption_excise_tax.ConsumptionExciseTax
+  internal monthly_work_income content money
+
+  output gross_household_income content money
+  output personal_income_tax content money
+  output employee_social_contrib content money
+  output consumption_excise_tax content money
+  output total_taxes_and_contrib content money
+  output refundable_credits content money
+  output social_assistance content money
+  output total_transfers content money
+  output net_fiscal_burden content money
+  output disposable_income content money
+```
+
+```catala
+scope HouseholdFiscalBalance:
+  definition work_income equals
+    employment_income + self_employed_income
+
+  definition dividend_gross_up equals
+    eligible_dividends_actual * 138%
+
+  definition capital_gain_inclusion equals
+    capital_gains_actual * 50%
+
+  definition employee_scope equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: tax_year
+      -- employment_income: employment_income
+      -- self_employed_income: self_employed_income
+      -- family_net_income: gross_household_income
+      -- filing_status: filing_status
+      -- has_private_drug_plan: has_private_drug_plan
+    }
+
+  ## R-9, aa. 44.2 et 50 — la bonification des deux paliers est déductible
+  definition enhanced_qpp_deduction equals
+    employee_scope.qpp_tier1_contrib + employee_scope.qpp_tier2_contrib
+
+  definition taxable_income_raw equals
+    work_income + eligible_pension_income + dividend_gross_up
+      + capital_gain_inclusion - enhanced_qpp_deduction
+
+  definition taxable_income equals
+    Money.max of taxable_income_raw, $0
+
+  definition family_income equals
+    work_income + spouse_income + eligible_pension_income
+      + eligible_dividends_actual + capital_gains_actual
+
+  definition tax_scope equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: tax_year
+      -- taxable_income: taxable_income
+      -- filing_status: filing_status
+      -- spouse_income: spouse_income
+      -- age: age
+      -- eligible_pension_income: eligible_pension_income
+      -- lives_alone: lives_alone
+      -- eligible_dividends_actual: eligible_dividends_actual
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: capital_gains_actual
+      -- charitable_donations: charitable_donations
+      -- medical_expenses: medical_expenses
+    }
+
+  definition credit_scope equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: tax_year
+      -- filing_status: filing_status
+      -- work_income: work_income
+      -- family_net_income: family_income
+      -- num_children: num_children
+      -- age: age
+      -- eligible_childcare_expenses: eligible_childcare_expenses
+      -- eligible_home_support_expenses: eligible_home_support_expenses
+      -- lives_alone: lives_alone
+      -- is_tenant_or_owner_housing: is_tenant_or_owner_housing
+    }
+
+  ## A-13.1.1, a. 55, al. 1, par. 2°, a — la soustraction porte sur les « revenus de
+  ## travail et de biens » : l'assiette mensuelle retient donc l'ensemble des ressources
+  ## du ménage, et non le seul revenu de travail. Sans cela, un ménage dont tout le
+  ## revenu est une rente serait admissible à la pleine prestation de dernier recours.
+  definition monthly_work_income equals
+    gross_household_income * (1.0 / 12.0)
+
+  definition social_scope equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: filing_status
+      -- has_severe_employment_constraint: has_severe_employment_constraint
+      -- monthly_work_income: monthly_work_income
+      -- liquid_assets: liquid_assets
+    }
+
+  definition consumption_scope equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: tax_year
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: annual_taxable_consumption
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: insurance_premium
+      -- gasoline_litres: gasoline_litres
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+
+  definition gross_household_income equals
+    work_income + spouse_income + eligible_pension_income
+      + eligible_dividends_actual + capital_gains_actual
+
+  definition personal_income_tax equals tax_scope.net_personal_tax
+
+  definition employee_social_contrib equals employee_scope.total_employee_contrib
+
+  definition consumption_excise_tax equals consumption_scope.total_consumption_excise
+
+  definition total_taxes_and_contrib equals
+    personal_income_tax + employee_social_contrib + consumption_excise_tax
+
+  definition refundable_credits equals credit_scope.total_refundable_credits
+
+  definition social_assistance equals social_scope.annual_social_assistance
+
+  definition total_transfers equals refundable_credits + social_assistance
+
+  ## Solde fiscal net : ce que le ménage verse moins ce qu'il reçoit
+  definition net_fiscal_burden equals
+    total_taxes_and_contrib - total_transfers
+
+  ## Revenu disponible : revenu de marché diminué du solde fiscal net
+  definition disposable_income equals
+    gross_household_income - net_fiscal_burden
+```
+
+## 4. Le solde fiscal de l'entreprise
+
+*« Sauf dispositions contraires de la présente partie, l'impôt à payer par une société
+pour une année d'imposition est égal [...] à l'excédent du montant obtenu en appliquant
+le taux de base [...] à son revenu imposable sur [...] le montant obtenu en appliquant
+le pourcentage déterminé [...] au montant établi [...] »* (`I-3, a. 771, par. 1,
+sous-par. d.2`)
+
+Le coût fiscal d'une société n'est pas un impôt unique mais la **somme de trois
+assiettes disjointes** : le revenu imposable (`I-3`), la masse salariale (`R-5`,
+`D-8.3`) et, le cas échéant, la valeur de l'immeuble acquis (`D-15.1`). Une société
+peut donc afficher un impôt sur le revenu nul et un coût fiscal total élevé : c'est
+exactement le cas de la tour commerciale de la vague 2.
+
+Les droits de mutation ne sont calculés que si un immeuble est acquis
+(`property_acquisition_price = $0` neutralise l'appel). Le modèle suppose un cédant
+personne physique sans lien de contrôle (`transferor_voting_share_pct = 0 %`, aucune
+exonération de `D-15.1, a. 19`), puisque la Loi attache l'exonération à la situation du
+cédant et non à celle de la société cessionnaire.
+
+```catala-metadata
+declaration scope BusinessFiscalBalance:
+  input tax_year content integer
+  input active_business_income content money
+  input passive_investment_income content money
+  input taxable_capital content money
+  input is_ccpc content boolean
+  input is_primary_or_manufacturing content boolean
+  input remunerated_hours content integer
+  input total_annual_payroll content money
+  input avg_employee_salary content money
+  input qualifying_training_spend content money
+  input rd_wages_quebec content money
+  input cdae_eligible_wages content money
+  input is_small_corp_assets_under_50m content boolean
+  input property_acquisition_price content money
+  input is_montreal content boolean
+  input is_share_deal_bypass content boolean
+
+  internal corporate_scope content I3_corporate_tax.CorporateIncomeTax
+  internal payroll_scope content Payroll_social_contrib.EmployerPayrollTax
+  internal duty_scope content Property_resource_tax.PropertyTransferDuty
+
+  output corporate_income_tax content money
+  output fss_contribution content money
+  output training_levy_d83 content money
+  output employer_payroll_cost content money
+  output property_transfer_duty content money
+  output total_business_fiscal_burden content money
+```
+
+```catala
+scope BusinessFiscalBalance:
+  definition corporate_scope equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: tax_year
+      -- active_business_income: active_business_income
+      -- passive_investment_income: passive_investment_income
+      -- taxable_capital: taxable_capital
+      -- is_ccpc: is_ccpc
+      -- is_primary_or_manufacturing: is_primary_or_manufacturing
+      -- remunerated_hours: remunerated_hours
+      -- rd_wages_quebec: rd_wages_quebec
+      -- cdae_eligible_wages: cdae_eligible_wages
+      -- is_small_corp_assets_under_50m: is_small_corp_assets_under_50m
+      -- recaptured_credit_amount: $0
+    }
+
+  definition payroll_scope equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: tax_year
+      -- total_annual_payroll: total_annual_payroll
+      -- employee_salary: avg_employee_salary
+      -- is_primary_or_manufacturing: is_primary_or_manufacturing
+      -- qualifying_training_spend: qualifying_training_spend
+    }
+
+  definition duty_scope equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: tax_year
+      -- consideration_price: property_acquisition_price
+      -- municipal_assessment: property_acquisition_price
+      -- is_montreal: is_montreal
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0.0
+      -- is_share_deal_bypass: is_share_deal_bypass
+    }
+
+  definition corporate_income_tax equals corporate_scope.net_corporate_tax
+
+  definition fss_contribution equals payroll_scope.fss_contribution
+
+  definition training_levy_d83 equals payroll_scope.training_levy_d83
+
+  definition employer_payroll_cost equals payroll_scope.total_employer_payroll_cost
+
+  definition property_transfer_duty equals duty_scope.transfer_duty
+
+  definition total_business_fiscal_burden equals
+    corporate_income_tax + employer_payroll_cost + property_transfer_duty
+```

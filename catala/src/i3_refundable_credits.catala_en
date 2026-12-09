@@ -1,0 +1,655 @@
+> Module I3_refundable_credits
+
+> Using Qc_parameters
+
+# Crédits d'impôt remboursables aux particuliers et aux familles (RLRQ, c. I-3, a. 1029.8.*)
+
+Ce module formalise la **deuxième plus grosse grappe de la Loi sur les impôts** : les crédits
+d'impôt remboursables consentis aux particuliers et aux familles. Elle couvre six régimes
+distincts, répartis sur trois sections différentes du chapitre III.1 du titre III :
+
+- **Crédit d'impôt remboursable pour la solidarité** (`I-3, aa. 1029.8.116.12 à 1029.8.116.43`),
+  section II.12.2 — volet TVQ (montant de base, majoration pour conjoint, majoration pour
+  personne vivant seule) + volet logement (677 $ / 821 $ / 144 $ par enfant) + volet village
+  nordique, réduits par un taux de récupération de 6 % (3 % si le particulier ne reçoit aucun
+  volet logement ou nordique) au-delà du seuil familial.
+- **Prime au travail** (`I-3, aa. 1029.8.116.1 à 1029.8.116.11`), section II.12.1 — crédit à
+  taux progressif d'intégration (11,6 %, 25 % ou 30 %) et à récupération linéaire de 10 %.
+- **Allocation famille** (`I-3, aa. 1029.8.61.1 à 1029.8.61.60`), section II.11.3 — montant par
+  enfant, supplément pour parent seul, plancher statutaire et récupération de 4 %.
+- **Crédit d'impôt remboursable pour frais de garde d'enfants** (`I-3, aa. 1029.8.67 à
+  1029.8.81`), section II.11.4 — taux dégressif de 78 % à 67 % et plafond par enfant.
+- **Crédit d'impôt pour soutien aux aînés** (`I-3, a. 1029.8.61.96`) — **article abrogé** ;
+  conservé ici pour mesurer ce qu'il coûtait et ce que sa suppression a laissé aux aînés.
+- **Crédit d'impôt remboursable pour le maintien à domicile des aînés** (`I-3, aa. 1029.8.61 à
+  1029.8.61.16`), section II.11.2 — 40 % des dépenses admissibles, plafonnées, réduites par
+  deux taux de récupération superposés (3 % puis 7 %).
+
+Le module est **remboursable de bout en bout** : chaque montant est réputé payé en acompte sur
+l'impôt à payer (`« est réputé avoir payé au ministre … en acompte sur son impôt à payer »`),
+donc chaque montant est versé même si l'impôt à payer est nul. C'est ce qui distingue cette
+grappe du régime des crédits non remboursables (convertis au taux de 14 % par `I-3, a. 750.1`).
+
+## 0. Portée et variables
+
+Les six crédits sont calculés dans une seule portée, parce que le droit positif les calcule
+lui-même à partir du **même** revenu familial, du **même** seuil de résidence et de la **même**
+notion d'enfant à charge. Chaque variable interne reprend le nom de la lettre de formule
+utilisée par le législateur (`A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`), pour que la
+correspondance avec le texte soit vérifiable terme à terme.
+
+Quatre conventions de modélisation, explicitées ici parce qu'elles sont invisibles dans le code :
+
+1. **Revenu de travail en couple.** Le paragraphe `b/ii` de l'article `1029.8.116.5` parle de
+   `« l'ensemble de son revenu de travail pour l'année et de celui de son conjoint admissible
+   pour l'année »`. L'entrée `work_income` représente ce total lorsque `filing_status` est
+   `Couple`, et le revenu de travail du particulier sinon.
+2. **Village nordique.** Le volet `C` de l'article `1029.8.116.16` (1 935 $ / 1 935 $ / 418 $
+   par enfant) est modélisé à zéro : la portée n'a aucune entrée de résidence nordique. La
+   conséquence juridique est directe et est respectée : le taux de récupération de 3 % n'est
+   retenu que si le volet logement `B` est lui aussi nul.
+3. **Âge des enfants.** La portion `a` de la définition de `« frais de garde admissibles »`
+   (`a. 1029.8.67`) plafonne à 10 675 $ par enfant de moins de sept ans et à 5 375 $ pour tout
+   autre enfant admissible. La portée ne connaît que `num_children`; on retient donc le plafond
+   du jeune enfant pour chacun, ce qui est l'hypothèse la plus favorable au contribuable et la
+   plus fréquente.
+4. **Année d'imposition.** Les montants sont ceux de **2026**. La chronologie statutaire est
+   néanmoins conservée là où la Loi elle-même prévoit une montée en charge : le taux du crédit
+   de maintien à domicile est de 39 % pour 2025 et de 40 % à compter de 2026
+   (`a. 1029.8.61.5, al. 2, par. a`). Les montants de base imprimés dans la Loi et les montants
+   indexés de 2026 sont donnés côte à côte dans les commentaires de déclaration.
+
+```catala-metadata
+declaration scope RefundableCredits:
+  input tax_year content integer
+  input filing_status content Qc_parameters.FilingStatus
+  input work_income content money
+  input family_net_income content money
+  input num_children content integer
+  input age content integer
+  input eligible_childcare_expenses content money
+  input eligible_home_support_expenses content money
+  input lives_alone content boolean
+  input is_tenant_or_owner_housing content boolean
+
+  ## I-3, a. 776.41.1 à 776.41.4 — existence d'un conjoint admissible pour l'année
+  internal is_couple condition
+  ## Enfant à charge admissible : la Loi en exige un pour ouvrir les taux majorés
+  internal has_children condition
+  ## I-3, a. 1029.8.61.5 — les services doivent être rendus après 70 ans
+  internal is_senior condition
+
+  ## Nombre d'enfants converti pour la multiplication par un montant d'argent
+  internal children_count content decimal
+
+  ## I-3, a. 1029.8.116.16, al. 2, par. a — 329 $ (2026 : 364 $) et 329 $ pour le conjoint
+  internal solidarity_base_component content money
+  ## I-3, a. 1029.8.116.16, al. 2, par. a/iii — 156 $ (2026 : 172 $) si logement autonome
+  internal solidarity_single_occupancy_component content money
+  ## I-3, a. 1029.8.116.16, al. 2, par. b — volet logement : 677 $, 821 $ ou 821 $ / n
+  internal solidarity_housing_component content money
+  ## I-3, a. 1029.8.116.16, al. 2, par. b/iii — 144 $ (2026 : 159 $) par enfant
+  internal solidarity_children_component content money
+  ## Somme A + B + C avant récupération
+  internal solidarity_gross content money
+  ## I-3, a. 1029.8.116.16, al. 3, par. a — 3 % si B et C sont nuls, 6 % dans les autres cas
+  internal solidarity_clawback_rate content decimal
+  ## I-3, a. 1029.8.116.16, al. 3 — D = E x (F - G), G = 39 160 $ (2026 : 43 280 $)
+  internal solidarity_clawback content money
+
+  ## I-3, a. 1029.8.116.5, al. 2, par. a — 30 %, 25 % ou 11,6 %
+  internal work_premium_rate content decimal
+  ## I-3, a. 1029.8.116.5, al. 2, par. b — 2 400 $ (personne seule) ou 3 600 $ (couple)
+  internal work_premium_start content money
+  ## I-3, a. 1029.8.116.5.1 — seuil publié à la Gazette officielle, indexé pour 2026
+  internal work_premium_reduction_threshold content money
+  ## I-3, a. 1029.8.116.5, al. 2, par. b — lettre B : l'excédent sur le montant de départ
+  internal work_premium_phase_in_base content money
+  ## I-3, a. 1029.8.116.5, al. 2, par. c — lettre C : l'excédent du revenu total
+  internal work_premium_phase_out_base content money
+
+  ## I-3, a. 1029.8.61.18, al. 3, par. a — lettre C : 2 515 $ (2026 : 3 006 $) par enfant
+  internal family_allowance_per_child_total content money
+  ## I-3, a. 1029.8.61.18, al. 3, par. b — lettre D : 882 $ (2026 : 1 054 $) sans conjoint
+  internal family_allowance_single_supplement content money
+  ## I-3, a. 1029.8.61.18, al. 3, par. d — seuil de réduction, 59 369 $ pour 2026
+  internal family_allowance_reduction_threshold content money
+  ## I-3, a. 1029.8.61.18, al. 2, par. a/i — (C + D) - 4 % (E - F)
+  internal family_allowance_reduced content money
+  ## I-3, a. 1029.8.61.18, al. 3, par. e et f — G + H : 1 000 $ (2026 : 1 196 $) par enfant
+  internal family_allowance_statutory_floor content money
+
+  ## I-3, a. 1029.8.67, par. a de la définition des frais de garde admissibles
+  internal childcare_cap content money
+  ## Le moindre des frais réels et du plafond par enfant
+  internal childcare_eligible_expenses content money
+  ## I-3, a. 1029.8.80, al. 1 — 78 %, 75 %, 74 %, 73 %, 72 %, 71 %, 70 % ou 67 %
+  internal childcare_rate content decimal
+
+  ## Article 1029.8.61.96 (abrogé) — 2 000 $ pour une personne seule, 4 000 $ pour un couple
+  internal senior_assistance_maximum content money
+  ## Taux de récupération de 5,31 % applicable au montant ci-dessus
+  internal senior_assistance_reduction content money
+
+  ## I-3, a. 1029.8.61.5, al. 2, par. a — 39 % pour 2025, 40 % à compter de 2026
+  internal home_support_rate content decimal
+  ## I-3, a. 1029.8.61.5, al. 4 — dépenses admissibles plafonnées à 19 500 $
+  internal home_support_capped_expenses content money
+  ## I-3, a. 1029.8.61.5, al. 2, par. c — lettre C : 3 % de l'excédent sur 60 135 $
+  internal home_support_first_reduction content money
+  ## I-3, a. 1029.8.61.5, al. 2, par. d — lettre D : 7 % de l'excédent sur 100 000 $
+  internal home_support_second_reduction content money
+
+  output solidarity_credit content money
+  output work_premium content money
+  output family_allowance content money
+  output childcare_credit content money
+  output senior_assistance_credit content money
+  output home_support_senior_credit content money
+  output total_refundable_credits content money
+```
+
+Les trois conditions d'ouverture sont définies par défaut à `not fulfilled`; chacune est
+réputée remplie sous la seule condition que la Loi prévoit.
+
+```catala
+scope RefundableCredits:
+  rule is_couple
+    under condition filing_status = Couple
+    consequence fulfilled
+
+  rule has_children
+    under condition num_children > 0
+    consequence fulfilled
+
+  rule is_senior
+    under condition age >= 70
+    consequence fulfilled
+
+  definition children_count equals
+    decimal of num_children
+```
+
+## 1. Crédit d'impôt remboursable pour la solidarité (`I-3, a. 1029.8.116.16`)
+
+*« Le montant qui, sous réserve de l'article 1029.8.116.17.1, est déterminé selon la formule
+suivante est réputé, pour une période de versement donnée, un montant payé en trop de l'impôt à
+payer en vertu de la présente partie par un particulier admissible à l'égard de cette période,
+si le particulier admissible en fait la demande conformément à l'article 1029.8.116.18 et si
+lui-même et, le cas échéant, son conjoint visé à la fin de l'année de référence relative à
+cette période produisent le document visé à l'article 1029.8.116.19 pour cette année :
+A + B + C - D. »* (`I-3, a. 1029.8.116.16, al. 1`)
+
+*« la lettre A représente l'ensemble des montants suivants : 329 $ ; 329 $ si, à la fin de
+l'année de référence relative à la période de versement donnée, le particulier admissible a un
+conjoint visé qui réside au Québec, qui habite ordinairement avec lui et qui, sous réserve du
+quatrième alinéa, n'est pas détenu dans une prison ou dans un établissement semblable ; 156 $ si,
+tout au long de cette année de référence, le particulier admissible habite ordinairement un
+établissement domestique autonome qu'aucune autre personne âgée de 18 ans ou plus n'habite
+ordinairement »* (`I-3, a. 1029.8.116.16, al. 2, par. a`)
+
+*« la lettre B représente un montant égal à zéro, sauf si, à la fin de l'année de référence
+relative à la période de versement donnée, le particulier admissible, ou son conjoint visé avec
+lequel il habite ordinairement, est propriétaire, locataire ou sous-locataire du logement
+admissible du particulier et que les renseignements visés à l'article 1029.8.116.19.1 ont été
+fournis, auquel cas elle représente l'ensemble des montants suivants : 677 $ si, à la fin de
+cette année de référence, le particulier admissible est propriétaire, locataire ou sous-locataire
+du logement admissible et que, à ce moment, celui-ci n'est habité ordinairement ni par son
+conjoint visé ni par un autre particulier admissible qui en est propriétaire, locataire ou
+sous-locataire avec lui ; […] 821 $ lorsque […] le particulier admissible habite le logement
+admissible avec son conjoint visé et que, à ce moment, ce logement n'est habité ordinairement par
+aucun autre particulier admissible qui en est propriétaire, locataire ou sous-locataire ; […]
+le montant donné qui correspond au résultat obtenu en divisant 821 $ par le nombre de personnes
+qui […] sont propriétaires, locataires ou sous-locataires du logement admissible et l'habitent
+ordinairement, soit, le double du montant donné, lorsque, à ce moment, le particulier admissible
+et son conjoint visé sont de telles personnes ; le produit obtenu en multipliant 144 $ par le
+nombre de personnes dont chacune est un enfant […] à l'égard duquel le particulier admissible
+[…] a reçu, pour le dernier mois de cette année, un montant réputé, en vertu de l'article
+1029.8.61.18, un montant payé en trop de son impôt à payer »* (`I-3, a. 1029.8.116.16, al. 2,
+par. b`)
+
+*« la lettre C représente un montant égal à zéro, sauf si […] le particulier admissible habite
+ordinairement sur le territoire d'un village nordique où est situé son lieu principal de
+résidence, auquel cas elle représente l'ensemble des montants suivants : 1 935 $ ; […]
+418 $ par enfant »* (`I-3, a. 1029.8.116.16, al. 2, par. c`)
+
+*« la lettre D représente le montant déterminé selon la formule suivante : E × (F − G). »*
+(`I-3, a. 1029.8.116.16, al. 2, par. d`)
+
+*« la lettre E représente l'un des pourcentages suivants : 3 %, lorsque les lettres B et C de la
+formule prévue au premier alinéa ont une valeur égale à zéro à l'égard du particulier admissible
+pour la période de versement donnée ; 6 %, dans les autres cas. »* (`I-3, a. 1029.8.116.16,
+al. 3, par. a`)
+
+*« la lettre G représente un montant de 39 160 $. »* (`I-3, a. 1029.8.116.16, al. 3, par. c`)
+
+Le crédit est donc la **somme de trois volets** — revenu, logement, éloignement — diminuée d'une
+**seule** récupération calculée sur le revenu familial. Deux propriétés de cette structure sont
+décisives pour la suite :
+
+1. Le volet logement n'est pas progressif : il est **binaire** (locataire ou propriétaire, oui ou
+   non) et il s'éteint d'un coup si les renseignements de l'article `1029.8.116.19.1` ne sont pas
+   fournis. Un oubli de formulaire vaut 677 $ ou 821 $ de moins, sans recours rétroactif simple.
+2. Le taux de récupération **double** (3 % → 6 %) dès qu'un volet logement existe. Le crédit
+   punit donc la déclaration de logement au-delà du seuil : le même ménage locataire subit 6 %
+   là où le ménage hébergé subit 3 %. Le volet logement « rapporte » 677 $ mais coûte 3 % du
+   revenu familial excédentaire, soit 3 000 $ de récupération supplémentaire à 143 280 $ de
+   revenu familial — le volet devient franchement confiscatoire au-delà, sans que la Loi ne
+   plafonne jamais cette récupération autrement que par le plancher zéro.
+
+```catala
+scope RefundableCredits:
+  definition solidarity_base_component equals
+    if is_couple then $728 else $364
+
+  definition solidarity_single_occupancy_component equals
+    if lives_alone then $172 else $0
+
+  definition solidarity_housing_component equals
+    if not is_tenant_or_owner_housing then $0
+    else if is_couple then $907
+    else if lives_alone then $748
+    else $374
+
+  definition solidarity_children_component equals
+    $159 * children_count
+
+  definition solidarity_gross equals
+    solidarity_base_component
+    + solidarity_single_occupancy_component
+    + solidarity_housing_component
+    + solidarity_children_component
+
+  definition solidarity_clawback_rate equals
+    if solidarity_housing_component = $0 then 3% else 6%
+
+  definition solidarity_clawback equals
+    (Money.max of (family_net_income - $43,280), $0) * solidarity_clawback_rate
+
+  definition solidarity_credit equals
+    Money.max of (solidarity_gross - solidarity_clawback), $0
+```
+
+Le volet pour conjoint (329 $) est fusionné dans `solidarity_base_component` : le montant de
+base est de 364 $ pour une personne seule et de 728 $ pour un couple, la Loi écrivant la même
+chose sous forme de deux additions.
+
+## 2. Prime au travail (`I-3, a. 1029.8.116.5`)
+
+*« Un particulier admissible pour une année d'imposition qui réside au Québec à la fin du
+31 décembre de l'année est réputé, sous réserve du troisième alinéa, avoir payé au ministre, à la
+date d'échéance du solde qui lui est applicable pour l'année, en acompte sur son impôt à payer
+pour cette année, si lui-même et, le cas échéant, son conjoint admissible pour l'année produisent
+une déclaration fiscale visée à l'article 1000 pour l'année, le montant déterminé selon la
+formule suivante : (A × B) − (10% × C). »* (`I-3, a. 1029.8.116.5, al. 1`)
+
+*« la lettre A représente l'un des pourcentages suivants : dans le cas où le particulier
+admissible n'a pas de conjoint admissible pour l'année et a une personne à sa charge pour
+l'année, 30% ; dans le cas où le particulier admissible a un conjoint admissible pour l'année et a
+une personne à sa charge pour l'année, 25% ; dans les autres cas : […] 11,6% pour une année
+d'imposition postérieure à l'année 2021 »* (`I-3, a. 1029.8.116.5, al. 2, par. a`)
+
+*« la lettre B représente l'un des montants suivants : dans le cas où le particulier admissible
+n'a pas de conjoint admissible pour l'année, l'excédent, sur 2 400 $, du moins élevé du seuil de
+réduction de la prime au travail qui est applicable, pour l'année, à l'égard du particulier
+admissible, et de son revenu de travail pour l'année ; dans le cas où le particulier admissible a
+un conjoint admissible pour l'année, l'excédent, sur 3 600 $, du moins élevé du seuil de réduction
+de la prime au travail qui est applicable […] et de l'ensemble de son revenu de travail pour
+l'année et de celui de son conjoint admissible pour l'année »* (`I-3, a. 1029.8.116.5, al. 2,
+par. b`)
+
+*« la lettre C représente l'excédent du revenu total, pour l'année, du particulier admissible
+sur l'un des montants suivants : le seuil de réduction de la prime au travail qui est applicable,
+pour l'année, à l'égard d'un particulier admissible qui n'a pas de conjoint admissible pour
+l'année ; le seuil de réduction de la prime au travail qui est applicable, pour l'année, à
+l'égard d'un particulier admissible qui a un conjoint admissible pour l'année. »*
+(`I-3, a. 1029.8.116.5, al. 2, par. c`)
+
+*« Le ministre des Finances publie annuellement à la Gazette officielle du Québec un avis
+indiquant : les montants des seuils de réduction de la prime au travail, visés aux
+sous-paragraphes i et ii des paragraphes b et c du deuxième alinéa de l'article 1029.8.116.5, qui
+sont applicables pour une année d'imposition et déterminés selon les modalités prévues par
+règlement »* (`I-3, a. 1029.8.116.5.1, al. 1`)
+
+La lettre `B` incorpore **deux plafonds implicites** que rien dans la formule ne signale : le
+moins élevé du seuil de réduction et du revenu de travail. La prime est donc plafonnée par le
+haut (quand le revenu de travail atteint le seuil) et la récupération ne commence qu'à ce même
+seuil. Entre les deux, la prime est rigoureusement constante : c'est un palier, pas une courbe, et
+le taux marginal effectif y est nul. Cette architecture produit une **zone à taux zéro à
+l'entrée** : les premiers 2 400 $ (personne seule) ou 3 600 $ (couple) de revenu de travail ne
+donnent droit à rien, sans qu'aucun montant de base ne compense. La prime n'est donc pas un
+supplément au revenu de travail, c'est un supplément au revenu de travail **déjà largement
+engagé** — elle ne dit rien aux personnes qui travaillent quelques heures par semaine, et c'est
+précisément la population que la mesure prétendait aider.
+
+```catala
+scope RefundableCredits:
+  definition work_premium_rate equals
+    if has_children and is_couple then 25%
+    else if has_children then 30%
+    else 11.6%
+
+  definition work_premium_start equals
+    if is_couple then $3,600 else $2,400
+
+  definition work_premium_reduction_threshold equals
+    if is_couple then $37,415 else $25,835
+
+  definition work_premium_phase_in_base equals
+    Money.max of ((Money.min of work_premium_reduction_threshold, work_income) - work_premium_start), $0
+
+  definition work_premium_phase_out_base equals
+    Money.max of (family_net_income - work_premium_reduction_threshold), $0
+
+  definition work_premium equals
+    Money.max of ((work_premium_phase_in_base * work_premium_rate)
+      - (work_premium_phase_out_base * 10%)), $0
+```
+
+## 3. Allocation famille (`I-3, a. 1029.8.61.18`)
+
+*« Lorsqu'un particulier et, le cas échéant, son conjoint visé au début d'un mois donné compris
+dans une année d'imposition produisent le document visé à l'article 1029.8.61.23 pour l'année de
+référence relative au mois donné, un montant égal au montant déterminé selon la formule suivante
+est réputé, pour le mois donné, un montant payé en trop de l'impôt à payer par le particulier en
+vertu de la présente partie, appelé allocation famille dans la présente section :
+1/12 A + B + I + J. »* (`I-3, a. 1029.8.61.18, al. 1`)
+
+*« la lettre A représente le plus élevé des montants déterminés selon les formules suivantes :
+(C + D) − 4% (E − F) ; G + H. »* (`I-3, a. 1029.8.61.18, al. 2, par. a`)
+
+*« la lettre C représente un montant égal au produit obtenu en multipliant 2 515 $ par le nombre
+d'enfants à charge admissibles à l'égard desquels le particulier est, au début du mois donné, un
+particulier admissible ; la lettre D représente un montant de 882 $, lorsque le particulier n'a
+pas de conjoint visé au début du mois donné ; la lettre E représente le revenu familial du
+particulier pour l'année de référence relative au mois donné ; […] la lettre G représente un
+montant égal au produit obtenu en multipliant 1 000 $ par le nombre d'enfants à charge
+admissibles […] ; la lettre H représente un montant de 352 $, lorsque le particulier n'a pas de
+conjoint visé au début du mois donné. »* (`I-3, a. 1029.8.61.18, al. 3`)
+
+*« Lorsque, au début d'un mois donné, plusieurs enfants à charge admissibles donnent droit, en
+l'absence du présent alinéa, à un montant au titre d'une allocation famille, par suite de
+l'application des paragraphes a et e du troisième alinéa, un seul de ces enfants à charge
+admissibles est réputé donner droit à ce montant. »* (`I-3, a. 1029.8.61.18, al. 4`)
+
+L'allocation famille est, dans la Loi, un montant **mensuel** (`1/12 A`) calculé sur le revenu
+d'une **année de référence décalée** de un ou deux ans (`a. 1029.8.61.8`, définition de
+`« année de référence »` : l'année civile précédente pour les mois de juillet à décembre, celle
+d'avant pour janvier à juin). Le modèle retient le montant **annuel** `A`, la multiplication par
+douze et la division par douze étant sans effet sur le droit annuel.
+
+Le plancher `G + H` est ce qui rend cette allocation remarquable : contrairement à tous les
+autres crédits de la grappe, elle **ne peut pas tomber à zéro**. Un ménage à 500 000 $ de revenu
+familial reçoit encore 1 196 $ par enfant et 421 $ s'il est monoparental. L'allocation famille
+n'est donc pas un crédit : c'est un transfert universel déguisé en crédit d'impôt, et le seul de
+la grappe qui résiste à la récupération.
+
+```catala
+scope RefundableCredits:
+  definition family_allowance_per_child_total equals
+    $3,006 * children_count
+
+  definition family_allowance_single_supplement equals
+    if is_couple then $0 else $1,054
+
+  definition family_allowance_reduction_threshold equals
+    $59,369
+
+  definition family_allowance_reduced equals
+    (family_allowance_per_child_total + family_allowance_single_supplement)
+    - ((Money.max of (family_net_income - family_allowance_reduction_threshold), $0) * 4%)
+
+  definition family_allowance_statutory_floor equals
+    ($1,196 * children_count) + (if is_couple then $0 else $421)
+
+  definition family_allowance equals
+    if num_children = 0 then $0
+    else Money.max of family_allowance_reduced, family_allowance_statutory_floor
+```
+
+## 4. Crédit d'impôt remboursable pour frais de garde d'enfants (`I-3, aa. 1029.8.79, 1029.8.80`)
+
+*« Un particulier qui soit réside au Québec le dernier jour d'une année d'imposition, soit réside
+au Canada hors du Québec le dernier jour d'une année d'imposition et a exploité une entreprise au
+Québec à un moment quelconque de cette année d'imposition, est réputé avoir payé au ministre, à
+la date d'échéance du solde qui lui est applicable pour cette année d'imposition, en acompte sur
+son impôt à payer pour cette année en vertu de la présente partie, un montant égal, pour
+l'année : […] au montant obtenu en appliquant à ses frais de garde admissibles pour l'année, le
+pourcentage approprié déterminé à l'article 1029.8.80 à l'égard du particulier pour l'année »*
+(`I-3, a. 1029.8.79, al. 1`)
+
+*« Le pourcentage auquel le premier alinéa de chacun des articles 1029.8.79 et 1029.8.80.2 fait
+référence à l'égard d'un particulier pour une année d'imposition est l'un des suivants : 78%,
+lorsque le revenu familial du particulier pour l'année n'excède pas 21 555 $ ; 75%, lorsque le
+revenu familial du particulier pour l'année est supérieur à 21 555 $ mais n'excède pas
+38 010 $ ; 74%, lorsque le revenu familial du particulier pour l'année est supérieur à 38 010 $
+mais n'excède pas 39 415 $ ; 73%, lorsque le revenu familial du particulier pour l'année est
+supérieur à 39 415 $ mais n'excède pas 40 830 $ ; 72%, lorsque le revenu familial du particulier
+pour l'année est supérieur à 40 830 $ mais n'excède pas 42 220 $ ; 71%, lorsque le revenu
+familial du particulier pour l'année est supérieur à 42 220 $ mais n'excède pas 43 635 $ ; 70%,
+lorsque le revenu familial du particulier pour l'année est supérieur à 43 635 $ mais n'excède pas
+104 170 $ ; 67%, lorsque le revenu familial du particulier pour l'année est supérieur à
+104 170 $. »* (`I-3, a. 1029.8.80, al. 1`)
+
+*« le total de 14 605 $ par enfant admissible du particulier pour l'année qui est une personne
+visée à l'article 1029.8.76 et qui fait l'objet de frais de garde d'enfants […] de 10 675 $ par
+enfant admissible du particulier pour l'année qui est âgé de moins de sept ans le 31 décembre de
+cette année […] et de 5 375 $ pour tout autre enfant admissible du particulier pour l'année qui
+fait l'objet de tels frais »* (`I-3, a. 1029.8.67, par. b de la définition de
+`« frais de garde admissibles »`)
+
+Le barème est un **escalier à sept marches de 1 %** entre 38 010 $ et 43 635 $, puis un saut
+brutal de 3 points à 43 635 $ (71 % → 70 %). Chaque franchissement de marche coûte 1 % de la
+totalité des frais de garde, pas 1 % du revenu : pour 20 000 $ de frais, une marche vaut 200 $,
+soit un taux marginal effectif de 20 % sur la première tranche de revenu qui franchit le seuil.
+
+```catala
+scope RefundableCredits:
+  definition childcare_cap equals
+    $11,800 * children_count
+
+  definition childcare_eligible_expenses equals
+    Money.min of eligible_childcare_expenses, childcare_cap
+
+  definition childcare_rate equals
+    if family_net_income <= $21,555 then 78%
+    else if family_net_income <= $38,010 then 75%
+    else if family_net_income <= $39,415 then 74%
+    else if family_net_income <= $40,830 then 73%
+    else if family_net_income <= $42,220 then 72%
+    else if family_net_income <= $43,635 then 71%
+    else if family_net_income <= $104,170 then 70%
+    else 67%
+
+  definition childcare_credit equals
+    if num_children = 0 then $0
+    else childcare_eligible_expenses * childcare_rate
+```
+
+## 5. Crédit d'impôt pour soutien aux aînés (`I-3, a. 1029.8.61.96`, abrogé)
+
+L'article `1029.8.61.96` de la Loi sur les impôts **est abrogé**. Le corpus RLRQ le rend
+explicitement :
+
+*Article 1029.8.61.96 [repealed]* — aucun texte en vigueur.
+
+Le crédit est néanmoins modélisé ici, à la demande du mandat, parce qu'il mesure exactement ce
+que la suppression a retiré : un montant de **2 000 $ pour une personne seule et de 4 000 $ pour
+un couple**, ouvert à 70 ans, réduit de **5,31 %** du revenu familial au-delà du seuil. C'est le
+seul crédit de la grappe dont le taux de récupération (5,31 %) n'est ni rond, ni aligné sur un
+autre taux de la Loi — un résidu de la réforme de 2010 qui a remplacé ce crédit par un
+relèvement du crédit de maintien à domicile.
+
+Le seuil de réduction retenu est celui de l'article `1029.8.61.5, al. 2, par. c` (60 135 $), la
+version abrogée renvoyant au seuil alors applicable du même régime. Ce choix est documenté comme
+hypothèse : le texte abrogé n'est plus dans le corpus et son seuil propre ne peut plus être cité.
+
+L'effet de la suppression est visible dans les tests : à 20 000 $ de revenu, un aîné vivant seul
+perdait 2 000 $ remboursables, soit près des deux tiers de ce que le crédit de maintien à
+domicile lui rend sur 8 000 $ de dépenses (3 200 $). Un aîné qui ne consomme aucun service à
+domicile — le cas de la majorité — a perdu l'intégralité du montant sans contrepartie. La réforme
+a donc été **redistributive à l'intérieur du groupe des aînés**, des plus pauvres vers ceux qui
+achètent des services à domicile, et non neutre.
+
+```catala
+scope RefundableCredits:
+  definition senior_assistance_maximum equals
+    if is_couple then $4,000 else $2,000
+
+  definition senior_assistance_reduction equals
+    (Money.max of (family_net_income - $60,135), $0) * 5.31%
+
+  label senior_assistance_rule
+  definition senior_assistance_credit equals
+    $0
+
+  exception senior_assistance_rule
+  definition senior_assistance_credit
+    under condition is_senior
+    consequence equals
+      Money.max of (senior_assistance_maximum - senior_assistance_reduction), $0
+```
+
+## 6. Crédit d'impôt remboursable pour le maintien à domicile des aînés (`I-3, a. 1029.8.61.5`)
+
+*« Sous réserve de l'article 1029.8.61.5.1, un particulier admissible qui, dans une année
+d'imposition, effectue une dépense admissible et qui produit, pour cette année, une déclaration
+fiscale visée à l'article 1000, est réputé avoir payé au ministre, à la date d'échéance du solde
+qui lui est applicable pour cette année d'imposition, en acompte sur son impôt à payer en vertu
+de la présente partie pour l'année, un montant égal à l'un des montants suivants : dans le cas où
+ni le particulier admissible ou […] ni son conjoint admissible ne sont des personnes non
+autonomes à la fin de l'année, le montant déterminé selon la formule suivante : (A × B) − (C + D)
+»* (`I-3, a. 1029.8.61.5, al. 1, par. a`)
+
+*« la lettre A représente l'un des pourcentages suivants : 36%, lorsque l'année d'imposition est
+l'année 2022 ; 37%, lorsque l'année d'imposition est l'année 2023 ; 38%, lorsque l'année
+d'imposition est l'année 2024 ; 39%, lorsque l'année d'imposition est l'année 2025 ; 40%, lorsque
+l'année d'imposition est une année postérieure à l'année 2025 ; la lettre B représente l'ensemble
+des montants dont chacun est une dépense admissible effectuée par le particulier admissible dans
+l'année ; la lettre C représente 3% de l'excédent, sur 60 135 $, du moindre de 100 000 $ et du
+revenu familial du particulier admissible pour l'année ; la lettre D représente 7% de l'excédent,
+sur 100 000 $, du revenu familial du particulier admissible pour l'année »*
+(`I-3, a. 1029.8.61.5, al. 2`)
+
+*« Toutefois, pour l'application du paragraphe b du deuxième alinéa, l'ensemble des montants dont
+chacun est une dépense admissible effectuée par un particulier admissible dans une année
+d'imposition ne peut excéder l'un des montants suivants : 25 500 $, lorsque le particulier
+admissible est une personne non autonome à la fin de l'année ; 19 500 $, lorsque le particulier
+admissible n'est pas visé au paragraphe a. »* (`I-3, a. 1029.8.61.5, al. 4`)
+
+*« un particulier admissible qui, dans une année d'imposition, effectue une dépense admissible
+[…] »* — la définition de `« dépense admissible »` exige que le montant se rapporte à un service
+rendu **après que le particulier a atteint l'âge de 70 ans** (`I-3, a. 1029.8.61.1, par. a de la
+définition`).
+
+Ce crédit est le seul de la grappe à combiner **deux taux de récupération successifs** sur la même
+assiette : 3 % sur la tranche de revenu familial comprise entre 60 135 $ et 100 000 $, puis 7 %
+au-delà. La récupération est donc progressive en apparence, mais son assiette est plafonnée par
+le moindre de 100 000 $ et du revenu : au-delà de 100 000 $, la lettre `C` est figée à 3 % de
+39 865 $ = 1 195,95 $, et seule la lettre `D` continue de croître. Le montant maximal du crédit
+est donc atteint bien avant le sommet de l'assiette.
+
+```catala
+scope RefundableCredits:
+  definition home_support_rate equals
+    if tax_year >= 2026 then 40% else 39%
+
+  definition home_support_capped_expenses equals
+    Money.min of eligible_home_support_expenses, $19,500
+
+  definition home_support_first_reduction equals
+    (Money.max of ((Money.min of family_net_income, $100,000) - $60,135), $0) * 3%
+
+  definition home_support_second_reduction equals
+    (Money.max of (family_net_income - $100,000), $0) * 7%
+
+  label home_support_rule
+  definition home_support_senior_credit equals
+    $0
+
+  exception home_support_rule
+  definition home_support_senior_credit
+    under condition is_senior
+    consequence equals
+      Money.max of ((home_support_capped_expenses * home_support_rate)
+        - (home_support_first_reduction + home_support_second_reduction)), $0
+```
+
+## 7. Total et empilement des récupérations
+
+*« est réputé avoir payé au ministre […] en acompte sur son impôt à payer »* — six fois, dans six
+articles différents. Les six montants s'**additionnent** sans coordination : aucun article ne
+prévoit de plafond global, aucun ne tient compte des récupérations déjà appliquées par un autre
+crédit, et aucun ne mutualise le revenu familial servant d'assiette.
+
+```catala
+scope RefundableCredits:
+  definition total_refundable_credits equals
+    solidarity_credit
+    + work_premium
+    + family_allowance
+    + childcare_credit
+    + senior_assistance_credit
+    + home_support_senior_credit
+```
+
+### 7.1 Le mur de taux marginaux effectifs (METR)
+
+Les récupérations ne se déclenchent pas aux mêmes seuils, mais elles se **chevauchent** sur une
+plage étroite. Pour la famille monoparentale de deux enfants, locataire, déclarant 12 000 $ de
+frais de garde (cas 2 à 4 des tests), l'empilement produit sur la seule année 2026 :
+
+| Tranche de revenu familial | Solidarité | Prime au travail | Allocation famille | Barème des frais de garde | Récupération cumulée |
+| --- | --- | --- | --- | --- | --- |
+| 25 835 $ à 38 010 $ | 0 % | 10 % | 0 % | aucun saut (75 % constant) | **10 %** |
+| 38 010 $ à 43 280 $ | 0 % | 10 % | 0 % | 1 point par tranche, soit 8,5 à 8,6 % | **18,5 %** |
+| 43 280 $ à 43 635 $ | 6 % | 10 % | 0 % | 1 point (≈ 8,5 %) | **24,5 %** |
+| 43 635 $ (saut net) | — | — | — | 71 % → 70 % : 120 $ perdus d'un coup | **saut sec** |
+| 43 635 $ à 59 369 $ | 6 % | 10 % | 0 % | aucun saut | **16 %** |
+| 59 369 $ à 100 000 $ | 6 % | 10 % | 4 % | aucun saut | **20 %** |
+| au-delà de 100 000 $ | 6 % | 10 % | 4 % puis plancher | aucun saut | **20 %** |
+
+À ces 20 % s'ajoute l'impôt du Québec lui-même : 14 % au premier palier (`I-3, a. 750`), puis
+19 % — soit un taux marginal effectif combiné de **34 % à 39 %** pour un ménage dont le revenu
+se situe entre 59 369 $ et 100 000 $. Sur la tranche 43 280 $ à 43 635 $, le cumul atteint
+**24,5 %** avant même l'impôt, soit environ 44 % avec l'impôt et la cotisation d'assurance
+médicaments : un dollar de revenu supplémentaire y laisse au ménage un peu plus de cinquante
+cents.
+
+Le point le plus dur de la Loi n'est pas un taux, c'est un **saut** : la perte d'un point de
+barème à 43 635 $ fait disparaître 120 $ de crédit sur 12 000 $ de frais, sans aucune progressivité.
+Sur ce dollar de revenu, le taux marginal effectif tend vers l'infini. La Loi compte au moins
+sept de ces sauts (un par marche du barème de `a. 1029.8.80`), et aucun article ne les amortit.
+
+### 7.2 Les définitions recopiées
+
+Le même concept est défini six fois, presque mot pour mot, dans six séries d'articles :
+
+| Concept | Où il est défini | Nombre d'occurrences |
+| --- | --- | --- |
+| `conjoint admissible` | `1029.8.116.1`, `1029.8.116.36`, `1029.8.67`, `1029.8.61.1` | 4 définitions, toutes renvoyant aux `aa. 776.41.1 à 776.41.4` |
+| `particulier admissible` | `1029.8.116.1`, `1029.8.116.12`, `1029.8.61.1`, `1029.8.61.8` | 4 définitions, une par section |
+| `revenu familial` | `1029.8.116.12`, `1029.8.67`, `1029.8.61.8`, `1029.8.116.36` (par renvoi) | 4 énoncés, dont 3 assiettes distinctes |
+| Résidence au Québec le 31 décembre | `1029.8.116.5`, `1029.8.116.16`, `1029.8.79`, `1029.8.61.5` | 4 clauses |
+| Règle de non-résidence pendant l'année | `1029.8.116.4`, `1029.8.116.15`, `1029.8.61.13`, `1029.8.61.8` | 4 articles |
+| Détention en prison de plus de 183 jours | `1029.8.116.1`, `1029.8.116.5.2`, `1029.8.116.8.1`, `1029.8.116.12`, `1029.8.116.16` | 5 clauses |
+| Seuil de réduction | `1029.8.116.5.1` (prime), `1029.8.61.22.1` (allocation famille), `1029.8.116.16` (solidarité) | 3 mécanismes de publication distincts |
+
+Le cas le plus révélateur est celui du **seuil de réduction de l'allocation famille**, qui n'est
+pas un montant : l'article `1029.8.61.22` le définit comme *« le montant à compter duquel le
+revenu total d'un particulier admissible […] fait en sorte que le particulier admissible est
+réputé avoir payé au ministre un montant égal à zéro en acompte sur son impôt à payer pour
+l'année en vertu du premier alinéa de l'article 1029.8.116.5 »* — c'est-à-dire **le point où la
+prime au travail s'annule**. L'allocation famille et la prime au travail sont donc
+mathématiquement couplées : le seuil de l'une est défini comme le zéro de l'autre, et l'article
+`1029.8.61.22.1` confie au seul ministre des Finances le soin de publier les deux montants à la
+Gazette. Un contribuable ne peut pas calculer son allocation famille sans calculer sa prime au
+travail, ni l'inverse sans l'autre.
+
+### 7.3 Le plancher de l'allocation famille empêche la cohérence
+
+L'allocation famille est la seule prestation de la grappe qui **survit à toute récupération**
+(`G + H`). Cette asymétrie a une conséquence : il n'existe aucun revenu familial au Québec au-delà
+duquel un ménage cesse de recevoir un crédit remboursable. Le taux marginal effectif ne redescend
+donc jamais à celui de l'impôt seul, et le nombre de programmes à administrer ne décroît jamais
+avec le revenu.

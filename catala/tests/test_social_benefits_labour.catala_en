@@ -1,0 +1,477 @@
+> Using Social_benefits_labour
+
+> Using Qc_parameters
+
+# Tests — prestations d'assistance, normes du travail et revenus de remplacement
+
+Les valeurs attendues proviennent du texte en vigueur : `A-13.1.1, r. 1, aa. 52, 53, 56, 114,
+131 et 156`, `N-1.1, aa. 55, 74, 82 et 84.0.4`, `A-3.001, aa. 45 et 63`, `A-25, aa. 51 et 52`.
+
+## Aide financière de dernier recours
+
+```catala
+#[test]
+declaration scope TestAideSocialeAdulteSeul:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestAideSocialeAdulteSeul:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $0
+      -- liquid_assets: $0
+    }
+  assertion (res.liquid_asset_limit = $885)
+  assertion (res.liquid_asset_exclusion = $1,500)
+  assertion (res.eligible_by_assets = true)
+  assertion (res.base_monthly_benefit = $800)
+  assertion (res.work_income_exemption = $200)
+  assertion (res.benefit_clawback = $0)
+  assertion (res.net_monthly_benefit = $800)
+  assertion (res.annual_social_assistance = $9,600)
+
+#[test]
+declaration scope TestAideSocialeFamilleDeuxAdultes:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestAideSocialeFamilleDeuxAdultes:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $600
+      -- liquid_assets: $0
+    }
+  assertion (res.liquid_asset_limit = $1,319)
+  assertion (res.liquid_asset_exclusion = $2,500)
+  assertion (res.work_income_exemption = $300)
+  assertion (res.base_monthly_benefit = $1,238)
+  assertion (res.benefit_clawback = $300)
+  assertion (res.net_monthly_benefit = $938)
+  assertion (res.annual_social_assistance = $11,256)
+
+#[test]
+declaration scope TestExclusionIntegralementPreservee:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestExclusionIntegralementPreservee:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $200
+      -- liquid_assets: $0
+    }
+  ## Les 200 $ d'exclusion ne sont pas entames : la prestation reste intacte.
+  assertion (res.benefit_clawback = $0)
+  assertion (res.net_monthly_benefit = $800)
+```
+
+Au-delà de `200 $` (adulte seul) ou de `300 $` (famille de 2 adultes) de revenus de travail
+mensuels, chaque dollar gagné retire un dollar de prestation : le taux marginal effectif est de
+`100 %`. À `1 000 $` de revenus de travail, l'adulte seul a déjà perdu l'intégralité de sa
+prestation de base de `800 $`, alors que son revenu total demeure inférieur au seuil de faible
+revenu : c'est le « mur » du programme.
+
+```catala
+#[test]
+declaration scope TestMurDeRecuperationCentPourCent:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestMurDeRecuperationCentPourCent:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $1,000
+      -- liquid_assets: $0
+    }
+  assertion (res.benefit_clawback = $800)
+  assertion (res.net_monthly_benefit = $0)
+  assertion (res.annual_social_assistance = $0)
+
+#[test]
+declaration scope TestRecuperationAuDelaDuMur:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestRecuperationAuDelaDuMur:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $1,500
+      -- liquid_assets: $0
+    }
+  ## 1 500 $ - 300 $ = 1 200 $ retirés de 1 238 $ : il reste 38 $.
+  assertion (res.benefit_clawback = $1,200)
+  assertion (res.net_monthly_benefit = $38)
+  assertion (res.annual_social_assistance = $456)
+
+#[test]
+declaration scope TestSolidariteAdulteSeul:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestSolidariteAdulteSeul:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_severe_employment_constraint: true
+      -- monthly_work_income: $0
+      -- liquid_assets: $0
+    }
+  ## a. 53, al. 1, par. 1° : le plafond d'avoirs passe de 885 $ à 2 500 $.
+  assertion (res.liquid_asset_limit = $2,500)
+  ## a. 156 : allocation de solidarité sociale plutôt que prestation d'aide sociale.
+  assertion (res.base_monthly_benefit = $1,215)
+  assertion (res.work_income_exemption = $200)
+  assertion (res.net_monthly_benefit = $1,215)
+  assertion (res.annual_social_assistance = $14,580)
+
+#[test]
+declaration scope TestSolidariteFamille:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestSolidariteFamille:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- has_severe_employment_constraint: true
+      -- monthly_work_income: $300
+      -- liquid_assets: $0
+    }
+  assertion (res.liquid_asset_limit = $2,500)
+  assertion (res.base_monthly_benefit = $1,816)
+  assertion (res.work_income_exemption = $300)
+  assertion (res.benefit_clawback = $0)
+  assertion (res.net_monthly_benefit = $1,816)
+```
+
+Le plafond d'avoirs liquides est une falaise, non une pente : à `885 $` l'adulte seul conserve
+l'intégralité de sa prestation de base; à `886 $` il est inadmissible et ne reçoit rien du tout.
+
+```catala
+#[test]
+declaration scope TestFalaiseAvoirsLiquidesAdulteSeul:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestFalaiseAvoirsLiquidesAdulteSeul:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $0
+      -- liquid_assets: $885
+    }
+  assertion (res.eligible_by_assets = true)
+  assertion (res.net_monthly_benefit = $800)
+
+#[test]
+declaration scope TestFalaiseAvoirsLiquidesUnDollarDeTrop:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestFalaiseAvoirsLiquidesUnDollarDeTrop:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $0
+      -- liquid_assets: $886
+    }
+  ## Un dollar d'épargne de plus coûte 800 $ par mois, soit 9 600 $ par année.
+  assertion (res.eligible_by_assets = false)
+  assertion (res.net_monthly_benefit = $0)
+  assertion (res.annual_social_assistance = $0)
+
+#[test]
+declaration scope TestFalaiseAvoirsLiquidesFamille:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestFalaiseAvoirsLiquidesFamille:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $0
+      -- liquid_assets: $1,320
+    }
+  assertion (res.liquid_asset_limit = $1,319)
+  assertion (res.eligible_by_assets = false)
+  assertion (res.net_monthly_benefit = $0)
+
+#[test]
+declaration scope TestFalaiseAvoirsLiquidesFamilleLimite:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestFalaiseAvoirsLiquidesFamilleLimite:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- has_severe_employment_constraint: false
+      -- monthly_work_income: $0
+      -- liquid_assets: $1,319
+    }
+  assertion (res.eligible_by_assets = true)
+  assertion (res.net_monthly_benefit = $1,238)
+
+#[test]
+declaration scope TestPiegeEpargneSolidarite:
+  output res content Social_benefits_labour.SocialAssistance
+
+scope TestPiegeEpargneSolidarite:
+  definition res equals
+    output of Social_benefits_labour.SocialAssistance with {
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- has_severe_employment_constraint: true
+      -- monthly_work_income: $0
+      -- liquid_assets: $2,500
+    }
+  ## a. 55, al. 1, par. 2° d : les avoirs au-delà de l'exclusion de 1 500 $ (a. 131)
+  ## sont soustraits dollar pour dollar, même si a. 53 les autorise jusqu'à 2 500 $.
+  assertion (res.eligible_by_assets = true)
+  assertion (res.benefit_clawback = $1,000)
+  assertion (res.net_monthly_benefit = $215)
+  assertion (res.annual_social_assistance = $2,580)
+```
+
+## Normes du travail
+
+```catala
+#[test]
+declaration scope TestHeuresSupplementaires:
+  output res content Social_benefits_labour.LabourStandards
+
+scope TestHeuresSupplementaires:
+  definition res equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $20
+      -- weekly_hours: 45.0
+      -- service_months: 24
+      -- annual_gross_wages: $30,000
+      -- dismissed_count: 0
+    }
+  ## 45 h x 20 $ = 900 $, dont 5 h majorées de 50 % : 5 x 10 $ = 50 $.
+  assertion (res.weekly_pay = $900)
+  assertion (res.overtime_premium = $50)
+  assertion (res.vacation_rate = 4%)
+  assertion (res.vacation_indemnity = $1,200)
+  assertion (res.termination_notice_weeks = 2)
+  assertion (res.collective_notice_weeks = 0)
+
+#[test]
+declaration scope TestSemaineNormaleQuaranteHeures:
+  output res content Social_benefits_labour.LabourStandards
+
+scope TestSemaineNormaleQuaranteHeures:
+  definition res equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 6
+      -- annual_gross_wages: $52,000
+      -- dismissed_count: 0
+    }
+  assertion (res.weekly_pay = $1,000)
+  assertion (res.overtime_premium = $0)
+  assertion (res.termination_notice_weeks = 1)
+
+#[test]
+declaration scope TestIndemniteVacancesSixPourCent:
+  output res content Social_benefits_labour.LabourStandards
+
+scope TestIndemniteVacancesSixPourCent:
+  definition res equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 36
+      -- annual_gross_wages: $50,000
+      -- dismissed_count: 0
+    }
+  ## a. 69 et a. 74, al. 1 : trois ans de service continu donnent 3 semaines / 6 %.
+  assertion (res.vacation_rate = 6%)
+  assertion (res.vacation_indemnity = $3,000)
+
+#[test]
+declaration scope TestIndemniteVacancesQuatrePourCent:
+  output res content Social_benefits_labour.LabourStandards
+
+scope TestIndemniteVacancesQuatrePourCent:
+  definition res equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 35
+      -- annual_gross_wages: $50,000
+      -- dismissed_count: 0
+    }
+  assertion (res.vacation_rate = 4%)
+  assertion (res.vacation_indemnity = $2,000)
+
+#[test]
+declaration scope TestAvisCessationConventionConsolidee:
+  output res content Social_benefits_labour.LabourStandards
+
+scope TestAvisCessationConventionConsolidee:
+  definition res equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 120
+      -- annual_gross_wages: $52,000
+      -- dismissed_count: 0
+    }
+  ## Convention de lecture : les bornes hautes sont exclues des tranches inférieures.
+  assertion (res.termination_notice_weeks = 8)
+
+#[test]
+declaration scope TestLicenciementCollectif:
+  output res_min content Social_benefits_labour.LabourStandards
+  output res_dix content Social_benefits_labour.LabourStandards
+  output res_cent content Social_benefits_labour.LabourStandards
+  output res_trois_cents content Social_benefits_labour.LabourStandards
+
+scope TestLicenciementCollectif:
+  definition res_min equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 24
+      -- annual_gross_wages: $52,000
+      -- dismissed_count: 9
+    }
+  definition res_dix equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 24
+      -- annual_gross_wages: $52,000
+      -- dismissed_count: 10
+    }
+  definition res_cent equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 24
+      -- annual_gross_wages: $52,000
+      -- dismissed_count: 100
+    }
+  definition res_trois_cents equals
+    output of Social_benefits_labour.LabourStandards with {
+      -- hourly_wage: $25
+      -- weekly_hours: 40.0
+      -- service_months: 24
+      -- annual_gross_wages: $52,000
+      -- dismissed_count: 300
+    }
+  ## a. 84.0.4 : aucune obligation ministérielle sous 10 licenciements.
+  assertion (res_min.collective_notice_weeks = 0)
+  assertion (res_dix.collective_notice_weeks = 8)
+  assertion (res_cent.collective_notice_weeks = 12)
+  assertion (res_trois_cents.collective_notice_weeks = 16)
+```
+
+## Le chevauchement littéral de l'alinéa 2 de l'article 82
+
+Les tests ci-dessous n'utilisent que des durées de service qui tombent dans une seule tranche du
+texte. La portée `TerminationNoticeLiteral` est écrite, elle, avec les bornes inclusives du
+texte, de sorte que `clerk test` ne peut pas la sonder aux deux points de chevauchement :
+`service_months = 60` et `service_months = 120` produisent chacun deux conséquences valides et
+lèvent une erreur de conflit d'exécution. La preuve s'obtient hors de la suite de tests :
+
+    catala interpret -s TerminationNoticeLiteral src/social_benefits_labour.catala_en \
+      --input='{"service_months": 60}'
+
+    --> Error: During evaluation: conflict between multiple valid consequences
+        for assigning the same variable.
+
+    catala interpret -s TerminationNoticeLiteral src/social_benefits_labour.catala_en \
+      --input='{"service_months": 120}'
+
+    --> Error: During evaluation: conflict between multiple valid consequences
+        for assigning the same variable.
+
+```catala
+#[test]
+declaration scope TestAvisLitteralHorsChevauchement:
+  output res_moins_un_an content Social_benefits_labour.TerminationNoticeLiteral
+  output res_deux_ans content Social_benefits_labour.TerminationNoticeLiteral
+  output res_six_ans_huit_mois content Social_benefits_labour.TerminationNoticeLiteral
+  output res_onze_ans_huit_mois content Social_benefits_labour.TerminationNoticeLiteral
+
+scope TestAvisLitteralHorsChevauchement:
+  definition res_moins_un_an equals
+    output of Social_benefits_labour.TerminationNoticeLiteral with {
+      -- service_months: 6
+    }
+  definition res_deux_ans equals
+    output of Social_benefits_labour.TerminationNoticeLiteral with {
+      -- service_months: 24
+    }
+  definition res_six_ans_huit_mois equals
+    output of Social_benefits_labour.TerminationNoticeLiteral with {
+      -- service_months: 80
+    }
+  definition res_onze_ans_huit_mois equals
+    output of Social_benefits_labour.TerminationNoticeLiteral with {
+      -- service_months: 140
+    }
+  assertion (res_moins_un_an.notice_weeks = 1)
+  assertion (res_deux_ans.notice_weeks = 2)
+  assertion (res_six_ans_huit_mois.notice_weeks = 4)
+  assertion (res_onze_ans_huit_mois.notice_weeks = 8)
+```
+
+## Indemnité de remplacement du revenu
+
+```catala
+#[test]
+declaration scope TestIndemniteSousLePlafond:
+  output res content Social_benefits_labour.IncomeReplacementIndemnity
+
+scope TestIndemniteSousLePlafond:
+  definition res equals
+    output of Social_benefits_labour.IncomeReplacementIndemnity with {
+      -- tax_year: 2026
+      -- annual_gross_employment_income: $80,000
+      -- annual_weighted_deductions: $20,000
+    }
+  ## A-3.001, a. 45 : 90 % de 60 000 $ = 54 000 $, soit 4 500 $ par mois.
+  assertion (res.insurable_maximum = $103,000)
+  assertion (res.insurable_income = $80,000)
+  assertion (res.net_income = $60,000)
+  assertion (res.replacement_indemnity = $54,000)
+  assertion (res.monthly_indemnity = $4,500)
+
+#[test]
+declaration scope TestIndemniteAuPlafondAssurable:
+  output res content Social_benefits_labour.IncomeReplacementIndemnity
+
+scope TestIndemniteAuPlafondAssurable:
+  definition res equals
+    output of Social_benefits_labour.IncomeReplacementIndemnity with {
+      -- tax_year: 2026
+      -- annual_gross_employment_income: $150,000
+      -- annual_weighted_deductions: $40,000
+    }
+  ## A-25, a. 52 : le revenu brut est plafonné à 103 000 $ avant déduction.
+  assertion (res.insurable_income = $103,000)
+  assertion (res.net_income = $63,000)
+  assertion (res.replacement_indemnity = $56,700)
+  assertion (res.monthly_indemnity = $4,725)
+
+#[test]
+declaration scope TestIndemnitePlafondAnterieur:
+  output res content Social_benefits_labour.IncomeReplacementIndemnity
+
+scope TestIndemnitePlafondAnterieur:
+  definition res equals
+    output of Social_benefits_labour.IncomeReplacementIndemnity with {
+      -- tax_year: 2023
+      -- annual_gross_employment_income: $150,000
+      -- annual_weighted_deductions: $40,000
+    }
+  assertion (res.insurable_maximum = $91,000)
+  assertion (res.net_income = $51,000)
+  assertion (res.replacement_indemnity = $45,900)
+```

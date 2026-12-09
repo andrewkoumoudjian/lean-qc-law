@@ -1,0 +1,450 @@
+> Using I3_refundable_credits
+
+> Using Qc_parameters
+
+# Tests du module I3_refundable_credits (année d'imposition 2026)
+
+Chaque test isole un contribuable type et vérifie **chaque crédit séparément** puis le total,
+parce que le total seul masquerait les compensations entre récupérations. Les cas 2 à 4 forment
+une série : même famille monoparentale de deux enfants, revenu familial porté de 35 000 $ à
+40 000 $ puis 60 000 $, ce qui fait apparaître la récupération superposée de la prime au travail,
+de la solidarité, de l'allocation famille et du barème des frais de garde.
+
+## 1. Travailleur seul à faible revenu (prime au travail + solidarité)
+
+12 000 $ de revenu de travail, locataire, vivant seul, sans enfant. Prime au travail à 11,6 %
+sur l'excédent de 2 400 $ : 9 600 $ x 11,6 % = 1 113,60 $. Solidarité : 364 $ (base) + 172 $
+(personne seule) + 748 $ (volet logement) = 1 284 $, aucune récupération sous 43 280 $.
+
+```catala
+#[test]
+declaration scope TestLowIncomeSingleWorker:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestLowIncomeSingleWorker:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $12,000
+      -- family_net_income: $12,000
+      -- num_children: 0
+      -- age: 30
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.work_premium = $1,113.60)
+  assertion (res.solidarity_credit = $1,284)
+  assertion (res.family_allowance = $0)
+  assertion (res.total_refundable_credits = $2,397.60)
+```
+
+## 2. Famille monoparentale, deux enfants, 35 000 $, 12 000 $ de frais de garde
+
+Prime au travail au taux majoré de 30 % : le palier s'arrête au seuil de 25 835 $, puis la
+récupération de 10 % mord sur 9 165 $ : 7 030,50 $ - 916,50 $ = 6 114 $. Allocation famille
+sous le seuil de 59 369 $ : 3 006 $ x 2 + 1 054 $ = 7 066 $. Frais de garde à 75 % (revenu
+inférieur à 38 010 $) : 9 000 $. Total 23 782 $.
+
+```catala
+#[test]
+declaration scope TestSingleParentTwoChildren35k:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestSingleParentTwoChildren35k:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $35,000
+      -- family_net_income: $35,000
+      -- num_children: 2
+      -- age: 34
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.work_premium = $6,114)
+  assertion (res.solidarity_credit = $1,602)
+  assertion (res.family_allowance = $7,066)
+  assertion (res.childcare_credit = $9,000)
+  assertion (res.total_refundable_credits = $23,782)
+```
+
+## 3. Même famille à 40 000 $ : première marche du barème des frais de garde
+
+Le revenu franchit 39 415 $, le taux passe de 75 % à 73 %, et la prime au travail perd 10 % de
+5 000 $ supplémentaires. Les crédits tombent de 23 782 $ à 23 042 $ : 740 $ de moins pour
+5 000 $ de revenu de plus, soit 14,8 % de récupération **sur les seuls crédits remboursables**.
+
+```catala
+#[test]
+declaration scope TestSingleParentTwoChildren40k:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestSingleParentTwoChildren40k:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $40,000
+      -- family_net_income: $40,000
+      -- num_children: 2
+      -- age: 34
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.work_premium = $5,614)
+  assertion (res.solidarity_credit = $1,602)
+  assertion (res.family_allowance = $7,066)
+  assertion (res.childcare_credit = $8,760)
+  assertion (res.total_refundable_credits = $23,042)
+```
+
+## 4. Même famille à 60 000 $ : les quatre récupérations se cumulent
+
+La prime au travail tombe à 3 614 $, la solidarité perd 6 % de 16 720 $ (1 003,20 $), le taux de
+garde passe à 70 %, et l'allocation famille commence sa récupération de 4 %. Total 19 653,56 $,
+soit une perte de 4 128,44 $ de crédits par rapport à 35 000 $ de revenu familial.
+
+```catala
+#[test]
+declaration scope TestSingleParentTwoChildren60k:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestSingleParentTwoChildren60k:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $60,000
+      -- family_net_income: $60,000
+      -- num_children: 2
+      -- age: 34
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.work_premium = $3,614)
+  assertion (res.solidarity_credit = $598.80)
+  assertion (res.family_allowance = $7,040.76)
+  assertion (res.childcare_credit = $8,400)
+  assertion (res.total_refundable_credits = $19,653.56)
+```
+
+## 5. Aîné à faible revenu : soutien aux aînés et maintien à domicile
+
+72 ans, personne seule, 20 000 $ de revenu familial, 8 000 $ de services à domicile. Le crédit
+abrogé de soutien aux aînés verse le maximum de 2 000 $ (revenu sous le seuil de 60 135 $), le
+maintien à domicile verse 40 % de 8 000 $ = 3 200 $ sans récupération, et la solidarité donne
+364 $ + 172 $ = 536 $ (aucun volet logement, donc récupération à 3 %, mais revenu sous le seuil).
+
+```catala
+#[test]
+declaration scope TestSeniorLowIncome:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestSeniorLowIncome:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $0
+      -- family_net_income: $20,000
+      -- num_children: 0
+      -- age: 72
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $8,000
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: false
+    }
+  assertion (res.senior_assistance_credit = $2,000)
+  assertion (res.home_support_senior_credit = $3,200)
+  assertion (res.solidarity_credit = $536)
+  assertion (res.total_refundable_credits = $5,736)
+```
+
+## 6. Couple d'aînés à revenu moyen : la solidarité s'éteint, le maintien à domicile survit
+
+72 ans, couple, 90 000 $ de revenu familial, 25 000 $ de services à domicile plafonnés à
+19 500 $. La solidarité est entièrement récupérée (6 % de 46 720 $ = 2 803,20 $ contre 1 635 $ de
+crédit brut) : elle vaut zéro. Le soutien aux aînés perd 5,31 % de 29 865 $ et le maintien à
+domicile perd deux fois (3 % sur la même tranche).
+
+```catala
+#[test]
+declaration scope TestSeniorMiddleIncomeCouple:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestSeniorMiddleIncomeCouple:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Couple
+      -- work_income: $0
+      -- family_net_income: $90,000
+      -- num_children: 0
+      -- age: 72
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $25,000
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.solidarity_credit = $0)
+  assertion (res.senior_assistance_credit = $2,414.17)
+  assertion (res.home_support_senior_credit = $6,904.05)
+  assertion (res.total_refundable_credits = $9,318.22)
+```
+
+## 7. Plancher statutaire de l'allocation famille à revenu très élevé
+
+200 000 $ de revenu familial, deux enfants. La récupération de 4 % sur 140 631 $ vaut 5 625,24 $,
+ce qui ramènerait le montant sous le plancher : la Loi impose donc `G + H`, soit 1 196 $ x 2 +
+421 $ = 2 813 $. C'est le seul crédit de la grappe qui ne peut pas s'éteindre.
+
+```catala
+#[test]
+declaration scope TestFamilyAllowanceFloorHighIncome:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestFamilyAllowanceFloorHighIncome:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $200,000
+      -- family_net_income: $200,000
+      -- num_children: 2
+      -- age: 45
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.family_allowance = $2,813)
+  assertion (res.work_premium = $0)
+  assertion (res.solidarity_credit = $0)
+  assertion (res.total_refundable_credits = $2,813)
+```
+
+## 8. Revenu de travail nul : prime au travail nulle, solidarité intacte
+
+La prime au travail n'a **aucun montant de base** : la lettre B est l'excédent sur 2 400 $, qui
+est négatif et donc nul. Un contribuable sans revenu de travail reçoit 0 $ de prime, mais
+1 284 $ de solidarité — les deux crédits n'ont pas la même logique d'amorçage.
+
+```catala
+#[test]
+declaration scope TestZeroWorkIncome:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestZeroWorkIncome:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $0
+      -- family_net_income: $0
+      -- num_children: 0
+      -- age: 30
+      -- eligible_childcare_expenses: $5,000
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.work_premium = $0)
+  assertion (res.solidarity_credit = $1,284)
+  assertion (res.childcare_credit = $0)
+  assertion (res.total_refundable_credits = $1,284)
+```
+
+## 9. Couple avec un enfant : taux de 25 % et volet logement de 821 $
+
+Le taux de la prime au travail d'un couple avec enfant à charge est de 25 %, et le seuil de
+récupération est porté à 37 415 $, mais le montant de départ passe aussi à 3 600 $. Le volet
+logement du couple (821 $) est supérieur à celui d'une personne seule (677 $), mais inférieur à
+la somme des deux volets de personnes seules vivant séparément.
+
+```catala
+#[test]
+declaration scope TestCoupleOneChild:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestCoupleOneChild:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Couple
+      -- work_income: $30,000
+      -- family_net_income: $30,000
+      -- num_children: 1
+      -- age: 35
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.work_premium = $6,600)
+  assertion (res.solidarity_credit = $1,794)
+  assertion (res.family_allowance = $3,006)
+  assertion (res.total_refundable_credits = $11,400)
+```
+
+## 10. Plafond par enfant des frais de garde
+
+30 000 $ de frais réels pour un seul enfant : l'assiette est plafonnée à 11 800 $, puis
+multipliée par 78 % (revenu de 20 000 $ sous 21 555 $) = 9 204 $. La dépense au-delà du plafond
+n'est couverte par aucun autre crédit de la Loi.
+
+```catala
+#[test]
+declaration scope TestChildcareCapBinding:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestChildcareCapBinding:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $20,000
+      -- family_net_income: $20,000
+      -- num_children: 1
+      -- age: 33
+      -- eligible_childcare_expenses: $30,000
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: false
+    }
+  assertion (res.childcare_credit = $9,204)
+  assertion (res.solidarity_credit = $695)
+  assertion (res.work_premium = $5,280)
+  assertion (res.total_refundable_credits = $19,239)
+```
+
+## 11. Borne exacte du barème des frais de garde (38 010 $)
+
+À exactement 38 010 $, le taux est encore de 75 % (`« n'excède pas 38 010 $ »`) : 10 000 $ x
+75 % = 7 500 $. Un dollar de plus ferait basculer le taux à 74 % et coûterait 100 $ de crédit
+sur 10 000 $ de frais — un taux marginal effectif de 10 000 % sur ce dollar.
+
+```catala
+#[test]
+declaration scope TestChildcareRateBoundary:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestChildcareRateBoundary:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $38,010
+      -- family_net_income: $38,010
+      -- num_children: 1
+      -- age: 33
+      -- eligible_childcare_expenses: $10,000
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: false
+    }
+  assertion (res.childcare_credit = $7,500)
+  assertion (res.work_premium = $5,813)
+  assertion (res.family_allowance = $4,060)
+  assertion (res.solidarity_credit = $695)
+  assertion (res.total_refundable_credits = $18,068)
+```
+
+## 12. Aucun volet logement : récupération à 3 %, et solidarité presque éteinte
+
+Personne seule hébergée, 50 000 $ de revenu, sans enfant. Faute de volet logement, la Loi
+applique le taux réduit de 3 % : 364 $ - 201,60 $ = 162,40 $. Le même contribuable locataire
+recevrait 536 $ de plus et subirait 6 % de récupération — la différence entre être locataire et
+être hébergé vaut ici 739,60 $.
+
+```catala
+#[test]
+declaration scope TestNoHousingReducedClawback:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestNoHousingReducedClawback:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $50,000
+      -- family_net_income: $50,000
+      -- num_children: 0
+      -- age: 30
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: false
+    }
+  assertion (res.solidarity_credit = $162.40)
+  assertion (res.work_premium = $301.96)
+  assertion (res.total_refundable_credits = $464.36)
+```
+
+## 13. Division du volet logement entre colocataires
+
+Personne seule non visée par les deux premiers sous-paragraphes : le volet logement est de
+821 $ divisé par le nombre de personnes qui habitent ordinairement le logement. Le modèle
+retient deux occupants, soit 748 $ / 2 = 374 $.
+
+```catala
+#[test]
+declaration scope TestHousingSharedTenants:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestHousingSharedTenants:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $15,000
+      -- family_net_income: $15,000
+      -- num_children: 0
+      -- age: 28
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: true
+    }
+  assertion (res.solidarity_credit = $738)
+```
+
+## 14. Aîné de 69 ans : aucune ouverture des deux crédits aux aînés
+
+L'âge est la seule condition d'ouverture de `a. 1029.8.61.5` et de l'article abrogé. À 69 ans,
+8 000 $ de services à domicile ne donnent rien — pas même un crédit partiel au prorata des
+services rendus après 70 ans.
+
+```catala
+#[test]
+declaration scope TestBelowSeniorAge:
+  output res content I3_refundable_credits.RefundableCredits
+
+scope TestBelowSeniorAge:
+  definition res equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- work_income: $0
+      -- family_net_income: $20,000
+      -- num_children: 0
+      -- age: 69
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $8,000
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: false
+    }
+  assertion (res.senior_assistance_credit = $0)
+  assertion (res.home_support_senior_credit = $0)
+  assertion (res.solidarity_credit = $536)
+  assertion (res.total_refundable_credits = $536)
+```

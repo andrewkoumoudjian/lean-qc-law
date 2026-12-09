@@ -1,0 +1,446 @@
+> Using Property_resource_tax
+
+# Tests — droits sur les mutations immobilières (D-15.1) et impôt minier (I-0.4)
+
+## 1. Taxe de bienvenue : régime provincial (D-15.1, a. 2, al. 1)
+
+```catala
+#[test]
+declaration scope TestProvincialHome450k:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestProvincialHome450k:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $450,000
+      -- municipal_assessment: $450,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.tax_base = $450,000)
+  assertion (res.is_exempt = false)
+  assertion (res.transfer_duty = $4,860.50)
+
+#[test]
+declaration scope TestProvincialHomeUnderFirstBracket:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestProvincialHomeUnderFirstBracket:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $60,000
+      -- municipal_assessment: $60,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.transfer_duty = $300)
+
+#[test]
+declaration scope TestProvincialHomeBracketTwoBoundary:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestProvincialHomeBracketTwoBoundary:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $315,000
+      -- municipal_assessment: $315,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.transfer_duty = $2,835.50)
+```
+
+## 2. Ville de Montréal : tranches supérieures (charte C-11.4)
+
+```catala
+#[test]
+declaration scope TestMontrealHome1M2:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestMontrealHome1M2:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $1,200,000
+      -- municipal_assessment: $1,200,000
+      -- is_montreal: true
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.transfer_duty = $29,541)
+
+#[test]
+declaration scope TestMontrealHome4M:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestMontrealHome4M:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $4,000,000
+      -- municipal_assessment: $4,000,000
+      -- is_montreal: true
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.transfer_duty = $164,611)
+
+#[test]
+declaration scope TestMontrealBelowSupplementThreshold:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestMontrealBelowSupplementThreshold:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $500,000
+      -- municipal_assessment: $500,000
+      -- is_montreal: true
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  ## Sous 552 300 $, Montréal perçoit le taux provincial de 1,5 %
+  assertion (res.transfer_duty = $5,610.50)
+```
+
+## 3. Base d'imposition : évaluation supérieure au prix (a. 2, al. 2)
+
+```catala
+#[test]
+declaration scope TestAssessmentExceedsPrice:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestAssessmentExceedsPrice:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $400,000
+      -- municipal_assessment: $500,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.tax_base = $500,000)
+  assertion (res.transfer_duty = $5,610.50)
+
+#[test]
+declaration scope TestPriceExceedsAssessment:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestPriceExceedsAssessment:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $450,000
+      -- municipal_assessment: $300,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.tax_base = $450,000)
+  assertion (res.transfer_duty = $4,860.50)
+```
+
+## 4. Le précipice des 90 % de droits de vote (a. 19, al. 1, par. a et d)
+
+```catala
+#[test]
+declaration scope TestCorporateTransfer899:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestCorporateTransfer899:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $450,000
+      -- municipal_assessment: $450,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 89.9%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.is_exempt = false)
+  assertion (res.transfer_duty = $4,860.50)
+
+#[test]
+declaration scope TestCorporateTransfer900:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestCorporateTransfer900:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $450,000
+      -- municipal_assessment: $450,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 90%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.is_exempt = true)
+  assertion (res.transfer_duty = $0)
+```
+
+## 5. Contournement par cession d'actions : tour de 50 M$
+
+```catala
+#[test]
+declaration scope TestCommercialTowerTitleTransfer:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestCommercialTowerTitleTransfer:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $50,000,000
+      -- municipal_assessment: $50,000,000
+      -- is_montreal: true
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.is_exempt = false)
+  assertion (res.transfer_duty = $2,694,611)
+
+#[test]
+declaration scope TestCommercialTowerShareDealBypass:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestCommercialTowerShareDealBypass:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $50,000,000
+      -- municipal_assessment: $50,000,000
+      -- is_montreal: true
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: true
+    }
+  ## Aucun acte de transfert d'immeuble : la Loi ne s'applique pas du tout
+  assertion (res.tax_base = $50,000,000)
+  assertion (res.is_exempt = true)
+  assertion (res.transfer_duty = $0)
+```
+
+## 6. Autres exonérations (a. 20)
+
+```catala
+#[test]
+declaration scope TestDirectLineFamilyTransfer:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestDirectLineFamilyTransfer:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $450,000
+      -- municipal_assessment: $450,000
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: true
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.is_exempt = true)
+  assertion (res.transfer_duty = $0)
+
+#[test]
+declaration scope TestBaseUnder5000:
+  output res content Property_resource_tax.PropertyTransferDuty
+
+scope TestBaseUnder5000:
+  definition res equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: 2026
+      -- consideration_price: $4,999
+      -- municipal_assessment: $4,999
+      -- is_montreal: false
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0%
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.is_exempt = true)
+  assertion (res.transfer_duty = $0)
+```
+
+## 7. Impôt minier : régime minimum (I-0.4, aa. 30.1 et 30.2)
+
+```catala
+#[test]
+declaration scope TestMiningMinimumOnlyLossYear:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningMinimumOnlyLossYear:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $50,000,000
+      -- annual_profit: $0
+    }
+  assertion (res.profit_margin = 0%)
+  assertion (res.minimum_mining_tax = $500,000)
+  assertion (res.profit_based_mining_tax = $0)
+  assertion (res.mining_tax_payable = $500,000)
+
+#[test]
+declaration scope TestMiningMinimumOverOutputThreshold:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningMinimumOverOutputThreshold:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $100,000,000
+      -- annual_profit: $0
+    }
+  ## 1 % sur 80 M$ + 4 % sur l'excédent de 20 M$
+  assertion (res.minimum_mining_tax = $1,600,000)
+  assertion (res.profit_based_mining_tax = $0)
+  assertion (res.mining_tax_payable = $1,600,000)
+
+#[test]
+declaration scope TestMiningLossYearNegativeProfit:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningLossYearNegativeProfit:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $10,000,000
+      -- annual_profit: -$2,000,000
+    }
+  assertion (res.profit_margin = 0%)
+  assertion (res.profit_based_mining_tax = $0)
+  assertion (res.mining_tax_payable = $100,000)
+```
+
+## 8. Impôt minier : tranches de marge bénéficiaire 16 % / 22 % / 28 % (a. 29.1)
+
+```catala
+#[test]
+declaration scope TestMiningMargin20Pct:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningMargin20Pct:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $100,000,000
+      -- annual_profit: $20,000,000
+    }
+  assertion (res.profit_margin = 20%)
+  ## 16 % × 20 M$, aucune tranche supérieure
+  assertion (res.profit_based_mining_tax = $3,200,000)
+  assertion (res.mining_tax_payable = $3,200,000)
+
+#[test]
+declaration scope TestMiningMargin40Pct:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningMargin40Pct:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $100,000,000
+      -- annual_profit: $40,000,000
+    }
+  assertion (res.profit_margin = 40%)
+  ## 16 % × 35 M$ + 22 % × 5 M$
+  assertion (res.profit_based_mining_tax = $6,700,000)
+  assertion (res.mining_tax_payable = $6,700,000)
+
+#[test]
+declaration scope TestMiningMargin60Pct:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningMargin60Pct:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $100,000,000
+      -- annual_profit: $60,000,000
+    }
+  assertion (res.profit_margin = 60%)
+  ## 16 % × 35 M$ + 22 % × 15 M$ + 28 % × 10 M$
+  assertion (res.profit_based_mining_tax = $11,700,000)
+  assertion (res.mining_tax_payable = $11,700,000)
+
+#[test]
+declaration scope TestMiningMarginExactly50Pct:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningMarginExactly50Pct:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $100,000,000
+      -- annual_profit: $50,000,000
+    }
+  assertion (res.profit_margin = 50%)
+  ## 1 % sur 80 M$ + 4 % sur l'excédent de 20 M$
+  assertion (res.minimum_mining_tax = $1,600,000)
+  ## 16 % × 35 M$ + 22 % × 15 M$, la tranche de 28 % reste à zéro
+  assertion (res.profit_based_mining_tax = $8,900,000)
+  assertion (res.mining_tax_payable = $8,900,000)
+
+#[test]
+declaration scope TestMiningOutputExactly80M:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningOutputExactly80M:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $80,000,000
+      -- annual_profit: $40,000,000
+    }
+  assertion (res.profit_margin = 50%)
+  ## Production exactement à 80 M$ : aucune portion au taux de 4 %
+  assertion (res.minimum_mining_tax = $800,000)
+  ## Les tranches de marge portent sur la production : 16 % × 28 M$ + 22 % × 12 M$
+  assertion (res.profit_based_mining_tax = $7,120,000)
+  assertion (res.mining_tax_payable = $7,120,000)
+```
+
+## 9. Impôt minier : marge réputée égale à 100 % (a. 29.0.2, al. 1, par. 1°)
+
+```catala
+#[test]
+declaration scope TestMiningProfitExceedsOutputValue:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningProfitExceedsOutputValue:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $10,000,000
+      -- annual_profit: $12,000,000
+    }
+  assertion (res.profit_margin = 100%)
+  ## Marge réputée à 100 % : 16 % × 35 % de 12 M$ + 22 % × 15 % + 28 % × 50 %
+  assertion (res.profit_based_mining_tax = $2,748,000)
+  assertion (res.mining_tax_payable = $2,748,000)
+```
+
+## 10. Impôt minier : dénominateur nul (a. 29.0.2, al. 1, par. 2°)
+
+```catala
+#[test]
+declaration scope TestMiningZeroOutputValue:
+  output res content Property_resource_tax.MiningTax
+
+scope TestMiningZeroOutputValue:
+  definition res equals
+    output of Property_resource_tax.MiningTax with {
+      -- annual_output_value: $0
+      -- annual_profit: $0
+    }
+  assertion (res.minimum_mining_tax = $0)
+  assertion (res.profit_based_mining_tax = $0)
+  assertion (res.mining_tax_payable = $0)
+```

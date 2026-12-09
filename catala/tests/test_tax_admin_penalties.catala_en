@@ -1,0 +1,464 @@
+> Using Tax_admin_penalties
+
+# Tests — Pénalités et intérêts administratifs (A-6.002) et frontières statutaires
+
+Trois familles de tests :
+
+1. le régime `A-6.002` (aa. 28, 59, 59.2, 59.3) : délais, plafonds, empilement ;
+2. les **paliers de jours** de l'article 59.2 (`7 / 8 / 14 / 15` jours) ;
+3. les paires `Literal` / `Fixed` : les scopes `Literal` sont testés **hors** des points de
+   bris (leur comportement fautif est capturé par le vérificateur Catala, hors `#[test]`), et
+   les scopes `Fixed` sont testés **exactement sur** les entrées antérieurement fautives.
+
+```catala
+#[test]
+declaration scope TestOnTimeFiling:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestOnTimeFiling:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 0
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 9%
+    }
+  assertion (res.late_filing_penalty = $0)
+  assertion (res.late_remittance_penalty = $0)
+  assertion (res.gross_negligence_penalty = $0)
+  assertion (res.simple_interest_estimate = $0)
+  assertion (res.total_penalties_and_interest = $0)
+```
+
+## A-6.002, a. 59 — production tardive : base, plafond, récidive
+
+```catala
+#[test]
+declaration scope TestOneMonthLateFiling:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestOneMonthLateFiling:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 1
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 0
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  assertion (res.late_filing_penalty = $6,000)
+  assertion (res.total_penalties_and_interest = $6,000)
+
+#[test]
+declaration scope TestTwelveMonthsLateFiling:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestTwelveMonthsLateFiling:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 12
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 0
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  assertion (res.late_filing_penalty = $17,000)
+
+#[test]
+declaration scope TestFifteenMonthsCapped:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestFifteenMonthsCapped:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 15
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 0
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  ## 5 % + 1 % × min(15, 12) = 17 % : le 13e mois de retard ne coûte plus rien
+  assertion (res.late_filing_penalty = $17,000)
+```
+
+## A-6.002, a. 59, al. 2 (récidive) — 10 % + 2 % par mois, plafond à 20 mois
+
+```catala
+#[test]
+declaration scope TestRepeatFilerTenMonths:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestRepeatFilerTenMonths:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 10
+      -- is_repeat_late_filer: true
+      -- days_late_remittance: 0
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  assertion (res.late_filing_penalty = $30,000)
+
+#[test]
+declaration scope TestRepeatFilerCapped:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestRepeatFilerCapped:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 25
+      -- is_repeat_late_filer: true
+      -- days_late_remittance: 0
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  ## 10 % + 2 % × min(25, 20) = 50 %
+  assertion (res.late_filing_penalty = $50,000)
+```
+
+## A-6.002, a. 59.2, al. 2 — les paliers de jours (7 / 8 / 14 / 15)
+
+```catala
+#[test]
+declaration scope TestRemittanceSevenDays:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestRemittanceSevenDays:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 7
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  ## « le retard n'excède pas sept jours » → 7 %
+  assertion (res.late_remittance_penalty = $7,000)
+
+#[test]
+declaration scope TestRemittanceEightDaysCliff:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestRemittanceEightDaysCliff:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 8
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  ## Un seul jour de plus : +4 points, soit +4 000 $ sur 100 000 $
+  assertion (res.late_remittance_penalty = $11,000)
+
+#[test]
+declaration scope TestRemittanceFourteenDays:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestRemittanceFourteenDays:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 14
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  assertion (res.late_remittance_penalty = $11,000)
+
+#[test]
+declaration scope TestRemittanceFifteenDaysCliff:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestRemittanceFifteenDaysCliff:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 15
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 0%
+    }
+  ## « dans les autres cas » → 15 %
+  assertion (res.late_remittance_penalty = $15,000)
+```
+
+## A-6.002, a. 59.3 — négligence flagrante (50 %, plancher de modélisation de 100 $)
+
+```catala
+#[test]
+declaration scope TestGrossNegligence:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestGrossNegligence:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 0
+      -- is_gross_negligence: true
+      -- annual_interest_rate: 0%
+    }
+  assertion (res.gross_negligence_penalty = $50,000)
+
+#[test]
+declaration scope TestGrossNegligenceFloor:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestGrossNegligenceFloor:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $120
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 0
+      -- is_gross_negligence: true
+      -- annual_interest_rate: 0%
+    }
+  ## 50 % de 120 $ = 60 $, relevé par le plancher de 100 $
+  assertion (res.gross_negligence_penalty = $100)
+```
+
+## A-6.002, a. 28 — intérêts et empilement des pénalités
+
+```catala
+#[test]
+declaration scope TestInterestFullYear:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestInterestFullYear:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $10,000
+      -- months_late_filing: 0
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 365
+      -- is_gross_negligence: false
+      -- annual_interest_rate: 9%
+    }
+  assertion (res.simple_interest_estimate = $900)
+  ## 15 % de 10 000 $ de remise tardive + 900 $ d'intérêts
+  assertion (res.total_penalties_and_interest = $2,400)
+
+#[test]
+declaration scope TestPenaltyStacking:
+  output res content Tax_admin_penalties.TaxAdminPenalties
+
+scope TestPenaltyStacking:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminPenalties with {
+      -- unpaid_tax: $100,000
+      -- months_late_filing: 12
+      -- is_repeat_late_filer: false
+      -- days_late_remittance: 20
+      -- is_gross_negligence: true
+      -- annual_interest_rate: 0%
+    }
+  ## 17 % + 15 % + 50 % = 82 % de l'impôt impayé, sans plafond d'ensemble
+  assertion (res.late_filing_penalty = $17,000)
+  assertion (res.late_remittance_penalty = $15,000)
+  assertion (res.gross_negligence_penalty = $50,000)
+  assertion (res.total_penalties_and_interest = $82,000)
+```
+
+## A-6.002, a. 59, al. 1 — version verbatim (25 $ par jour, plafond de 2 500 $)
+
+```catala
+#[test]
+declaration scope TestDailyPenaltyPartial:
+  output res content Tax_admin_penalties.TaxAdminLateFilingDaily
+
+scope TestDailyPenaltyPartial:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminLateFilingDaily with {
+      -- days_of_omission: 40
+    }
+  assertion (res.daily_penalty = $1,000)
+
+#[test]
+declaration scope TestDailyPenaltyCapped:
+  output res content Tax_admin_penalties.TaxAdminLateFilingDaily
+
+scope TestDailyPenaltyCapped:
+  definition res equals
+    output of Tax_admin_penalties.TaxAdminLateFilingDaily with {
+      -- days_of_omission: 400
+    }
+  ## Le plafond de 2 500 $ est atteint dès le 100e jour
+  assertion (res.daily_penalty = $2,500)
+```
+
+## Preuve 1 — `L-0.1,R.2, a. 4, al. 3` (frontière de 5 000 000 $)
+
+```catala
+#[test]
+declaration scope TestLoanFeeLiteralBelow:
+  output res content Tax_admin_penalties.LoanFeeLiteral
+
+scope TestLoanFeeLiteralBelow:
+  definition res equals
+    output of Tax_admin_penalties.LoanFeeLiteral with {
+      -- loan_amount: $3,000,000
+    }
+  assertion (res.minimum_fee = $405)
+
+#[test]
+declaration scope TestLoanFeeLiteralAbove:
+  output res content Tax_admin_penalties.LoanFeeLiteral
+
+scope TestLoanFeeLiteralAbove:
+  definition res equals
+    output of Tax_admin_penalties.LoanFeeLiteral with {
+      -- loan_amount: $6,000,000
+    }
+  ## 405 $ + 0,1 % de 1 000 000 $ excédantaires
+  assertion (res.minimum_fee = $1,405)
+
+#[test]
+declaration scope TestLoanFeeFixedAtBoundary:
+  output res content Tax_admin_penalties.LoanFeeFixed
+
+scope TestLoanFeeFixedAtBoundary:
+  definition res equals
+    output of Tax_admin_penalties.LoanFeeFixed with {
+      -- loan_amount: $5,000,000
+    }
+  ## Le scope `Literal` échoue ici (`EmptyError`) ; la correction rend 405 $
+  assertion (res.minimum_fee = $405)
+
+#[test]
+declaration scope TestLoanFeeFixedAbove:
+  output res content Tax_admin_penalties.LoanFeeFixed
+
+scope TestLoanFeeFixedAbove:
+  definition res equals
+    output of Tax_admin_penalties.LoanFeeFixed with {
+      -- loan_amount: $6,000,000
+    }
+  assertion (res.minimum_fee = $1,405)
+```
+
+## Preuve 2 — `T-11.011, a. 9, al. 1, par. 9` (tranches de lobbyisme)
+
+```catala
+#[test]
+declaration scope TestLobbyingLiteralAwayFromBoundaries:
+  output res content Tax_admin_penalties.LobbyingBracketLiteral
+
+scope TestLobbyingLiteralAwayFromBoundaries:
+  definition res equals
+    output of Tax_admin_penalties.LobbyingBracketLiteral with {
+      -- mandate_amount: $30,000
+    }
+  assertion (res.bracket_index = 2)
+
+#[test]
+declaration scope TestLobbyingLiteralTopBracket:
+  output res content Tax_admin_penalties.LobbyingBracketLiteral
+
+scope TestLobbyingLiteralTopBracket:
+  definition res equals
+    output of Tax_admin_penalties.LobbyingBracketLiteral with {
+      -- mandate_amount: $250,000
+    }
+  assertion (res.bracket_index = 4)
+
+#[test]
+declaration scope TestLobbyingFixedFiftyThousand:
+  output res content Tax_admin_penalties.LobbyingBracketFixed
+
+scope TestLobbyingFixedFiftyThousand:
+  definition res equals
+    output of Tax_admin_penalties.LobbyingBracketFixed with {
+      -- mandate_amount: $50,000
+    }
+  ## Chevauchement verbatim (« de 10 000 $ à 50 000 $ » ∩ « de 50 000 $ à 100 000 $ »)
+  assertion (res.bracket_index = 3)
+
+#[test]
+declaration scope TestLobbyingFixedOneHundredThousand:
+  output res content Tax_admin_penalties.LobbyingBracketFixed
+
+scope TestLobbyingFixedOneHundredThousand:
+  definition res equals
+    output of Tax_admin_penalties.LobbyingBracketFixed with {
+      -- mandate_amount: $100,000
+    }
+  assertion (res.bracket_index = 4)
+
+#[test]
+declaration scope TestLobbyingFixedLowerBound:
+  output res content Tax_admin_penalties.LobbyingBracketFixed
+
+scope TestLobbyingFixedLowerBound:
+  definition res equals
+    output of Tax_admin_penalties.LobbyingBracketFixed with {
+      -- mandate_amount: $10,000
+    }
+  assertion (res.bracket_index = 2)
+```
+
+## Preuve 3 — `V-6.1, a. 217` (seuil de trois mois de résidence)
+
+```catala
+#[test]
+declaration scope TestResidencyLiteralShortStay:
+  output res content Tax_admin_penalties.SalesTaxMerchantResidencyLiteral
+
+scope TestResidencyLiteralShortStay:
+  definition res equals
+    output of Tax_admin_penalties.SalesTaxMerchantResidencyLiteral with {
+      -- residency_months: 2
+    }
+  assertion (res.licence_applicable = true)
+  assertion (res.maximum_licence_amount = $300)
+
+#[test]
+declaration scope TestResidencyLiteralLongStay:
+  output res content Tax_admin_penalties.SalesTaxMerchantResidencyLiteral
+
+scope TestResidencyLiteralLongStay:
+  definition res equals
+    output of Tax_admin_penalties.SalesTaxMerchantResidencyLiteral with {
+      -- residency_months: 6
+    }
+  assertion (res.licence_applicable = false)
+  assertion (res.maximum_licence_amount = $0)
+
+#[test]
+declaration scope TestResidencyFixedAtBoundary:
+  output res content Tax_admin_penalties.SalesTaxMerchantResidencyFixed
+
+scope TestResidencyFixedAtBoundary:
+  definition res equals
+    output of Tax_admin_penalties.SalesTaxMerchantResidencyFixed with {
+      -- residency_months: 3
+    }
+  ## Le scope `Literal` est muet ici (`EmptyError`) ; la correction exempte
+  assertion (res.licence_applicable = false)
+  assertion (res.maximum_licence_amount = $0)
+
+#[test]
+declaration scope TestResidencyFixedShortStay:
+  output res content Tax_admin_penalties.SalesTaxMerchantResidencyFixed
+
+scope TestResidencyFixedShortStay:
+  definition res equals
+    output of Tax_admin_penalties.SalesTaxMerchantResidencyFixed with {
+      -- residency_months: 0
+    }
+  assertion (res.licence_applicable = true)
+  assertion (res.maximum_licence_amount = $300)
+```

@@ -1,0 +1,404 @@
+> Using I3_corporate_tax
+
+# Tests de l'impôt des sociétés (I-3) — taux de base, DPE, crédits et partie III
+
+Taux de base `11,5 %`, réduction maximale de la DPE `8,3 %` (taux réduit `3,2 %`),
+plafond des affaires `500 000 $`.
+
+```catala
+#[test]
+declaration scope TestGeneralLargeCorp:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestGeneralLargeCorp:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $1,000,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: false
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.sbd_eligible_rate_reduction = 0.0)
+  assertion (res.sbd_effective_rate = 11.5%)
+  assertion (res.business_limit = $0)
+  assertion (res.general_corporate_tax = $115,000)
+  assertion (res.sbd_tax_reduction = $0)
+  assertion (res.net_corporate_tax = $115,000)
+
+#[test]
+declaration scope TestCcpcBelow5000Hours:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestCcpcBelow5000Hours:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 4000
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.sbd_eligible_rate_reduction = 0.0)
+  assertion (res.sbd_effective_rate = 11.5%)
+  assertion (res.business_limit = $500,000)
+  assertion (res.general_corporate_tax = $57,500)
+  assertion (res.sbd_tax_reduction = $0)
+  assertion (res.net_corporate_tax = $57,500)
+
+#[test]
+declaration scope TestCcpcAt5250Hours:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestCcpcAt5250Hours:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5250
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.sbd_eligible_rate_reduction = 4.15%)
+  assertion (res.sbd_effective_rate = 7.35%)
+  assertion (res.sbd_tax_reduction = $20,750)
+  assertion (res.net_corporate_tax = $36,750)
+
+#[test]
+declaration scope TestCcpcAt5500Hours:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestCcpcAt5500Hours:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.sbd_eligible_rate_reduction = 8.3%)
+  assertion (res.sbd_effective_rate = 3.2%)
+  assertion (res.business_limit = $500,000)
+  assertion (res.sbd_tax_reduction = $41,500)
+  assertion (res.net_corporate_tax = $16,000)
+
+#[test]
+declaration scope TestPrimaryManufacturingIgnoresHours:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestPrimaryManufacturingIgnoresHours:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: true
+      -- remunerated_hours: 3000
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.sbd_eligible_rate_reduction = 8.3%)
+  assertion (res.sbd_effective_rate = 3.2%)
+  assertion (res.sbd_tax_reduction = $41,500)
+
+#[test]
+declaration scope TestPassiveIncomeAt50k:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestPassiveIncomeAt50k:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $50,000
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.business_limit = $500,000)
+  assertion (res.general_corporate_tax = $63,250)
+  assertion (res.sbd_tax_reduction = $41,500)
+  assertion (res.net_corporate_tax = $21,750)
+
+#[test]
+declaration scope TestPassiveIncomeAt100k:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestPassiveIncomeAt100k:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $100,000
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.business_limit = $250,000)
+  assertion (res.general_corporate_tax = $69,000)
+  assertion (res.sbd_tax_reduction = $20,750)
+  assertion (res.net_corporate_tax = $48,250)
+
+#[test]
+declaration scope TestPassiveIncomeAt150k:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestPassiveIncomeAt150k:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $150,000
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.business_limit = $0)
+  assertion (res.general_corporate_tax = $74,750)
+  assertion (res.sbd_tax_reduction = $0)
+  assertion (res.net_corporate_tax = $74,750)
+
+#[test]
+declaration scope TestTaxableCapitalGrindMid:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestTaxableCapitalGrindMid:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $30,000,000
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.business_limit = $250,000)
+  assertion (res.sbd_tax_reduction = $20,750)
+  assertion (res.net_corporate_tax = $36,750)
+
+#[test]
+declaration scope TestTaxableCapitalGrindFull:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestTaxableCapitalGrindFull:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $50,000,000
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.business_limit = $0)
+  assertion (res.sbd_tax_reduction = $0)
+  assertion (res.net_corporate_tax = $57,500)
+
+#[test]
+declaration scope TestGrindsTakeHigherNotSum:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestGrindsTakeHigherNotSum:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $100,000
+      -- taxable_capital: $30,000,000
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.business_limit = $250,000)
+
+#[test]
+declaration scope TestSbdCappedByActiveIncome:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestSbdCappedByActiveIncome:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $200,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.business_limit = $500,000)
+  assertion (res.sbd_tax_reduction = $16,600)
+  assertion (res.general_corporate_tax = $23,000)
+  assertion (res.net_corporate_tax = $6,400)
+
+#[test]
+declaration scope TestRdCreditSmallCorp:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestRdCreditSmallCorp:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $200,000
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.rd_tax_credit = $45,000)
+  assertion (res.sbd_tax_reduction = $41,500)
+  assertion (res.net_corporate_tax = -$29,000)
+
+#[test]
+declaration scope TestRdCreditLargeCorp:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestRdCreditLargeCorp:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $200,000
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.rd_tax_credit = $21,000)
+
+#[test]
+declaration scope TestCdaeCreditLegacyRate:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestCdaeCreditLegacyRate:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2024
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $100,000
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.cdae_tax_credit = $30,000)
+
+#[test]
+declaration scope TestCdaeCreditCurrentRate:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestCdaeCreditCurrentRate:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $100,000
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $0
+    }
+  assertion (res.cdae_tax_credit = $23,000)
+
+#[test]
+declaration scope TestPartIiiRecapture:
+  output res content I3_corporate_tax.CorporateIncomeTax
+
+scope TestPartIiiRecapture:
+  definition res equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: false
+      -- recaptured_credit_amount: $12,000
+    }
+  assertion (res.part_iii_recapture_tax = $12,000)
+  assertion (res.sbd_tax_reduction = $41,500)
+  assertion (res.net_corporate_tax = $28,000)
+```

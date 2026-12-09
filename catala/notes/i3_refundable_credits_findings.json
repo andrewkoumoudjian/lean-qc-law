@@ -1,0 +1,554 @@
+{
+  "module": "I3_refundable_credits",
+  "source_file": "catala/src/i3_refundable_credits.catala_en",
+  "test_file": "catala/tests/test_i3_refundable_credits.catala_en",
+  "scope": "RefundableCredits",
+  "tax_year": 2026,
+  "statute": "Loi sur les impôts, RLRQ c. I-3, titre III, chapitre III.1",
+  "corpus": {
+    "chapter": "I-3",
+    "asof": "20261015",
+    "status": "J (en vigueur)",
+    "in_force_articles_in_chapter": 6212,
+    "articles_numbered_1029_8": 910,
+    "share_of_chapter_by_article_count": "14.6%",
+    "articles_series_1029_8_116": 66,
+    "articles_series_1029_8_61": 130,
+    "note": "Le chiffre de 26,9 % avance dans le mandat n'est pas reproductible a partir du corpus par nombre d'articles : la serie 1029.8.* represente 910 des 6212 articles en vigueur de la Loi sur les impots, soit 14,6 %. Le 26,9 % correspond vraisemblablement a un ratio de volume de texte, non au nombre d'articles. Les deux series explicitement formalisees ici (1029.8.116.* et 1029.8.61.*) totalisent 196 articles."
+  },
+  "modeled_credits": [
+    {
+      "name": "Credit d'impot remboursable pour la solidarite",
+      "citations": ["I-3, a. 1029.8.116.12", "I-3, a. 1029.8.116.16", "I-3, a. 1029.8.116.17.1"],
+      "status": "in_force"
+    },
+    {
+      "name": "Prime au travail",
+      "citations": ["I-3, a. 1029.8.116.1", "I-3, a. 1029.8.116.5", "I-3, a. 1029.8.116.5.1", "I-3, a. 1029.8.116.5.0.1"],
+      "status": "in_force"
+    },
+    {
+      "name": "Allocation famille",
+      "citations": ["I-3, a. 1029.8.61.8", "I-3, a. 1029.8.61.18", "I-3, a. 1029.8.61.22", "I-3, a. 1029.8.61.22.1"],
+      "status": "in_force"
+    },
+    {
+      "name": "Credit d'impot remboursable pour frais de garde d'enfants",
+      "citations": ["I-3, a. 1029.8.67", "I-3, a. 1029.8.79", "I-3, a. 1029.8.80"],
+      "status": "in_force"
+    },
+    {
+      "name": "Credit d'impot pour soutien aux aines",
+      "citations": ["I-3, a. 1029.8.61.96"],
+      "status": "repealed",
+      "note": "L'article 1029.8.61.96 est abroge. Le credit est neanmoins modelise (2 000 $ / 4 000 $, recuperation 5,31 %, age 70 ans) pour mesurer l'effet de la suppression, conformement au mandat. Aucune version en vigueur n'existe dans le corpus."
+    },
+    {
+      "name": "Credit d'impot remboursable pour le maintien a domicile des aines",
+      "citations": ["I-3, a. 1029.8.61", "I-3, a. 1029.8.61.1", "I-3, a. 1029.8.61.5", "I-3, a. 1029.8.61.5.1"],
+      "status": "in_force",
+      "note": "Le renvoi du mandat a l'article 1029.8.61.61 est errone : cet article est abroge. Le regime en vigueur occupe les articles 1029.8.61 a 1029.8.61.16, et la formule de calcul est a l'article 1029.8.61.5."
+    }
+  ],
+  "parameterization": [
+    {
+      "parameter": "solidarity_base_component",
+      "value_2026": "$364 (personne seule) / $728 (couple)",
+      "printed_in_statute": "329 $ + 329 $ pour le conjoint",
+      "citation": "I-3, a. 1029.8.116.16, al. 2, par. a"
+    },
+    {
+      "parameter": "solidarity_single_occupancy_component",
+      "value_2026": "$172",
+      "printed_in_statute": "156 $",
+      "citation": "I-3, a. 1029.8.116.16, al. 2, par. a/iii"
+    },
+    {
+      "parameter": "solidarity_housing_component",
+      "value_2026": "$748 / $907 / $374 (colocation a deux)",
+      "printed_in_statute": "677 $ / 821 $ / 821 $ divise par le nombre d'occupants",
+      "citation": "I-3, a. 1029.8.116.16, al. 2, par. b"
+    },
+    {
+      "parameter": "solidarity_children_component",
+      "value_2026": "$159 par enfant",
+      "printed_in_statute": "144 $",
+      "citation": "I-3, a. 1029.8.116.16, al. 2, par. b/iii"
+    },
+    {
+      "parameter": "solidarity_clawback_threshold",
+      "value_2026": "$43,280",
+      "printed_in_statute": "39 160 $",
+      "citation": "I-3, a. 1029.8.116.16, al. 3, par. c",
+      "note": "Divergence entre le montant imprime et la valeur indexee retenue par le mandat : 39 160 $ x 1,10521 = 43 280 $. Les deux sont documentes dans le module."
+    },
+    {
+      "parameter": "solidarity_clawback_rate",
+      "value_2026": "6% (3% si les volets logement et village nordique sont nuls)",
+      "printed_in_statute": "3% / 6%",
+      "citation": "I-3, a. 1029.8.116.16, al. 3, par. a"
+    },
+    {
+      "parameter": "work_premium_start",
+      "value_2026": "$2,400 (personne seule) / $3,600 (couple)",
+      "printed_in_statute": "2 400 $ / 3 600 $ (non indexes)",
+      "citation": "I-3, a. 1029.8.116.5, al. 2, par. b"
+    },
+    {
+      "parameter": "work_premium_rate",
+      "value_2026": "11.6% / 30% (seul avec personne a charge) / 25% (couple avec personne a charge)",
+      "printed_in_statute": "11,6% / 30% / 25%",
+      "citation": "I-3, a. 1029.8.116.5, al. 2, par. a"
+    },
+    {
+      "parameter": "work_premium_reduction_threshold",
+      "value_2026": "$25,835 (seul) / $37,415 (couple)",
+      "printed_in_statute": "aucun montant : seuil fixe par reglement et publie a la Gazette officielle",
+      "citation": "I-3, a. 1029.8.116.5.1, al. 1"
+    },
+    {
+      "parameter": "work_premium_phase_out_rate",
+      "value_2026": "10%",
+      "printed_in_statute": "10%",
+      "citation": "I-3, a. 1029.8.116.5, al. 1"
+    },
+    {
+      "parameter": "family_allowance_per_child_total",
+      "value_2026": "$3,006 par enfant",
+      "printed_in_statute": "2 515 $",
+      "citation": "I-3, a. 1029.8.61.18, al. 3, par. a"
+    },
+    {
+      "parameter": "family_allowance_single_supplement",
+      "value_2026": "$1,054",
+      "printed_in_statute": "882 $",
+      "citation": "I-3, a. 1029.8.61.18, al. 3, par. b"
+    },
+    {
+      "parameter": "family_allowance_statutory_floor",
+      "value_2026": "$1,196 par enfant + $421 (parent seul)",
+      "printed_in_statute": "1 000 $ par enfant + 352 $",
+      "citation": "I-3, a. 1029.8.61.18, al. 3, par. e et f"
+    },
+    {
+      "parameter": "family_allowance_reduction_threshold",
+      "value_2026": "$59,369 (retenu pour les deux situations)",
+      "printed_in_statute": "deux seuils distincts (al. 1 pour le couple, al. 2 pour la personne seule), publies a la Gazette",
+      "citation": "I-3, a. 1029.8.61.22, al. 1 et 2 ; I-3, a. 1029.8.61.22.1"
+    },
+    {
+      "parameter": "family_allowance_clawback_rate",
+      "value_2026": "4%",
+      "printed_in_statute": "4%",
+      "citation": "I-3, a. 1029.8.61.18, al. 2, par. a/i"
+    },
+    {
+      "parameter": "childcare_cap",
+      "value_2026": "$11,800 par enfant",
+      "printed_in_statute": "10 675 $ (enfant de moins de 7 ans) ; 14 605 $ (enfant handicape) ; 5 375 $ (autre enfant)",
+      "citation": "I-3, a. 1029.8.67, par. b de la definition de frais de garde admissibles"
+    },
+    {
+      "parameter": "childcare_rate",
+      "value_2026": "78% / 75% / 74% / 73% / 72% / 71% / 70% / 67%",
+      "printed_in_statute": "identique (bareme imprime tel quel)",
+      "citation": "I-3, a. 1029.8.80, al. 1"
+    },
+    {
+      "parameter": "senior_assistance_maximum",
+      "value_2026": "$2,000 (seul) / $4,000 (couple)",
+      "printed_in_statute": "aucun texte en vigueur (article abroge)",
+      "citation": "I-3, a. 1029.8.61.96 [repealed]"
+    },
+    {
+      "parameter": "senior_assistance_clawback",
+      "value_2026": "5.31% au-dela de $60,135",
+      "printed_in_statute": "aucun texte en vigueur (hypothese : seuil emprunte a l'article 1029.8.61.5, al. 2, par. c)",
+      "citation": "I-3, a. 1029.8.61.96 [repealed]"
+    },
+    {
+      "parameter": "home_support_rate",
+      "value_2026": "40% (39% pour 2025)",
+      "printed_in_statute": "36% (2022), 37% (2023), 38% (2024), 39% (2025), 40% (apres 2025)",
+      "citation": "I-3, a. 1029.8.61.5, al. 2, par. a"
+    },
+    {
+      "parameter": "home_support_capped_expenses",
+      "value_2026": "$19,500",
+      "printed_in_statute": "19 500 $ (25 500 $ pour une personne non autonome)",
+      "citation": "I-3, a. 1029.8.61.5, al. 4"
+    },
+    {
+      "parameter": "home_support_reductions",
+      "value_2026": "3% au-dela de $60,135 (assiette plafonnee au moindre de $100,000 et du revenu familial), puis 7% au-dela de $100,000",
+      "printed_in_statute": "3% / 7%",
+      "citation": "I-3, a. 1029.8.61.5, al. 2, par. c et d"
+    }
+  ],
+  "loopholes": [
+    {
+      "id": "L1",
+      "title": "La prime au travail n'a aucun montant de base : zone a taux nul de 2 400 $ / 3 600 $",
+      "citations": ["I-3, a. 1029.8.116.5, al. 2, par. b"],
+      "french_quote": "la lettre B représente […] l'excédent, sur 2 400 $, du moins élevé du seuil de réduction de la prime au travail […] et de son revenu de travail pour l'année",
+      "quantitative_impact": "A 2 400 $ de revenu de travail la prime est de 0 $, exactement comme a 0 $. La prime maximale est de 2 718,46 $ (personne seule sans enfant : 23 435 $ x 11,6 %), 7 030,50 $ (personne seule avec enfant : 23 435 $ x 30 %) et 8 453,75 $ (couple avec enfant : 33 815 $ x 25 %). Le menage qui travaille 2 400 $ ne recoit donc rien de la mesure censee encourager le travail.",
+      "proposed_fix": "Ajouter un montant de base verse des le premier dollar de revenu de travail, ou fusionner la prime avec l'allocation famille (qui, elle, n'a pas de zone morte), et supprimer la prime au travail adaptee (a. 1029.8.116.5.0.1) dont l'existence meme prouve que le regime de base ne rejoint pas les personnes issues de l'aide sociale.",
+      "severity": "high"
+    },
+    {
+      "id": "L2",
+      "title": "Le volet logement de la solidarite est binaire et non verifiable : un formulaire oublie coute 748 $ ou 907 $",
+      "citations": ["I-3, a. 1029.8.116.16, al. 2, par. b", "I-3, a. 1029.8.116.19.1"],
+      "french_quote": "la lettre B représente un montant égal à zéro, sauf si […] le particulier admissible, ou son conjoint visé avec lequel il habite ordinairement, est propriétaire, locataire ou sous-locataire du logement admissible du particulier et que les renseignements visés à l'article 1029.8.116.19.1 ont été fournis",
+      "quantitative_impact": "677 $ imprime (748 $ indexe) pour une personne seule, 821 $ (907 $) pour un couple, 144 $ (159 $) par enfant. Le volet est entierement conditionne a la fourniture d'un renseignement administratif : le droit est perdu sans egard a la situation reelle de logement. Pour une famille de deux enfants, l'oubli vaut 748 $ + 318 $ = 1 066 $ par an.",
+      "proposed_fix": "Remplacer la condition de fourniture du renseignement par une presomption legale (le locataire est repute avoir fourni le renseignement s'il produit sa declaration), et faire verifier le logement par Revenu Quebec au moyen des donnees de l'article 1029.8.116.19.1 deja detenues, plutot que de faire dependre le droit du contribuable de sa diligence documentaire.",
+      "severity": "medium"
+    },
+    {
+      "id": "L3",
+      "title": "L'allocation famille ne peut jamais s'eteindre : plancher statutaire de 1 196 $ par enfant",
+      "citations": ["I-3, a. 1029.8.61.18, al. 2, par. a/ii", "I-3, a. 1029.8.61.18, al. 3, par. e et f"],
+      "french_quote": "la lettre A représente le plus élevé des montants déterminés selon les formules suivantes : (C + D) − 4% (E − F) ; G + H. […] la lettre G représente un montant égal au produit obtenu en multipliant 1 000 $ par le nombre d'enfants à charge admissibles",
+      "quantitative_impact": "A 200 000 $ de revenu familial, la recolte de 4 % (5 625,24 $) depasserait le montant, mais le plancher impose 1 196 $ x 2 + 421 $ = 2 813 $ (test 7). Aucun revenu, aussi eleve soit-il, ne ramene ce credit a zero. L'allocation famille n'est donc pas un credit mais un transfert universel aux familles, et c'est la seule prestation de la grappe qui ne s'eteint pas.",
+      "proposed_fix": "Assumer le caractere universel et sortir le plancher de la Loi sur les impots pour le loger dans un regime de prestations familiales autonome (comme le fait deja la Loi sur les impots en confiant le versement a Retraite Quebec); a defaut, indexer le plancher separement et le plafonner par un test de revenu explicite, pour que le nombre de programmes decroisse avec le revenu.",
+      "severity": "high"
+    },
+    {
+      "id": "L4",
+      "title": "Deux tables de taux de frais de garde coexistent pour la meme depense",
+      "citations": ["I-3, a. 1029.8.80, al. 1", "I-3, a. 1029.8.66.5.1, al. 1", "I-3, a. 1029.8.66.5.2, al. 1"],
+      "french_quote": "Le pourcentage auquel le paragraphe a du deuxième alinéa de l'article 1029.8.66.2 fait référence pour une année d'imposition à l'égard d'un particulier qui a un conjoint admissible pour l'année est de : 80% lorsque le revenu familial du particulier pour l'année n'excède pas 50 000 $; 79% lorsque le revenu familial […] est supérieur à 50 000 $ mais n'excède pas 51 186 $",
+      "quantitative_impact": "Trois baremes degressifs regissent la meme depense : a. 1029.8.80 (78 % a 67 %, huit paliers, seuils 21 555 $ a 104 170 $), a. 1029.8.66.5.1 (80 % a 66 %, paliers de 1 186 $ a partir de 50 000 $, pour un particulier avec conjoint) et a. 1029.8.66.5.2 (80 % a 66 %, paliers de 593 $ a partir de 25 000 $, pour un particulier sans conjoint). L'ecart maximal entre les deux tables atteint 2 points de pourcentage et les seuils different du simple au double selon le statut matrimonial.",
+      "proposed_fix": "Une seule table, une seule assiette (le revenu familial), et une seule formule continue du type taux = taux maximal − k x (revenu familial − seuil), ce qui elimine les 24 paliers imprimes et les sauts de 1 point qui suivent.",
+      "severity": "high"
+    },
+    {
+      "id": "L5",
+      "title": "Credit d'impot pour soutien aux aines : abroge, mais toujours cite comme en vigueur",
+      "citations": ["I-3, a. 1029.8.61.96", "I-3, a. 1029.8.61.61"],
+      "french_quote": "Article 1029.8.61.96 [repealed] — aucun texte en vigueur. Article 1029.8.61.61 [repealed] — aucun texte en vigueur.",
+      "quantitative_impact": "Les deux articles cites par le mandat comme sieges des credits aux aines sont abroges. Le credit de soutien aux aines (2 000 $ / 4 000 $, recuperation 5,31 %) n'existe plus : a 20 000 $ de revenu, un aine vivant seul a perdu 2 000 $ remboursables, soit 62 % de ce que le credit de maintien a domicile lui rend sur 8 000 $ de depenses (3 200 $, test 5). Un aine qui ne consomme aucun service a domicile a perdu 100 % du montant.",
+      "proposed_fix": "Renumeroter la section (les numeros 1029.8.61.61 a 1029.8.61.96 sont entierement vides, soit 36 numeros morts) et, si le soutien aux aines doit etre retabli, l'ecrire comme un montant unique non conditionne a la consommation de services, plutot que de le remplacer par un credit a taux de 40 % dont beneficient surtout les menages qui achetent des services.",
+      "severity": "high"
+    },
+    {
+      "id": "L6",
+      "title": "Le credit de maintien a domicile admet une depense presomptive de loyer sans piece justificative",
+      "citations": ["I-3, a. 1029.8.61.2.5, al. 1", "I-3, a. 1029.8.61.2.5, al. 2"],
+      "french_quote": "La partie d'un montant payé pour un mois donné d'une année d'imposition à titre de loyer pour une unité de logement d'un particulier admissible […] est égale au montant obtenu en multipliant par 5% le plus élevé des montants suivants : 600 $ ; le moindre du loyer admissible de l'unité de logement pour ce mois et de 1 200 $",
+      "quantitative_impact": "La depense presomptive atteint 5 % x 1 200 $ = 60 $ par mois, soit 720 $ par an, et le credit 40 % de ce montant, soit 288 $ par an, sans aucun document a l'appui au-dela du bail. Entre colocataires, les montants de 600 $ et 1 200 $ sont divises par le nombre de colocataires : le total du credit est donc invariant au nombre d'occupants, ce qui rend la mesure insensible a la taille reelle du menage.",
+      "proposed_fix": "Remplacer la depense presomptive par une deduction forfaitaire unique et explicite (par exemple un montant fixe par an et par menage, indexe), pour que le credit ne depend plus d'un pourcentage d'un plafond de loyer lui-meme divise par le nombre de colocataires.",
+      "severity": "low"
+    },
+    {
+      "id": "L7",
+      "title": "L'exclusion pour detention de plus de 183 jours est recopiee cinq fois",
+      "citations": ["I-3, a. 1029.8.116.1", "I-3, a. 1029.8.116.5.2", "I-3, a. 1029.8.116.8.1", "I-3, a. 1029.8.116.12", "I-3, a. 1029.8.116.16"],
+      "french_quote": "soit elle est détenue dans une prison ou un établissement semblable et a été ainsi détenue au cours de l'année pendant une ou plusieurs périodes totalisant plus de 183 jours",
+      "quantitative_impact": "12 articles de la Loi contiennent la locution 183 jours ; 9 d'entre eux se trouvent dans la seule serie 1029.8.*, dont 5 dans le perimetre des credits remboursables formalises ici. Le seuil de 183 jours est donc repete, non defini une seule fois, et chaque nouvel article doit le recopier pour etre complet.",
+      "proposed_fix": "Une definition unique dans une section commune des definitions (les articles 1029.8.116.1, 1029.8.116.12 et 1029.8.61.8 remplissent deja ce role pour d'autres expressions) et un renvoi depuis chacun des cinq articles.",
+      "severity": "medium"
+    }
+  ],
+  "clawback_stacking_cliffs": {
+    "summary": "Aucun article ne plafonne le total des recuperations, et aucun ne mutualise l'assiette. Pour une famille monoparentale de deux enfants, locataire, declarant 12 000 $ de frais de garde, le taux de recuperation cumule des seuls credits remboursables passe de 10 % a 24,5 % puis a 16 % et enfin a 20 % selon la tranche de revenu familial.",
+    "stacking_order": [
+      {
+        "threshold": "$25,835",
+        "trigger": "Debut de la recuperation de la prime au travail (10 %)",
+        "citation": "I-3, a. 1029.8.116.5, al. 2, par. c"
+      },
+      {
+        "threshold": "$37,415",
+        "trigger": "Debut de la recuperation de la prime au travail pour un couple (10 %) — seuil different de 11 580 $ de celui de la personne seule",
+        "citation": "I-3, a. 1029.8.116.5.1"
+      },
+      {
+        "threshold": "$38,010 a $43,635",
+        "trigger": "Cinq sauts successifs d'un point du bareme des frais de garde (75 % a 70 %) ; chaque saut coute 1 % de la totalite des frais, pas 1 % du revenu",
+        "citation": "I-3, a. 1029.8.80, al. 1"
+      },
+      {
+        "threshold": "$43,280",
+        "trigger": "Debut de la recuperation de la solidarite (6 % si le menage declare un logement, 3 % sinon)",
+        "citation": "I-3, a. 1029.8.116.16, al. 3"
+      },
+      {
+        "threshold": "$43,635",
+        "trigger": "Saut net de 71 % a 70 % : 120 $ perdus d'un coup sur 12 000 $ de frais, soit un taux marginal infini sur ce dollar",
+        "citation": "I-3, a. 1029.8.80, al. 1"
+      },
+      {
+        "threshold": "$54,345",
+        "trigger": "Passage du taux d'imposition de 14 % a 19 % : ajoute 5 points au-dessus des 20 % de recuperation des credits",
+        "citation": "I-3, a. 750"
+      },
+      {
+        "threshold": "$59,369",
+        "trigger": "Debut de la recuperation de l'allocation famille (4 %)",
+        "citation": "I-3, a. 1029.8.61.18, al. 2, par. a/i"
+      },
+      {
+        "threshold": "$60,135",
+        "trigger": "Debut de la premiere recuperation du credit de maintien a domicile (3 %), pour les aines",
+        "citation": "I-3, a. 1029.8.61.5, al. 2, par. c"
+      },
+      {
+        "threshold": "$100,000",
+        "trigger": "Debut de la seconde recuperation du credit de maintien a domicile (7 %) : 10 % cumules pour les aines, en plus des 19 % d'impot",
+        "citation": "I-3, a. 1029.8.61.5, al. 2, par. d"
+      },
+      {
+        "threshold": "$104,170",
+        "trigger": "Saut net de 70 % a 67 % du bareme des frais de garde : 3 points, soit 360 $ sur 12 000 $ de frais",
+        "citation": "I-3, a. 1029.8.80, al. 1"
+      }
+    ],
+    "measured_points": [
+      {
+        "family_profile": "monoparentale, 2 enfants, locataire, 12 000 $ de frais de garde",
+        "family_income": "$35,000",
+        "total_credits": "$23,782.00",
+        "test": "TestSingleParentTwoChildren35k"
+      },
+      {
+        "family_profile": "monoparentale, 2 enfants, locataire, 12 000 $ de frais de garde",
+        "family_income": "$40,000",
+        "total_credits": "$23,042.00",
+        "test": "TestSingleParentTwoChildren40k",
+        "note": "740 $ de credits perdus pour 5 000 $ de revenu de plus, soit 14,8 % de recuperation sur les seuls credits"
+      },
+      {
+        "family_profile": "monoparentale, 2 enfants, locataire, 12 000 $ de frais de garde",
+        "family_income": "$60,000",
+        "total_credits": "$19,653.56",
+        "test": "TestSingleParentTwoChildren60k",
+        "note": "4 128,44 $ de credits perdus entre 35 000 $ et 60 000 $ de revenu familial"
+      },
+      {
+        "family_profile": "aine seul, 72 ans, 8 000 $ de services a domicile (sans logement)",
+        "family_income": "$20,000",
+        "total_credits": "$5,736.00",
+        "test": "TestSeniorLowIncome"
+      },
+      {
+        "family_profile": "couple d'aines, 72 ans, 25 000 $ de services a domicile, locataire",
+        "family_income": "$90,000",
+        "total_credits": "$9,318.22",
+        "test": "TestSeniorMiddleIncomeCouple",
+        "note": "La solidarite est integralement recuperee (0 $) mais les deux credits aux aines versent encore 9 318,22 $ : les recuperations des aines et celles de la solidarite ne se voient pas."
+      }
+    ],
+    "worst_combined_rate": "Entre 59 369 $ et 100 000 $ de revenu familial, un menage monoparental de deux enfants subit 20 % de recuperation sur les credits, plus 19 % d'impot du Quebec (I-3, a. 750, deuxieme palier), soit 39 % de taux marginal effectif avant la prime d'assurance medicaments (R-5, a. 34) et avant les cotisations RRQ et RQAP.",
+    "design_flaw": "Les six credits utilisent six assiettes declaratives differentes (revenu total, revenu de travail, revenu familial, revenu de l'annee de reference decalee) et cinq seuils differents non coordonnes. Aucune disposition ne prevoit un plafond global de recuperation, et aucune ne rend un credit conscient de la recuperation deja subie sur un autre."
+  },
+  "duplicated_definitions": {
+    "measured_phrase_counts": [
+      {"phrase": "particulier admissible", "articles_matching": 104},
+      {"phrase": "revenu familial", "articles_matching": 30},
+      {"phrase": "annee de reference (année de référence)", "articles_matching": 24},
+      {"phrase": "183 jours", "articles_matching": 12},
+      {"phrase": "reside au Quebec le dernier jour (réside au Québec le dernier jour)", "articles_matching": 9},
+      {"phrase": "personne non autonome", "articles_matching": 4},
+      {"phrase": "seuil de reduction (seuil de réduction)", "articles_matching": 3}
+    ],
+    "verified_duplicates": [
+      {
+        "concept": "conjoint admissible",
+        "definitions": ["I-3, a. 1029.8.116.1", "I-3, a. 1029.8.116.36", "I-3, a. 1029.8.67", "I-3, a. 1029.8.61.1"],
+        "count": 4,
+        "french_quote": "conjoint admissible d'un particulier pour une année d'imposition désigne la personne qui est son conjoint admissible pour l'année au sens des articles 776.41.1 à 776.41.4",
+        "note": "Les quatre definitions sont mot pour mot identiques et renvoient toutes aux memes articles 776.41.1 a 776.41.4. La seconde definition a l'article 1029.8.116.36 renvoie a 1029.8.67 pour le revenu familial, ce qui cree une chaine de renvois entre deux sections distinctes."
+      },
+      {
+        "concept": "particulier admissible",
+        "definitions": ["I-3, a. 1029.8.116.1", "I-3, a. 1029.8.116.12", "I-3, a. 1029.8.61.1", "I-3, a. 1029.8.61.8"],
+        "count": 4,
+        "french_quote": "particulier admissible pour une année d'imposition désigne, sous réserve de l'article 1029.8.116.2, un particulier qui, à la fin du 31 décembre de l'année […] est soit un mineur émancipé, soit âgé d'au moins 18 ans, soit le conjoint d'un autre particulier, soit le père ou la mère d'un enfant avec lequel il réside",
+        "note": "La version de l'article 1029.8.116.1 exige en outre, par renvoi a 1029.8.116.2, un statut de citoyennete (citoyen canadien, Indien inscrit, resident permanent ou personne a qui l'asile est confere). La version de l'article 1029.8.61.8 exige un statut different (citoyen, resident permanent, resident temporaire depuis 18 mois, ou personne protegee). Deux contribuables identiques peuvent donc etre admissibles a un credit et pas a l'autre."
+      },
+      {
+        "concept": "revenu familial",
+        "definitions": ["I-3, a. 1029.8.116.12", "I-3, a. 1029.8.67", "I-3, a. 1029.8.61.8", "I-3, a. 1029.8.116.36 (par renvoi)"],
+        "count": 4,
+        "french_quote": "revenu familial d'un particulier pour une année de référence relative à un mois donné désigne l'ensemble du revenu du particulier pour l'année de référence et du revenu, pour l'année de référence, de son conjoint visé au début du mois donné",
+        "note": "Trois assiettes reellement differentes, car le conjoint n'est pas le meme : conjoint vise (solidarite et allocation famille, exige la cohabitation et exclut la separation de 90 jours), conjoint admissible (frais de garde et prime au travail, comprend des exclusions de detention et de residence). La solidarite utilise en outre une annee de reference decalee et un revenu familial presume nul pour les prestataires d'aide financiere de dernier recours (a. 1029.8.116.15, al. 3)."
+      },
+      {
+        "concept": "residence au Quebec le dernier jour de l'annee",
+        "definitions": ["I-3, a. 1029.8.116.5, al. 1", "I-3, a. 1029.8.116.16, al. 1", "I-3, a. 1029.8.79, al. 1", "I-3, a. 1029.8.61.5, al. 1"],
+        "count": 4,
+        "french_quote": "Un particulier qui soit réside au Québec le dernier jour d'une année d'imposition, soit réside au Canada hors du Québec le dernier jour d'une année d'imposition et a exploité une entreprise au Québec à un moment quelconque de cette année d'imposition",
+        "note": "Neuf articles de la Loi contiennent la locution. Seul l'article 1029.8.79 prevoit expressement le cas de la residence hors Quebec avec exploitation d'une entreprise au Quebec ; les trois autres articles se contentent de la residence au Quebec le 31 decembre."
+      },
+      {
+        "concept": "regle de non-residence pendant une partie de l'annee",
+        "definitions": ["I-3, a. 1029.8.116.4", "I-3, a. 1029.8.116.15, al. 1, par. b", "I-3, a. 1029.8.61.13", "I-3, a. 1029.8.61.8"],
+        "count": 4,
+        "french_quote": "lorsqu'un particulier n'a pas résidé au Canada pendant toute une année d'imposition, son revenu pour l'année est réputé égal au revenu qui serait déterminé à son égard, pour l'année, en vertu de la présente partie, si ce particulier avait résidé au Québec et au Canada pendant toute l'année",
+        "note": "La regle est identique dans les quatre articles, a une variante pres : l'article 1029.8.116.15 ajoute le cas du deces en cours d'annee, que les trois autres ne reprennent pas."
+      },
+      {
+        "concept": "seuil de reduction publie a la Gazette officielle",
+        "definitions": ["I-3, a. 1029.8.116.5.1", "I-3, a. 1029.8.61.22.1"],
+        "count": 2,
+        "note": "Deux articles distincts confient au seul ministre des Finances la publication annuelle des seuils, avec deux avis distincts, deux mecanismes d'effet retroactif distincts, et pourtant des montants mathematiquement dependants l'un de l'autre (voir la faille de coherence C1).",
+        "french_quote": "Le ministre des Finances publie annuellement à la Gazette officielle du Québec un avis indiquant les montants des seuils de réduction de l'allocation famille déterminés, pour une année d'imposition"
+      }
+    ],
+    "dead_numbering": {
+      "repealed_article_numbers_in_section_II_11": "1029.8.61.61 et 1029.8.61.96 (confirmes abroges dans le corpus)",
+      "gap": "Les numeros 1029.8.61.61 a 1029.8.61.96 sont entierement absents de la liste des articles en vigueur, soit 36 numeros morts ; les numeros 1029.8.61.96.1 a 1029.8.61.96.9 sont egalement absents alors que 1029.8.61.96.10 a 1029.8.61.96.27 existent.",
+      "impact": "Un lecteur qui cherche le credit de soutien aux aines tombe sur un numero abroge, et le credit de maintien a domicile sur un autre numero abroge. Les deux renvois du mandat sont dans cette zone morte."
+    }
+  },
+  "coherence_failures": [
+    {
+      "id": "C1",
+      "title": "Le seuil de reduction de l'allocation famille est defini comme le zero de la prime au travail — et cette definition est fausse avec les parametres 2026",
+      "citations": ["I-3, a. 1029.8.61.22, al. 1", "I-3, a. 1029.8.61.22, al. 2", "I-3, a. 1029.8.116.5"],
+      "french_quote": "Le montant auquel le sous-paragraphe ii du paragraphe d du troisième alinéa de l'article 1029.8.61.18 fait référence est le montant, appelé seuil de réduction de l'allocation famille dans l'article 1029.8.61.22.1, applicable pour un mois donné compris dans une année d'imposition, qui est égal au montant à compter duquel le revenu total d'un particulier admissible pour l'année qui n'a pas de conjoint admissible pour l'année […] fait en sorte que le particulier admissible est réputé avoir payé au ministre un montant égal à zéro en acompte sur son impôt à payer pour l'année en vertu du premier alinéa de l'article 1029.8.116.5",
+      "verification": "Avec les parametres 2026, un parent seul de deux enfants dont le revenu total et le revenu de travail valent 59 369 $ percoit encore une prime au travail de 7 030,50 $ - 10 % x (59 369 $ - 25 835 $) = 3 677,10 $, et non zero. La propriete que l'article 1029.8.61.22 affirme est donc fausse au seuil publie : la definition est une description circulaire, non une formule executable.",
+      "impact": "Le legislateur affirme une relation mathematique entre deux credits qu'il ne peut pas lui-meme satisfaire. Toute reindexation de la prime au travail (a. 1029.8.116.5.1) devrait mecaniquement deplacer le seuil de l'allocation famille (a. 1029.8.61.22.1), mais les deux avis sont publies separement et rien ne garantit la coherence.",
+      "proposed_fix": "Remplacer les deux renvois croises par deux montants imprimes et indexes independamment, ou par un seul parametre unique de « seuil familial » partage par la prime au travail et l'allocation famille, publie dans un seul avis a la Gazette.",
+      "severity": "high"
+    },
+    {
+      "id": "C2",
+      "title": "Le taux de la solidarite double selon la detention d'un bail, sans lien avec le besoin",
+      "citations": ["I-3, a. 1029.8.116.16, al. 3, par. a"],
+      "french_quote": "la lettre E représente l'un des pourcentages suivants : 3%, lorsque les lettres B et C de la formule prévue au premier alinéa ont une valeur égale à zéro à l'égard du particulier admissible pour la période de versement donnée ; 6%, dans les autres cas",
+      "verification": "La composante logement vaut 748 $ (personne seule) et rapporte donc 748 $, mais elle fait passer le taux de recuperation de 3 % a 6 % sur la totalite de l'excedent de revenu familial. Sa valeur nette est de 748 $ - 3 % x (revenu familial - 43 280 $), qui devient negative au-dela de 68 213 $ (personne seule) et de 73 513 $ (couple, composante de 907 $). Le credit s'eteint a 64 680 $ pour un locataire seul contre 61 146,67 $ pour une personne hebergee : deux points d'extinction pour un meme besoin.",
+      "impact": "Le taux marginal de recuperation depend d'un fait juridique (bail, propriete) sans rapport avec la capacite contributive. La composante logement est une subvention a faible revenu et une taxe a revenu eleve.",
+      "proposed_fix": "Un taux unique de recuperation (par exemple 4,5 %), et une composante logement versee comme montant fixe, independamment du taux de recuperation.",
+      "severity": "medium"
+    },
+    {
+      "id": "C3",
+      "title": "La prime au travail exige que le conjoint produise une declaration : un conjoint non declarant annule le credit entier",
+      "citations": ["I-3, a. 1029.8.116.5, al. 1"],
+      "french_quote": "si lui-même et, le cas échéant, son conjoint admissible pour l'année produisent une déclaration fiscale visée à l'article 1000 pour l'année",
+      "impact": "La prime maximale d'un couple avec personne a charge, soit 8 453,75 $, est perdue en entier si le conjoint ne produit pas de declaration, meme si le revenu de travail du menage et le revenu familial sont ceux prevus par la Loi.",
+      "proposed_fix": "Calculer la prime sur les revenus connus de l'administration et la verser sous reserve de regularisation, plutot que de subordonner le droit a un acte de procedure d'un tiers.",
+      "severity": "medium"
+    }
+  ],
+  "shedding_candidates": [
+    {
+      "id": "S1",
+      "title": "Sortir les 32 articles de versements anticipes de la Loi",
+      "scope": "I-3, aa. 1029.8.116.9 a 1029.8.116.9.1.4, 1029.8.116.18 a 1029.8.116.34",
+      "measured_impact": "32 des 66 articles de la serie 1029.8.116.* (48 %) portent sur les avances et versements, non sur le droit au credit.",
+      "citation": "I-3, a. 1029.8.116.9.1.4",
+      "french_quote": "Le ministre peut suspendre le versement soit du montant de l'avance relative à la prime au travail, soit d'un montant majoré de l'avance relative à la prime au travail […], réduire ce montant ou cesser de le verser lorsque des documents ou des renseignements portés à sa connaissance le justifient",
+      "proposed_fix": "Transferer l'ensemble du regime des avances dans un reglement (comme le fait deja la Loi pour les seuils) et ne conserver dans la Loi que la formule annuelle et la date d'exigibilite. Gain : 32 articles sur 66, soit 48 % de la serie.",
+      "severity": "high"
+    },
+    {
+      "id": "S2",
+      "title": "Sortir les 42 articles d'administration de Retraite Quebec",
+      "scope": "I-3, aa. 1029.8.61.19 a 1029.8.61.60",
+      "measured_impact": "42 des 130 articles de la serie 1029.8.61.* (32 %) mentionnent Retraite Quebec et portent sur l'administration, les ententes, les emprunts et la reddition de comptes, non sur le calcul des prestations.",
+      "citation": "I-3, a. 1029.8.61.53",
+      "french_quote": "Retraite Québec peut conclure une entente avec toute personne, association ou société ou tout organisme ainsi qu'avec le gouvernement, l'un de ses ministères ou organismes",
+      "proposed_fix": "Deplacer ces articles dans la Loi sur Retraite Quebec (RLRQ, c. R-26.3), qui leur fournit deja au deuxieme alinea de l'article 1029.8.61.50 le fondement de leurs pouvoirs. Gain : 42 articles sur 130.",
+      "severity": "high"
+    },
+    {
+      "id": "S3",
+      "title": "Une seule section de definitions pour les six credits",
+      "scope": "I-3, aa. 1029.8.116.1, 1029.8.116.12, 1029.8.116.36, 1029.8.61.1, 1029.8.61.8, 1029.8.67",
+      "measured_impact": "4 definitions de conjoint admissible, 4 de particulier admissible, 4 de revenu familial, 4 de residence, 4 de non-residence. 104 articles de la Loi emploient la seule expression particulier admissible.",
+      "proposed_fix": "Une section unique de definitions (au debut du chapitre III.1) pour conjoint admissible, particulier admissible, enfant a charge admissible, revenu familial, annee de reference et detention de plus de 183 jours, avec une seule regle de citoyennete. Gain estime : une vingtaine d'articles supprimes et surtout l'elimination des divergences de fond entre credits.",
+      "severity": "high"
+    },
+    {
+      "id": "S4",
+      "title": "Un seul mecanisme d'indexation et un seul avis a la Gazette",
+      "scope": "I-3, aa. 1029.8.116.5.1 et 1029.8.61.22.1",
+      "measured_impact": "Deux avis annuels distincts pour des montants mathematiquement lies, plus des montants imprimes non indexes dans le meme chapitre (2 400 $, 3 600 $, 60 135 $, 100 000 $, 19 500 $) et des montants indexes a des millesimes differents (39 160 $ date d'environ 2022, 2 515 $ date d'environ 2019 : les deux atteignent 2026 par des facteurs de 1,105 et de 1,195).",
+      "proposed_fix": "Un article unique d'indexation (facteur unique applique a tous les montants du chapitre) et un avis unique a la Gazette. Gain : suppression de deux articles et de deux millesimes divergents, et surtout possibilite de verifier la coherence des seuils par calcul.",
+      "severity": "medium"
+    },
+    {
+      "id": "S5",
+      "title": "Fusionner la prime au travail et l'allocation famille",
+      "scope": "I-3, aa. 1029.8.116.1 a 1029.8.116.11 et 1029.8.61.17 a 1029.8.61.60",
+      "measured_impact": "Les deux credits partagent la meme assiette (revenu familial), le meme objet (soutenir le revenu des familles), et leurs seuils sont explicitement lies par l'article 1029.8.61.22. Leur superposition cree 10 % + 4 % = 14 % de recuperation cumulee sur la meme tranche de revenu, en plus des 19 % d'impot.",
+      "proposed_fix": "Une prestation unique a deux composantes (composante travail, composante enfant), avec un seul taux de recuperation et un seul seuil, comme le fait le systeme federal avec la Prestation canadienne pour enfants et l'Allocation canadienne pour les travailleurs. Gain : environ 70 articles remplaces par une dizaine.",
+      "severity": "medium"
+    },
+    {
+      "id": "S6",
+      "title": "Renumeroter la zone morte 1029.8.61.61 a 1029.8.61.96",
+      "scope": "I-3, aa. 1029.8.61.61 a 1029.8.61.96 et 1029.8.61.96.1 a 1029.8.61.96.9",
+      "measured_impact": "36 numeros d'articles entierement abroges, plus 9 sous-numeros abroges avant une nouvelle serie qui commence a 96.10.",
+      "proposed_fix": "Renumeroter la serie et supprimer les numeros morts, ou adopter une clause de renumerotage automatique a chaque abrogation complete d'un article.",
+      "severity": "low"
+    }
+  ],
+  "modeling_assumptions": [
+    "work_income represente, pour un couple, l'ensemble du revenu de travail du particulier et de son conjoint (I-3, a. 1029.8.116.5, al. 2, par. b/ii).",
+    "Le volet village nordique de la solidarite (I-3, a. 1029.8.116.16, al. 2, par. c : 1 935 $, 1 935 $, 418 $ par enfant) est modelise a zero, la portee n'ayant aucune entree de residence nordique. Le taux de 3 % n'est retenu que si le volet logement est nul, ce qui respecte la lettre de l'article.",
+    "Le plafond des frais de garde retenu est celui de l'enfant de moins de sept ans (10 675 $ imprime, 11 800 $ pour 2026) pour chacun des num_children, la portee ne connaissant pas l'age des enfants.",
+    "Le seuil de reduction de l'allocation famille est unique (59 369 $) alors que la Loi en prevoit deux, distincts selon la presence d'un conjoint (I-3, a. 1029.8.61.22, al. 1 et 2).",
+    "Le credit de soutien aux aines etant abroge, son seuil de reduction n'existe plus dans le corpus : le seuil de 60 135 $ de l'article 1029.8.61.5, al. 2, par. c est emprunte comme approximation, et cette hypothese est signalee dans le module.",
+    "La distinction entre personne autonome et personne non autonome (plafond de 25 500 $ au lieu de 19 500 $ pour le maintien a domicile, formule differente au par. b de l'article 1029.8.61.5) n'est pas modelisee : la portee n'a pas d'entree correspondante.",
+    "La prime au travail adaptee (I-3, a. 1029.8.116.5.0.1) et la prime a la transition vers le travail (I-3, a. 1029.8.116.5.0.2) ne sont pas modelisees : elles exigent des entrees sur la prestation d'aide financiere de dernier recours et la periode de transition, hors du mandat.",
+    "L'allocation famille est calculee en montant annuel (la lettre A), la mensualisation (1/12 A) etant sans effet sur le droit annuel."
+  ],
+  "corrections_to_brief": [
+    {
+      "claim": "Credit d'impot pour soutien aux aines : a. 1029.8.61.96, age 70+, jusqu'a 2 000 $ seul / 4 000 $ couple, recuperation 5,31 %",
+      "finding": "L'article 1029.8.61.96 est abroge. Le credit est modelise conformement aux montants du mandat, mais il ne s'agit pas de droit en vigueur."
+    },
+    {
+      "claim": "Credit de maintien a domicile des aines : a. 1029.8.61.61",
+      "finding": "L'article 1029.8.61.61 est abroge. Le regime en vigueur occupe les articles 1029.8.61 a 1029.8.61.16 et la formule se trouve a l'article 1029.8.61.5. Le taux de 40 % ne s'applique qu'aux annees posterieures a 2025 (par. a/v du deuxieme alinea) ; le plafond est de 19 500 $, ou 25 500 $ pour une personne non autonome (quatrieme alinea)."
+    },
+    {
+      "claim": "Seuil de recuperation de la solidarite d'environ 43 280 $",
+      "finding": "La Loi imprime 39 160 $ (a. 1029.8.116.16, al. 3, par. c). La valeur de 43 280 $ retenue dans le module est le montant indexe 2026, soit un facteur de 1,10521 ; les deux valeurs sont documentees."
+    },
+    {
+      "claim": "Allocation famille : maximum d'environ 3 006 $ par enfant, supplement monoparental d'environ 1 054 $, minimum d'environ 1 196 $ par enfant",
+      "finding": "Les montants imprimes sont 2 515 $, 882 $ et 1 000 $ (plus 352 $ pour le parent seul) aux alinéas 2 et 3 de l'article 1029.8.61.18. Les valeurs retenues sont les equivalents 2026, obtenus par un facteur de 1,1953, ce qui indique que ces parametres datent d'environ 2019 alors que ceux de la solidarite datent d'environ 2022."
+    },
+    {
+      "claim": "26,9 % de toute la Loi sur les impots",
+      "finding": "Par nombre d'articles, la serie 1029.8.* compte 910 des 6 212 articles en vigueur, soit 14,6 %. Le ratio de 26,9 % doit donc etre un ratio de volume de texte, non d'articles."
+    },
+    {
+      "claim": "2 033 clauses copiees-collees dans I-3",
+      "finding": "Ce chiffre n'est pas reproductible a partir du corpus avec les outils disponibles. Les mesures verifiables sont : 104 articles employant particulier admissible, 30 employant revenu familial, 24 employant annee de reference, 12 employant le seuil de 183 jours, 9 employant la locution reside au Quebec le dernier jour, et 4 definitions distinctes de conjoint admissible."
+    },
+    {
+      "claim": "Credit de frais de garde : taux glissant de 78 % a 67 %",
+      "finding": "Confirme par l'article 1029.8.80, mais deux autres baremes coexistent dans la meme Loi pour la meme depense (aa. 1029.8.66.5.1 et 1029.8.66.5.2, de 80 % a 66 %), avec des seuils et des paliers entierement differents."
+    }
+  ],
+  "tests": {
+    "file": "catala/tests/test_i3_refundable_credits.catala_en",
+    "count": 14,
+    "passed": 14,
+    "failed": 0,
+    "ratio": "100 %",
+    "command": "cd catala && ../tools/clerk test --build-dir=_build_i3_credits tests/test_i3_refundable_credits.catala_en",
+    "covered": [
+      "travailleur seul a faible revenu (prime au travail + solidarite)",
+      "famille monoparentale de deux enfants a 35 000 $ avec 12 000 $ de frais de garde",
+      "meme famille a 40 000 $ (premiere marche du bareme des frais de garde)",
+      "meme famille a 60 000 $ (empilement des quatre recuperations)",
+      "aine seul a faible revenu (soutien aux aines + maintien a domicile)",
+      "couple d'aines a revenu moyen (solidarite eteinte, credits aux aines intacts)",
+      "plancher statutaire de l'allocation famille a 200 000 $ de revenu",
+      "revenu de travail nul (prime au travail = 0 $, solidarite intacte)",
+      "couple avec un enfant (taux de 25 %, volet logement de 821 $)",
+      "plafond par enfant des frais de garde",
+      "borne exacte du bareme des frais de garde a 38 010 $",
+      "absence de volet logement (recuperation reduite a 3 %)",
+      "division du volet logement entre colocataires",
+      "aine de 69 ans (aucune ouverture des deux credits aux aines)"
+    ]
+  }
+}

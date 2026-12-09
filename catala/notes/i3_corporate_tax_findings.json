@@ -1,0 +1,175 @@
+{
+  "module": "I3_corporate_tax",
+  "chapter": "RLRQ, c. I-3 — Loi sur les impôts",
+  "scope": "Impôt des sociétés (partie I), déduction pour petites entreprises, crédits R-D / CDAE, impôts de la partie III",
+  "corpus_asof": "20261015",
+  "catala_source": "catala/src/i3_corporate_tax.catala_en",
+  "tests": "catala/tests/test_i3_corporate_tax.catala_en",
+  "test_result": {
+    "command": "../tools/clerk test --build-dir=_build_i3_corp tests/test_i3_corporate_tax.catala_en",
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "errors": 0
+  },
+
+  "articles_formalized": [
+    "I-3, a. 771, par. 1, sous-par. d.2 (impôt des sociétés, taux de base)",
+    "I-3, a. 771.0.2.3.1 (taux de base, 11,5 % après 2018)",
+    "I-3, a. 771.0.2.6 (pourcentage de réduction, 8,3 % et formule D)",
+    "I-3, a. 771.2.1.2 (montant établi — revenu d'entreprise admissible, plafond)",
+    "I-3, a. 771.2.1.2.1 (heures rémunérées, seuil de 5 000 h)",
+    "I-3, a. 771.2.1.2.2 (heures rémunérées d'une société de personnes)",
+    "I-3, a. 771.2.1.3 (plafond des affaires, 500 000 $)",
+    "I-3, a. 771.2.1.8 (réduction du plafond : capital versé et revenu passif)",
+    "I-3, a. 1029.7 (crédit R-D)",
+    "I-3, aa. 1029.8.36.0.3.79 et 1029.8.36.0.3.80 (CDAE)",
+    "I-3, aa. 1129.45 à 1129.45.0.9 (impôts de la partie III)"
+  ],
+
+  "loopholes_and_errors": [
+    {
+      "id": "hours_cliff_5000",
+      "type": "threshold_gaming",
+      "severity": "strong",
+      "articles": ["I-3, a. 771.2.1.2.1, al. 1", "I-3, a. 771.0.2.6, al. 2, d"],
+      "detail": "La DPE complète (8,3 %, taux 3,2 %) exige de franchir 5 000 h puis 5 500 h d'heures rémunérées, plafonnées à 40 h par semaine et par personne (a. 771.2.1.2.1, al. 2, a). 5 500 h représentent environ 2,6 années-personnes à temps plein, soit le passage du 2e au 3e employé.",
+      "why": "Le facteur (D - 5 000) / 500 crée une discontinuité de pente brutale: sous 5 000 h la réduction est nulle (taux 11,5 %), à 5 500 h elle atteint 8,3 % (taux 3,2 %) sur un plafond de 500 000 $. Chaque heure supplémentaire dans la rampe vaut 8,3 % / 500 x 500 000 $ = 83 $ d'impôt, soit environ 5 fois le salaire minimum horaire de 2026 (16,10 $). Embaucher pour franchir le seuil coûte environ 8 050 $ de salaires et rapporte jusqu'à 41 500 $ de DPE: le rendement fiscal est d'environ 5:1, ce qui invite au gonflement artificiel des heures (heures non productives, heures de l'actionnaire majoritaire réputées rémunérées selon le par. 3, majoration de 1,1 x A).",
+      "why_fr": "La rampe (D - 5 000) / 500 rend chaque heure payée dans la fourchette 5 000-5 500 h plus rentable en impôt (83 $) que son coût salarial: la décision d'embaucher est dictée par le seuil fiscal, pas par le besoin de l'entreprise. Le par. 3 assimile l'actionnaire majoritaire à un employé et répute rémunérées ses heures non rémunérées (1,1 x A, plafond 36,36 h/semaine), ce qui ouvre une voie documentaire simple pour atteindre 5 500 h sans masse salariale réelle.",
+      "fix": "Lisser la rampe sur une plage beaucoup plus large (par exemple 5 000 à 20 000 h) pour que la valeur marginale d'une heure reste inférieure à son coût, et supprimer la majoration 1,1 x A."
+    },
+    {
+      "id": "primary_manufacturing_carveout_asymmetry",
+      "type": "exception_overlap",
+      "severity": "strong",
+      "articles": ["I-3, a. 771.0.2.6, al. 1, a", "I-3, a. 771.2.1.2, al. 1, a", "I-3, a. 771.2.1.2.1, al. 1"],
+      "detail": "Deux tests distincts gouvernent la même société: (i) le pourcentage de réduction maximal de 8,3 % est réservé à la «société des secteurs primaire et manufacturier» dont la proportion d'activités atteint 50 % (a. 771.0.2.6, al. 1, a); (ii) le a. 771.2.1.2, al. 1, a traite comme telle la société visée à l'article 771.2.1.2.1, c'est-à-dire celle dont les heures rémunérées excèdent 5 000 h.",
+      "why": "Une société de services dont les heures dépassent 5 000 est réputée des secteurs primaire et manufacturier pour l'assiette (a. 771.2.1.2), mais reste hors du par. a de l'article 771.0.2.6 pour le taux: elle n'obtient alors que la rampe partielle (D - 5 000) / 500. La même société est donc traitée comme manufacturière pour inclure son revenu et comme non manufacturière pour calculer son taux, sans que le texte ne le dise. À 5 001 h, la réputance ouvre l'assiette mais ne procure que 8,3 % x 1/500 = 0,0166 % de réduction, soit 83 $ sur 500 000 $.",
+      "why_fr": "La réputance du a. 771.2.1.2 ne franchit pas la frontière du taux: elle élargit l'assiette du revenu admissible sans accélérer la réduction de taux. Le contribuable qui a organisé ses activités pour franchir 5 000 h doit encore franchir 5 500 h, et le rédacteur n'indique nulle part cette double condition.",
+      "fix": "Unifier le test: soit la réputance du a. 771.2.1.2.1 vaut pour l'ensemble du titre (dont l'article 771.0.2.6, par. a), soit supprimer la réputance et ne conserver que le critère de proportion d'activités."
+    },
+    {
+      "id": "boundary_exactly_5000_hours",
+      "type": "boundary_gap",
+      "severity": "slip",
+      "articles": ["I-3, a. 771.2.1.2.1, al. 1", "I-3, a. 771.0.2.6, al. 2, d"],
+      "detail": "À exactement 5 000 h, la société n'est pas visée par l'article 771.2.1.2.1 (qui exige que le nombre «excède 5 000») et la lettre D vaut 5 000, donc (D - 5 000) / 500 = 0: aucune réduction de taux.",
+      "why": "Le résultat est cohérent (0 % de réduction) mais repose sur deux mécanismes indépendants qui se rencontrent par accident à la borne: rien n'indemnise la société qui se trouve exactement à 5 000 h alors que 5 001 h lui ouvrent l'assiette élargie. Le seuil est inclusif dans un article et exclusif dans l'autre.",
+      "why_fr": "«excède 5 000» est strict, tandis que la lettre D admet «5 000 ou, s'il est plus élevé». La borne 5 000 h est donc simultanément exclue (réputance) et admise (formule), sans disposition d'harmonisation.",
+      "fix": "Employer une rédaction uniforme («au moins 5 000» ou «plus de 5 000») dans les deux articles."
+    },
+    {
+      "id": "passive_income_5_for_1_surcharge",
+      "type": "effective_surcharge",
+      "severity": "strong",
+      "articles": ["I-3, a. 771.2.1.8, al. 1, b", "I-3, a. 771.2.1.8, al. 2, c"],
+      "detail": "Le plafond des affaires est réduit de 5 $ par 1 $ de revenu de placement total ajusté au-delà de 50 000 $, jusqu'à élimination complète à 150 000 $. Le facteur A / 500 000 $ rend l'engrenage proportionnel au plafond disponible.",
+      "why": "Le taux marginal effectif sur le dollar passif est de 11,5 % (impôt de base) + 5 x 8,3 % (DPE détruite) = 53 %, soit plus du quadruple du taux annoncé. La surtaxe est invisible dans le taux affiché et frappe indistinctement l'intérêt, le dividende et le gain en capital réalisé, y compris ceux qui financent l'exploitation. Le choix du «plus élevé des montants» plutôt que de la somme protège partiellement la société à fort capital, mais une société à capital nul subit l'engrenage intégral.",
+      "why_fr": "Chaque dollar de revenu passif supplémentaire coûte 5 $ de plafond, donc 0,415 $ de DPE, en plus de l'impôt de 11,5 % sur ce dollar: le taux marginal combiné atteint 53 %. L'engrenage punit l'épargne de précaution et le fonds de roulement placé, sans égard à la nature du revenu.",
+      "fix": "Réduire le facteur de 5 à 1, ou indexer le seuil de 50 000 $ et plafonner la réduction à 50 % du plafond des affaires."
+    },
+    {
+      "id": "grind_parallel_not_sum",
+      "type": "ambiguity",
+      "severity": "medium",
+      "articles": ["I-3, a. 771.2.1.8, al. 1"],
+      "detail": "La réduction est «le plus élevé des montants suivants», soit le maximum entre l'engrenage du capital (10 M$ à 50 M$) et celui du revenu passif, jamais leur somme.",
+      "why": "Le choix du maximum, allié au facteur A / 500 000 $ de la formule b, produit des effets non linéaires: une société à 45 M$ de capital (plafond déjà réduit à 62 500 $) subit la même réduction absolue en dollars de revenu passif qu'une société à plafond plein, mais la réduction relative est identique. La combinaison d'un capital élevé et d'un revenu passif modéré rend donc le plafond nul sans que le revenu passif n'explique rien, ce qui décourage la capitalisation des PME manufacturières québécoises.",
+      "why_fr": "Le maximum plutôt que la somme empêche l'addition des deux plafonds, mais la proportionnalité au plafond résiduel rend l'effet du revenu passif plus doux pour une société déjà érodée par le capital: deux sociétés ayant le même revenu passif subissent des pertes de DPE différentes selon leur capital.",
+      "fix": "Rendre explicite l'ordre d'application (capital puis revenu passif) et publier un exemple chiffré dans le guide."
+    },
+    {
+      "id": "associated_corp_hours_pooling",
+      "type": "threshold_gaming",
+      "severity": "medium",
+      "articles": ["I-3, a. 771.2.1.2.1, al. 1, b", "I-3, a. 771.2.1.3, al. 1", "I-3, aa. 771.2.1.4 et 771.2.1.5"],
+      "detail": "Les heures rémunérées peuvent être déterminées en additionnant celles des sociétés auxquelles la société est associée, pour les années de celles-ci terminées dans l'année civile précédente (a. 771.2.1.2.1, al. 1, b), alors que le plafond des affaires d'une SPCC associée est par défaut nul (a. 771.2.1.3, al. 1) et doit être réparti par convention (aa. 771.2.1.4 et 771.2.1.5).",
+      "why": "Le regroupement des heures est automatique et rétrospectif (année civile précédente), tandis que la répartition du plafond est facultative et contemporaine. Une société peut donc emprunter les heures d'une société associée pour franchir 5 500 h tout en conservant un plafond plein, si la convention d'attribution lui cède 100 % du plafond. Le contribuable choisit le moment et le sens du transfert: heures vers le haut, plafond vers le bas.",
+      "why_fr": "Les heures se consolident de plein droit, le plafond se répartit par convention: les deux mécanismes anti-fragmentation ne jouent pas sur le même horizon temporel et ne se neutralisent pas.",
+      "fix": "Aligner l'horizon temporel des heures et du plafond, et rendre la répartition du plafond automatique (proportionnelle au revenu admissible) à défaut de convention dans les 30 jours."
+    },
+    {
+      "id": "rd_credit_sunset_and_attestation",
+      "type": "temporal_gap",
+      "severity": "medium",
+      "articles": ["I-3, a. 1029.7, al. 1", "I-3, a. 1029.8.36.0.3.80, al. 4 et 5"],
+      "detail": "Le crédit R-D de l'article 1029.7 ne s'applique qu'aux années d'imposition commençant avant le 26 mars 2025, tandis que le CDAE conserve une grille de taux à cinq branches (24 %, 23 %, puis 20 à 22 %, et 10 à 11 % lorsque les proportions attestées atteignent 50 %), dont les paramètres vivent dans l'annexe A de la Loi concernant les paramètres sectoriels de certaines mesures fiscales (chapitre P-5.1) et sur l'attestation d'Investissement Québec.",
+      "why": "Le taux d'imposition dépend d'une attestation administrative et d'une annexe externe à la Loi sur les impôts: le contribuable ne peut pas déterminer son taux à la lecture du chapitre I-3 seul. La sortie progressive (24 % -> 23 % -> 20/22 % -> 10/11 %) crée en outre des effets de bord d'année d'imposition qui invitent à décaler le début d'exercice.",
+      "why_fr": "Le contribuable doit consulter trois textes (I-3, P-5.1 annexe A, attestation d'Investissement Québec) pour connaître un taux. Le crédit R-D, lui, s'éteint sans disposition de transition explicite, laissant les années à cheval sur le 26 mars 2025 dans un flou d'attribution.",
+      "fix": "Rapatrier la grille de taux dans le chapitre I-3 et assortir l'extinction du crédit R-D d'une règle d'attribution au prorata des jours."
+    },
+    {
+      "id": "part_iii_recapture_dead_letters",
+      "type": "repealed_citation",
+      "severity": "strong",
+      "articles": [
+        "I-3, a. 1129.45.0.2, al. 1 et 2",
+        "I-3, a. 1129.45.0.3, al. 1",
+        "I-3, a. 1129.45.0.7, al. 1 et 2",
+        "I-3, a. 1129.45.0.8, al. 1"
+      ],
+      "detail": "Les articles de la partie III renvoient massivement à des crédits précis: 1029.8.36.53.11 et 1029.8.36.53.17 (a. 1129.45.0.2), 1029.8.36.53.12 (a. 1129.45.0.3), 1029.8.36.53.20.2, 1029.8.36.53.20.3 et 1029.8.36.53.20.6 (aa. 1129.45.0.7 et 1129.45.0.8). Plusieurs de ces crédits sont abrogés ou éteints, et les définitions de la partie III renvoient elles-mêmes à des articles abrogés («held apart», environ 634 citations maintenues par renvoi).",
+      "why": "L'impôt de la partie III est calculé par renvoi à des crédits qu'aucun contribuable ne peut plus réclamer. La recapture demeure donc théoriquement exigible pour des montants réputés payés au titre d'un crédit disparu, ce qui crée des obligations sans fait générateur actuel et rend le calcul de l'impôt net indéterminable. Le mécanisme est aussi asymétrique: la partie III récupère 100 % du crédit (notre variable part_iii_rate) alors que les crédits CDAE et R-D sont réputés payés en acompte, donc remboursables avant recapture.",
+      "why_fr": "Un contribuable ne peut pas vérifier son impôt de la partie III sans reconstituer l'historique des crédits abrogés auxquels les articles renvoient encore. La recapture à 100 % sur un crédit éteint est une coquille vide qui conserve pourtant un effet juridique en cas de remboursement ou de disposition.",
+      "fix": "Déplacer les versions éteintes vers un régime historique assorti d'une date de péremption, et ne conserver dans la partie III que les renvois aux crédits encore en vigueur."
+    },
+    {
+      "id": "sector_credit_proliferation",
+      "type": "complexity",
+      "severity": "medium",
+      "articles": ["I-3, aa. 1029.8.36.0.3.79 et suivants", "I-3, aa. 1029.8.36.53.10 et suivants"],
+      "detail": "Chaque crédit sectoriel possède sa propre section de définitions (société admissible, employé admissible, employé exclu, salaire admissible, salaire exclu, activité admissible, entité gouvernementale), sa propre attestation, son propre plafond par employé et son propre mécanisme de recapture.",
+      "why": "Les définitions sont recopiées avec des variantes non coordonnées (par exemple «membre désigné» pour les coopératives, «actionnaire désigné» pour les sociétés), de sorte qu'une même PME doit appliquer plusieurs grilles de salaire admissible à la fois. L'empilement produit des taux effectifs cumulés supérieurs au taux de base de 11,5 %, c'est-à-dire un impôt négatif sur les salaires admissibles, sans que le texte prévoie de plafond global par employé.",
+      "why_fr": "La multiplication des sections rend le calcul manuel impossible et favorise les contribuables assistés de conseillers: la complexité est elle-même un avantage concurrentiel.",
+      "fix": "Consolider les crédits sectoriels en un crédit unique de main-d'œuvre qualifiée, à taux modulé par secteur via un seul paramètre, avec une définition unique d'employé admissible et de salaire admissible."
+    }
+  ],
+
+  "modeled_parameters": [
+    {
+      "parameter": "rd_exclusion_threshold",
+      "value": "$50,000",
+      "status": "simplification",
+      "note": "L'article 1029.7, al. 1 applique le taux à l'ensemble des salaires admissibles, sans seuil d'exclusion. Le seuil de 50 000 $ retenu dans ce module est un choix de paramétrage demandé par la spécification, non une donnée du texte. Il peut être ramené à 0 $ sans toucher au reste du calcul."
+    },
+    {
+      "parameter": "cdae_nonrefundable_top_up",
+      "value": "6 %",
+      "status": "historical",
+      "note": "L'article 1029.8.36.0.3.80, al. 4 ne prévoit qu'un seul pourcentage (24 % avant 2025, 23 % en 2025). La composante non remboursable de 6 % modélisée ici correspond à la mesure transitoire des années antérieures; elle est neutralisée par le module pour les années d'imposition 2025 et suivantes."
+    },
+    {
+      "parameter": "part_iii_recapture_rate",
+      "value": "100 %",
+      "status": "literal",
+      "note": "L'article 1129.45.0.2, al. 2 définit l'impôt comme l'excédent du total des montants réputés payés, soit une reprise intégrale du crédit. Le taux de 100 % est donc littéral, mais le montant lui-même (recaptured_credit_amount) est une entrée fournie, calculée par les articles spécialisés de la partie III."
+    },
+    {
+      "parameter": "sbd_hours_ratio",
+      "value": "(D - 5000) / 500, borné à [0, 1]",
+      "status": "literal",
+      "note": "Reproduit exactement la lettre D de l'article 771.0.2.6, al. 2, d, qui plafonne D à 5 000 au minimum et 5 500 au maximum."
+    }
+  ],
+
+  "shedding_candidates": [
+    {
+      "target": "Dizaines de crédits sectoriels I-3, a. 1029.8.36.* (multimédia, CDAE, biotechnologies, technologies de l'information, nouvelle économie, installation admissible, financement admissible)",
+      "action": "Consolider en un crédit unique de main-d'œuvre admissible, à taux paramétré par secteur et plafond global par employé.",
+      "rationale": "Mêmes définitions recopiées avec variantes, mêmes attestations, même plafond par employé; la consolidation réduit de plusieurs centaines d'articles le chapitre I-3 et supprime l'arbitrage entre sections.",
+      "risk": "Perte de la granularité sectorielle portée aujourd'hui par les attestations d'Investissement Québec; à compenser par un paramètre sectoriel unique."
+    },
+    {
+      "target": "Impôts de la partie III visant des crédits abrogés (aa. 1129.45.0.2 à 1129.45.0.9)",
+      "action": "Déplacer vers un régime historique (annexe de droit transitoire) avec date de péremption, et ne conserver au corps de la Loi que la recapture des crédits en vigueur.",
+      "rationale": "Plusieurs centaines de citations maintenues par renvoi à des crédits éteints; le calcul de l'impôt net devient indéterminable pour le contribuable.",
+      "risk": "Les cotisations en cours pour des années antérieures doivent rester possibles: prévoir une règle de maintien pour les années visées."
+    },
+    {
+      "target": "Rampe (D - 5 000) / 500 de l'article 771.0.2.6, al. 1, b, ii",
+      "action": "Élargir la plage de phase-in et supprimer la lettre E (désormais nulle depuis 2021) ainsi que les dispositions transitoires par proportion de jours antérieurs à 2018.",
+      "rationale": "La lettre E est à taux nul depuis le 31 décembre 2020: elle n'a plus d'effet et alourdit la formule. Les dispositions transitoires par jours concernent des années révolues.",
+      "risk": "Perte de traçabilité historique; une note de bas de page suffit."
+    }
+  ]
+}

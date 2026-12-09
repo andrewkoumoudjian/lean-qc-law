@@ -1,0 +1,30 @@
+> Using Qc_parameters
+
+# Tests de fumée pour Qc_parameters
+
+```catala
+#[test]
+declaration scope TestParams2026:
+  output res content Qc_parameters.GetTaxParams
+
+scope TestParams2026:
+  definition res equals
+    output of Qc_parameters.GetTaxParams with {
+      -- tax_year: 2026
+    }
+  assertion (res.params.bracket_1_limit = $54,345)
+  assertion (res.params.rate_1 = 14%)
+  assertion (res.params.qst_rate = 9.975%)
+
+#[test]
+declaration scope TestParams2023:
+  output res content Qc_parameters.GetTaxParams
+
+scope TestParams2023:
+  definition res equals
+    output of Qc_parameters.GetTaxParams with {
+      -- tax_year: 2023
+    }
+  assertion (res.params.bracket_1_limit = $49,275)
+  assertion (res.params.basic_personal_amount = $17,183)
+```

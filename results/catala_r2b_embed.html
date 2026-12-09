@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R2b: Constant-Slope Marginal Tax Rate + Universal NIT</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    color: var(--foreground, #1f1b16);
+    font-family: var(--font-sans, ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+    font-size: 13.5px; line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 728px; margin: 0 auto; padding: 2px 0 18px; }
+  .sub { color: var(--muted-foreground, #8c857b); font-size: 12px; margin: 0 0 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+  @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { border: 1px solid var(--border, #333); border-radius: var(--radius, 8px); padding: 9px 10px; }
+  .kpi .k { color: var(--muted-foreground, #8c857b); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+  .kpi .v { font-size: 16px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .d { color: var(--muted-foreground, #8c857b); font-size: 11px; margin-top: 1px; }
+  .pos { color: var(--success, #34d399); }
+  .neg { color: var(--destructive, #f87171); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .tab {
+    border: 1px solid var(--border, #333); background: transparent; color: var(--muted-foreground, #8c857b);
+    border-radius: 999px; padding: 5px 11px; font-size: 11.5px; cursor: pointer; font-family: inherit;
+  }
+  .tab:hover { color: var(--foreground, #f5f5f5); }
+  .tab[aria-selected="true"] {
+    color: var(--foreground, #f5f5f5); border-color: var(--foreground, #f5f5f5); font-weight: 600;
+  }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .chart-box { position: relative; }
+  svg.chart { width: 100%; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 8px 0 0; font-size: 11.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted-foreground, #8c857b); }
+  .sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .sw.dash { background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px); height: 2px; }
+  .tip {
+    margin-top: 8px; padding: 7px 10px; border: 1px solid var(--border, #333);
+    border-radius: var(--radius, 6px); font-size: 11.5px;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    color: var(--muted-foreground, #8c857b);
+  }
+  .tip b { color: var(--foreground, #f5f5f5); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  th, td { text-align: right; padding: 6px 5px; border-bottom: 1px solid var(--border, #333); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted-foreground, #8c857b); font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em; }
+  tr.hl td { font-weight: 600; }
+  .note { color: var(--muted-foreground, #8c857b); font-size: 11px; margin: 9px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="sub">Flattening the <em>rate of increase</em> of the marginal tax rate (constant slope <code>d(MTR)/dY = +1.26 pp / $10k</code> from 16% to 29.86% at $110k) preserves R2's $4,200 universal refundable NIT floor and exact $48.969 B revenue neutrality while eliminating R2's harsh middle-class mean-rate jump.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">Median ($36k) ATR</div><div class="v pos">6.6%</div><div class="d">Matches Baseline (R2: 14.8%)</div></div>
+    <div class="kpi"><div class="k">$50k ATR Relief</div><div class="v pos">−7.3 pp</div><div class="d">10.8% vs R2's 18.1%</div></div>
+    <div class="kpi"><div class="k">Flat MTR Slope</div><div class="v">+1.26 pp</div><div class="d">per $10k ($0 → $110k)</div></div>
+    <div class="kpi"><div class="k">Gov PIT Revenue</div><div class="v pos">$48.969 B</div><div class="d">Δ = $0.00 B exact neutral</div></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="atr">Mean Tax Rate (ATR)</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="mtr">Marginal Rate &amp; Flat Slope</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="tbl">Full Comparison &amp; Deficit Table</button>
+  </div>
+
+  <section class="panel on" id="atr">
+    <div class="chart-box">
+      <svg class="chart" id="svgAtr" height="270" viewBox="0 0 728 270"></svg>
+    </div>
+    <div class="legend" id="legAtr"></div>
+    <div class="tip" id="tipAtr">Hover chart to compare exact mean tax rates &amp; dollar bills across all 5 schedules.</div>
+    <p class="note">R2b-C keeps the exact $4,200 refundable floor of R2 (negative tax below ~$23,500, zero welfare wall), matches today's 6.6% mean tax rate at Quebec's $36k median income, and collects $48.969 B identically.</p>
+  </section>
+
+  <section class="panel" id="mtr">
+    <div class="chart-box">
+      <svg class="chart" id="svgMtr" height="270" viewBox="0 0 728 270"></svg>
+    </div>
+    <div class="legend" id="legMtr"></div>
+    <div class="tip" id="tipMtr">Hover chart to inspect marginal tax rates and constant slope d(MTR)/dY.</div>
+    <p class="note">Exact quadratic Catala formula: <code>T(Y) = -G + r0*Y + 0.5*s*Y^2</code> for <code>Y &lt;= $110k</code> (zero approximation error; verified in <code>Qc_macro_reforms.LinearSlopeNITReform</code>, 242/242 tests passing).</p>
+  </section>
+
+  <section class="panel" id="tbl">
+    <table>
+      <thead>
+        <tr>
+          <th>Regime (2025–26 Public Accounts)</th>
+          <th>$25k ATR</th>
+          <th>$36k ATR</th>
+          <th>$50k ATR</th>
+          <th>$100k ATR</th>
+          <th>MTR Range</th>
+          <th>PIT Δ</th>
+          <th>25–26 Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Baseline (I-3 actual 4 brackets)</td><td>+3.4%</td><td>+6.6%</td><td>+8.7%</td><td>+13.6%</td><td>14–25.75%</td><td>$0.00 B</td><td class="neg">−$5.50 B</td></tr>
+        <tr><td>R2 Flat MTR 26.5% + $4,200 NIT</td><td class="neg">+9.7%</td><td class="neg">+14.8%</td><td class="neg">+18.1%</td><td class="neg">+22.3%</td><td>26.5% flat</td><td class="pos">+$16.97 B</td><td class="pos">+$11.46 B</td></tr>
+        <tr><td>R2-Neutral 26.5% + $6,732 NIT</td><td>−0.4%</td><td>+7.8%</td><td>+13.0%</td><td>+19.8%</td><td>26.5% flat</td><td>$0.00 B</td><td class="neg">−$5.50 B</td></tr>
+        <tr class="hl"><td>R2b-C Linear Slope (+1.26 pp/$10k, $4.2k)</td><td class="pos">+0.8%</td><td class="pos">+6.6%</td><td class="pos">+10.8%</td><td>+18.1%</td><td>16.0–29.86%</td><td>$0.00 B</td><td class="neg">−$5.50 B</td></tr>
+        <tr class="hl"><td>R2b-A Linear Slope (+1.50 pp/$10k, $2.65k)</td><td class="pos">+3.3%</td><td>+7.3%</td><td class="pos">+10.4%</td><td>+16.8%</td><td>12.0–28.48%</td><td>$0.00 B</td><td class="neg">−$5.50 B</td></tr>
+        <tr class="hl"><td>R2b-C + R3a Grant Shedding ($5.84 B)</td><td class="pos">+0.8%</td><td class="pos">+6.6%</td><td class="pos">+10.8%</td><td>+18.1%</td><td>16.0–29.86%</td><td class="pos">+$5.84 B*</td><td class="pos">+$0.34 B</td></tr>
+        <tr class="hl"><td>R2b-C + R3b Shed + 9.2% CIT ($6.39 B)</td><td class="pos">+0.8%</td><td class="pos">+6.6%</td><td class="pos">+10.8%</td><td>+18.1%</td><td>16.0–29.86%</td><td class="pos">+$6.39 B*</td><td class="pos">+$0.89 B</td></tr>
+      </tbody>
+    </table>
+    <p class="note">*R2b-C keeps PIT strictly revenue-neutral ($48.969 B) while R3a/R3b non-core grant shedding ($5.84 B–$6.39 B from <code>2_dfrf_25_26.csv</code> and <code>5_infos_sect_25_26.csv</code>) closes the entire −$5.502 B deficit.</p>
+  </section>
+</div>
+<script>
+(function(){
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a, p) => { const n = document.createElementNS(NS, t); for (const [k,v] of Object.entries(a||{})) n.setAttribute(k, v); if (p) p.appendChild(n); return n; };
+
+  function baseTax(y) {
+    const g = 0.14*Math.min(y,54345) + 0.19*Math.max(0,Math.min(y,108680)-54345)
+            + 0.24*Math.max(0,Math.min(y,132245)-108680) + 0.2575*Math.max(0,y-132245);
+    return Math.max(0, g - 18952*0.14);
+  }
+  function baseMtr(y) {
+    if (y <= 18952) return 0;
+    if (y <= 54345) return 0.14;
+    if (y <= 108680) return 0.19;
+    if (y <= 132245) return 0.24;
+    return 0.2575;
+  }
+  function r2bTax(y, G, r0, rmax, Yc) {
+    const yc = Math.min(Math.max(y,0), Yc);
+    const ex = Math.max(0, y - Yc);
+    return -G + yc*(r0 + 0.5*(rmax - r0)*(yc/Yc)) + ex*rmax;
+  }
+  function r2bMtr(y, r0, rmax, Yc) {
+    return y >= Yc ? rmax : r0 + (rmax - r0)*(y/Yc);
+  }
+
+  const series = [
+    { id: "base", name: "Baseline (I-3)", color: "var(--chart-4, #f59e0b)", dash: "", tax: baseTax, mtr: baseMtr },
+    { id: "r2",   name: "R2 Flat 26.5% ($4.2k)", color: "var(--destructive, #f87171)", dash: "5,4", tax: y => 0.265*y - 4200, mtr: () => 0.265 },
+    { id: "r2n",  name: "R2-Neutral 26.5% ($6.7k)", color: "var(--chart-5, #a78bfa)", dash: "2,3", tax: y => 0.265*y - 6732, mtr: () => 0.265 },
+    { id: "r2bc", name: "R2b-C Linear Slope ($4.2k, Δ=$0)", color: "var(--success, #34d399)", dash: "", tax: y => r2bTax(y, 4200, 0.16, 0.2986, 110000), mtr: y => r2bMtr(y, 0.16, 0.2986, 110000) },
+    { id: "r2ba", name: "R2b-A Linear Slope ($2.65k, Δ=$0)", color: "var(--chart-1, #38bdf8)", dash: "", tax: y => r2bTax(y, 2653, 0.12, 0.2848, 110000), mtr: y => r2bMtr(y, 0.12, 0.2848, 110000) }
+  ];
+
+  function draw(svgId, legId, tipId, mode) {
+    const svg = document.getElementById(svgId);
+    const leg = document.getElementById(legId);
+    const tip = document.getElementById(tipId);
+    const W = 728, H = 270, ml = 46, mr = 18, mt = 14, mb = 32;
+    const pw = W - ml - mr, ph = H - mt - mb;
+    const xMin = mode === "atr" ? 15000 : 0, xMax = 250000;
+    const yMin = mode === "atr" ? -15 : 0, yMax = mode === "atr" ? 28 : 34;
+    const sx = x => ml + (x - xMin) / (xMax - xMin) * pw;
+    const sy = v => mt + (yMax - v) / (yMax - yMin) * ph;
+
+    const yTicks = mode === "atr" ? [-10, 0, 5, 10, 15, 20, 25] : [0, 5, 10, 15, 20, 25, 30];
+    yTicks.forEach(v => {
+      const y = sy(v);
+      el("line", { x1: ml, x2: W-mr, y1: y, y2: y, stroke: v === 0 ? "var(--muted-foreground, #8c857b)" : "var(--border, #333)", "stroke-width": v === 0 ? 1.1 : 0.7, opacity: v === 0 ? 0.6 : 0.7 }, svg);
+      const t = el("text", { x: ml - 7, y: y + 3.5, "text-anchor": "end", fill: "var(--muted-foreground, #8c857b)", "font-size": 10.5 }, svg);
+      t.textContent = v + "%";
+    });
+    const xTicks = mode === "atr" ? [36000, 50000, 75000, 100000, 150000, 200000, 250000] : [0, 50000, 110000, 150000, 200000, 250000];
+    xTicks.forEach(x => {
+      const px = sx(x);
+      el("line", { x1: px, x2: px, y1: mt, y2: H-mb, stroke: "var(--border, #333)", "stroke-width": 0.6, "stroke-dasharray": (x === 36000 || x === 110000) ? "3,3" : "", opacity: 0.65 }, svg);
+      const t = el("text", { x: px, y: H - 12, "text-anchor": "middle", fill: "var(--muted-foreground, #8c857b)", "font-size": 10.5 }, svg);
+      t.textContent = x === 36000 ? "$36k med" : (x === 110000 ? "$110k cap" : "$" + (x/1000) + "k");
+    });
+
+    const ys = [];
+    for (let y = xMin; y <= xMax; y += 2000) ys.push(y);
+    series.forEach(s => {
+      const pts = ys.map(y => {
+        const val = mode === "atr" ? (s.tax(y)/y)*100 : s.mtr(y)*100;
+        const clamped = Math.max(yMin, Math.min(yMax, val));
+        return `${sx(y).toFixed(1)},${sy(clamped).toFixed(1)}`;
+      }).join(" ");
+      el("polyline", {
+        fill: "none", stroke: s.color, "stroke-width": s.id.startsWith("r2b") ? 2.4 : 1.7,
+        "stroke-dasharray": s.dash, points: pts
+      }, svg);
+      const sp = document.createElement("span");
+      sp.innerHTML = `<i class="sw${s.dash ? " dash" : ""}" style="${s.dash ? "color:" : "background:"}${s.color}"></i>${s.name}`;
+      leg.appendChild(sp);
+    });
+
+    const guide = el("line", { x1: ml, x2: ml, y1: mt, y2: H-mb, stroke: "var(--foreground, #fff)", "stroke-width": 1, "stroke-dasharray": "2,2", opacity: 0 }, svg);
+    const hit = el("rect", { x: ml, y: mt, width: pw, height: ph, fill: "transparent", style: "cursor:crosshair" }, svg);
+    hit.addEventListener("mousemove", ev => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) * (W / r.width);
+      const y = Math.round(Math.max(xMin, Math.min(xMax, xMin + (px - ml)/pw*(xMax - xMin))) / 1000) * 1000;
+      guide.setAttribute("x1", sx(y)); guide.setAttribute("x2", sx(y)); guide.setAttribute("opacity", 0.5);
+      const parts = series.map(s => {
+        const v = mode === "atr" ? (s.tax(y)/y)*100 : s.mtr(y)*100;
+        const tag = s.id === "base" ? "Base" : s.id === "r2" ? "R2" : s.id === "r2n" ? "R2-N" : s.id === "r2bc" ? "R2b-C" : "R2b-A";
+        return `${tag}: <b>${v >= 0 && mode === "atr" ? "+" : ""}${v.toFixed(1)}%</b>`;
+      });
+      tip.innerHTML = `<b>$${y.toLocaleString()}</b> — ` + parts.join(" · ");
+    });
+    hit.addEventListener("mouseleave", () => guide.setAttribute("opacity", 0));
+  }
+
+  draw("svgAtr", "legAtr", "tipAtr", "atr");
+  draw("svgMtr", "legMtr", "tipMtr", "mtr");
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === btn.dataset.p));
+    });
+  });
+})();
+</script>
+</body>
+</html>

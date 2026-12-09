@@ -1325,16 +1325,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .wrap { width: 728px; max-width: 100%; margin: 0 auto; padding: 2px 0 26px; }
   h1 { font-size: 19px; line-height: 1.25; margin: 2px 0 6px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted, #6f6a62); font-size: 12.5px; margin: 0 0 14px; }
+  .sub { color: var(--muted-foreground, #8c857b); font-size: 12.5px; margin: 0 0 14px; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 16px; }
   .kpi { border: 1px solid var(--border, #e4ded4); border-radius: 8px; padding: 9px 10px; }
-  .kpi .k { color: var(--muted, #6f6a62); font-size: 10.5px; letter-spacing: .04em;
+  .kpi .k { color: var(--muted-foreground, #8c857b); font-size: 10.5px; letter-spacing: .04em;
             text-transform: uppercase; }
   .kpi .v { font-size: 17px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .kpi .d { color: var(--muted, #6f6a62); font-size: 11px; }
+  .kpi .d { color: var(--muted-foreground, #8c857b); font-size: 11px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
   .tab {
-    border: 1px solid var(--border, #e4ded4); background: transparent; color: var(--muted, #6f6a62);
+    border: 1px solid var(--border, #e4ded4); background: transparent; color: var(--muted-foreground, #8c857b);
     border-radius: 999px; padding: 5px 11px; font-size: 11.5px; cursor: pointer; font-family: inherit;
   }
   .tab:hover { color: var(--foreground, #1f1b16); }
@@ -1344,18 +1344,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .panel.on { display: block; }
   .chart { width: 100%; display: block; color: var(--foreground, #1f1b16); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 11.5px; }
-  .legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted, #6f6a62); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted-foreground, #8c857b); }
   .swatch { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px;
           font-variant-numeric: tabular-nums; }
   th, td { text-align: right; padding: 6px; border-bottom: 1px solid var(--border, #e4ded4); }
   th:first-child, td:first-child { text-align: left; }
-  th { color: var(--muted, #6f6a62); font-weight: 600; font-size: 11px; text-transform: uppercase;
+  th { color: var(--muted-foreground, #8c857b); font-weight: 600; font-size: 11px; text-transform: uppercase;
        letter-spacing: .03em; border-bottom-width: 1.5px; }
-  tr.base td { color: var(--muted, #6f6a62); }
+  tr.base td { color: var(--muted-foreground, #8c857b); }
   .pos { color: var(--success, #2f7d4f); font-weight: 600; }
   .neg { color: var(--destructive, #b23c2e); font-weight: 600; }
-  .note { color: var(--muted, #6f6a62); font-size: 11.5px; margin: 10px 0 0; }
+  .note { color: var(--muted-foreground, #8c857b); font-size: 11.5px; margin: 10px 0 0; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
          background: var(--card, rgba(127,127,127,.10)); padding: 1px 4px; border-radius: 4px; }
   .proof { border: 1px solid var(--border, #e4ded4); border-radius: 8px; padding: 12px 14px;
@@ -1584,7 +1584,7 @@ const DATA = __PAYLOAD__;
   document.getElementById("grantLegend").innerHTML =
     '<span><i class="swatch" style="background:var(--destructive, #b23c2e)"></i>' +
     "sheddable, item by item</span>" +
-    '<span><i class="swatch" style="background:var(--muted, #6f6a62)"></i>personal credits, health, ' +
+    '<span><i class="swatch" style="background:var(--muted-foreground, #8c857b)"></i>personal credits, health, ' +
     "education, family: kept</span>";
 
   // ---- table --------------------------------------------------------------

@@ -1,0 +1,223 @@
+{
+  "module": "Property_resource_tax",
+  "chapters": [
+    "RLRQ, c. D-15.1 — Loi concernant les droits sur les mutations immobilières",
+    "RLRQ, c. I-0.4 — Loi sur l'impôt minier",
+    "RLRQ, c. F-2.1 — Loi sur la fiscalité municipale"
+  ],
+  "scope": "Droits sur les mutations immobilières (taxe de bienvenue), exonérations aa. 19–20, impôt minier minimum et impôt minier sur le profit annuel, encadrement municipal des taux fonciers",
+  "corpus_asof": "20261015",
+  "catala_source": "catala/src/property_resource_tax.catala_en",
+  "tests": "catala/tests/test_property_resource_tax.catala_en",
+  "test_result": {
+    "command": "../tools/clerk test --build-dir=_build_property tests/test_property_resource_tax.catala_en",
+    "total": 24,
+    "passed": 24,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 1
+  },
+  "warning_detail": "Le compilateur signale « Unused variable: tax_year » : l'entrée est exigée par l'interface de la portée, mais les seuils indexés de l'a. 2.1 ne sont encodés que pour l'exercice 2026 (voir modeled_parameters).",
+
+  "articles_formalized": [
+    "D-15.1, a. 2, al. 1, par. 1° à 3° (tranches provinciales 0,5 % / 1 % / 1,5 %)",
+    "D-15.1, a. 2, al. 2 (base d'imposition : plus élevé de la contrepartie et de la valeur marchande)",
+    "D-15.1, a. 2, al. 3 (taux supérieur facultatif au-delà de 500 000 $, plafond de 3 % sauf Montréal)",
+    "D-15.1, a. 2.1 (indexation annuelle des tranches selon l'IPC du Québec)",
+    "D-15.1, a. 19, al. 1, par. a et a.1 (transfert à une personne morale, seuil de 90 %)",
+    "D-15.1, a. 19, al. 1, par. b et b.1 (transfert d'une personne morale à une personne physique, 24 mois)",
+    "D-15.1, a. 19, al. 1, par. d, et al. 2 et 3 (personnes morales étroitement liées, filiale déterminée)",
+    "D-15.1, a. 20, al. 1, par. a (base inférieure à 5 000 $)",
+    "D-15.1, a. 20, al. 1, par. d et al. 2 (ligne directe, conjoints)",
+    "D-15.1, a. 20, al. 3 (retour au descendant dans les deux ans, exclusion de l'exonération)",
+    "I-0.4, a. 5, al. 1 (droits = le plus élevé des deux impôts)",
+    "I-0.4, aa. 29.0.1 et 29.0.2 (marge bénéficiaire, marge réputée de 100 %)",
+    "I-0.4, a. 29.1 (16 % / 22 % / 28 % par tranche de marge, formules A × B / C, A × D / C, A × E / C)",
+    "I-0.4, a. 30.1 (impôt minier minimum, 1 % et 4 %)",
+    "I-0.4, a. 30.2 (montant imposable à taux réduit, 80 000 000 $, groupe associé)",
+    "I-0.4, a. 30.3 (défaut de produire l'entente, attribution ministérielle)",
+    "F-2.1, aa. 244.29, 244.30, 244.39, 244.40 (catégories d'immeubles, taux particulier, coefficient)"
+  ],
+
+  "article_number_discrepancy": {
+    "detail": "La spécification de la tâche renvoyait aux articles 30, 30.1, 35.1, 35.2 et 35.3 de la I-0.4 pour les taux de 16 % / 22 % / 28 %. La vérification du texte en vigueur montre que l'a. 30 ne vise que les exercices commençant avant le 1er janvier 2014, que les aa. 35.2 et 35.3 traitent des fusions et non des taux, et que les trois taux par tranche de marge bénéficiaire se trouvent à l'a. 29.1. L'a. 35.1 n'existe pas dans le chapitre. Le module cite donc les aa. 5, 29.0.1, 29.0.2, 29.1, 30.1 et 30.2.",
+    "impact": "Aucun sur le calcul; la structure de taux demandée (16 / 22 / 28 par tranche de marge) est bien celle de l'a. 29.1."
+  },
+
+  "loopholes_and_errors": [
+    {
+      "id": "share_deal_bypass",
+      "type": "tax_base_avoidance",
+      "severity": "critical",
+      "articles": ["D-15.1, a. 2, al. 1", "D-15.1, a. 19, al. 1, par. d"],
+      "detail": "La Loi frappe le transfert d'un immeuble, non le transfert des actions de la personne morale qui le détient. L'acquéreur d'une tour commerciale de 50 M$ à Montréal qui achète les actions de la société propriétaire ne produit aucun acte translatif d'immeuble : aucun droit n'est exigible. Le module reproduit ce résultat par l'entrée is_share_deal_bypass, documentée comme une lacune d'assiette et non comme une exonération.",
+      "why": "Le test du test_commercial_tower_title_transfer donne un droit de 2 694 611 $ pour le même immeuble et le même prix; le test_commercial_tower_share_deal_bypass donne 0 $. L'écart de 2,69 M$ est le prix de la seule forme juridique de la transaction. Le texte ne contient aucune clause anti-évitement générale (contrairement à la Loi sur les impôts, a. 245) et aucune disposition réputant un changement de contrôle équivaloir à un transfert d'immeuble.",
+      "why_fr": "Aucune disposition de la D-15.1 ne répute le changement de contrôle d'une personne morale propriétaire un transfert d'immeuble, et la Loi ne comporte pas d'équivalent de l'a. 245 de la Loi sur les impôts. La cession d'actions est donc totalement hors d'assiette.",
+      "fix": "Réputer un transfert d'immeuble la prise de contrôle d'une personne morale dont l'actif est principalement composé d'immeubles situés au Québec, avec droit calculé sur la valeur des immeubles et non sur le prix des actions."
+    },
+    {
+      "id": "voting_share_cliff_90",
+      "type": "threshold_gaming",
+      "severity": "strong",
+      "articles": ["D-15.1, a. 19, al. 1, par. a", "D-15.1, a. 19, al. 1, par. d", "D-15.1, a. 19, al. 2"],
+      "detail": "L'exonération exige au moins 90 % des droits de vote pouvant être exercés à l'assemblée annuelle. Aucun test d'équité économique, aucun test de valeur des actions, aucun plafond de valeur de l'immeuble transféré. Un détenteur de 90 % des voix peut ne détenir qu'une fraction minime du capital-actions si la structure comporte des actions à droit de vote multiple.",
+      "why": "Le saut est un précipice pur : 89,9 % donne 4 860,50 $ de droit sur une maison de 450 000 $, 90,0 % donne 0 $. Sur un immeuble commercial de 50 M$ à Montréal, l'écart est de 2 694 611 $ pour 0,1 point de pourcentage de droits de vote. Les deux côtés de l'écart sont couverts par les tests TestCorporateTransfer899 et TestCorporateTransfer900.",
+      "why_fr": "Le texte retient exclusivement les droits de vote, sans test d'équité, sans test de valeur et sans plafond d'immeuble. Il suffit d'émettre une catégorie d'actions à droits de vote multiples pour porter un détenteur à 90 % des voix avec une fraction infime du capital.",
+      "fix": "Remplacer le test de droits de vote par un test d'équité économique (au moins 90 % de la valeur des actions) et plafonner l'exonération, par exemple à la valeur des immeubles résidentiels ou à un montant absolu par exercice."
+    },
+    {
+      "id": "montreal_bracket_fragmentation",
+      "type": "fragmentation",
+      "severity": "moderate",
+      "articles": ["D-15.1, a. 2, al. 1 et al. 3", "RLRQ, c. C-11.4 (charte de la Ville de Montréal)"],
+      "detail": "Le Québec compte deux barèmes applicables au même immeuble selon la municipalité : trois tranches provinciales plafonnées à 1,5 %, plus quatre tranches montréalaises de 2 %, 2,5 %, 3,5 % et 4 % au-delà de 552 300 $. Le plafond de 3 % de l'a. 2, al. 3 ne lie pas Montréal, qui tient ses taux de sa charte.",
+      "why": "Sur 4 M$, Montréal perçoit 164 611 $ alors que la même assiette hors Montréal plafonne à 58 110,50 $. Un contribuable ne peut pas connaître son taux sans résoudre deux textes différents, dont un seulement est dans le corpus RLRQ principal. Le module code les tranches montréalaises en supplément additif sur les tranches provinciales, ce qui rend l'écart calculable mais laisse la fragmentation intacte.",
+      "why_fr": "Le plafond de 3 % de l'a. 2, al. 3 exclut Montréal, dont les taux de 2 % à 4 % proviennent de la charte C-11.4. Deux textes, deux barèmes, une seule assiette.",
+      "fix": "Fusionner le barème montréalais dans l'a. 2 avec un paramètre de taux municipal, et supprimer le plafond de 3 % devenu incohérent avec les taux montréalais."
+    },
+    {
+      "id": "mining_80m_unindexed_threshold",
+      "type": "threshold_gaming",
+      "severity": "critical",
+      "articles": ["I-0.4, a. 30.1, al. 1", "I-0.4, a. 30.2, al. 1, par. 1°"],
+      "detail": "Le montant imposable à taux réduit est fixé à 80 000 000 $ par l'a. 30.2 et n'est indexé par aucune disposition de la Loi. Le taux marginal passe de 1 % à 4 % au franchissement exact de 80 M$ de valeur de production à la tête du puits.",
+      "why": "Le saut marginal est de 1 % à 4 % sur tout l'excédent, soit un facteur 4. À 100 M$ de production, l'impôt minimum est de 1 600 000 $ (1 % sur 80 M$ + 4 % sur 20 M$) alors qu'un taux uniforme de 1 % donnerait 1 000 000 $ et un taux uniforme de 4 % donnerait 4 000 000 $. Le seuil étant gelé depuis 2014, la production nominale d'une mine mature le franchit mécaniquement par simple inflation, sans aucun changement réel d'activité.",
+      "why_fr": "Le seuil de 80 M$ n'est indexé par aucune disposition de la I-0.4 et n'a pas bougé depuis l'entrée en vigueur du régime en 2014. L'inflation seule fait franchir le seuil et quadruple le taux marginal sur l'excédent.",
+      "fix": "Indexer le montant imposable à taux réduit selon l'IPC, ou lisser la transition par une rampe entre 1 % et 4 % plutôt qu'un saut discret."
+    },
+    {
+      "id": "associated_group_agreement_forfeiture",
+      "type": "procedural_cliff",
+      "severity": "critical",
+      "articles": ["I-0.4, a. 30.2, al. 1, par. 2°", "I-0.4, a. 30.2, al. 2 et 3", "I-0.4, a. 30.3"],
+      "detail": "Un exploitant membre d'un groupe associé n'a de montant à taux réduit que si le groupe produit au ministre une entente d'attribution, et seulement à hauteur du montant qui lui est attribué. En l'absence d'entente, le montant imposable à taux réduit est réputé égal à zéro : la totalité de la valeur de production est alors taxée à 4 %.",
+      "why": "La sanction pour un défaut de production documentaire est la perte complète du taux de 1 %, soit 3 points de pourcentage sur les premiers 80 M$, c'est-à-dire 2 400 000 $ par an. C'est une sanction administrative d'une sévérité sans commune mesure avec le manquement, et elle pèse sur le groupe entier, non sur le seul exploitant négligent. Le module n'expose pas cette allocation : la portée MiningTax suppose un exploitant hors groupe associé, ce qui doit être explicite.",
+      "why_fr": "L'absence d'entente d'attribution rend le montant à taux réduit nul (a. 30.2, al. 1, par. 2°), de sorte que toute la production est taxée à 4 %. Aucune disposition ne prévoit de tolérance, de prorogation ni de correction rétroactive.",
+      "fix": "Prévoir un montant réputé attribué par défaut, réparti également entre les membres du groupe, sous réserve de cotisation ultérieure."
+    },
+    {
+      "id": "two_production_bases_min_tax_vs_margin",
+      "type": "drafting_inconsistency",
+      "severity": "strong",
+      "articles": ["I-0.4, a. 30.1, al. 1, par. 1°", "I-0.4, a. 29.0.1, al. 1"],
+      "detail": "L'impôt minimum se calcule sur la « valeur de la production à la tête du puits », alors que le dénominateur de la marge bénéficiaire est la « valeur brute de la production annuelle ». Ce sont deux assiettes distinctes, définies séparément, et la Loi ne prévoit aucune réconciliation.",
+      "why": "Une même mine peut donc afficher une marge bénéficiaire calculée sur une assiette et un impôt minimum calculé sur une autre, sans que rien ne garantisse la cohérence du rapport entre les deux impôts comparés par l'a. 5. Plus la valeur brute excède la valeur à la tête du puits (transport, traitement), plus la marge est sous-estimée et plus l'impôt sur le profit s'efface au profit du minimum. Le module prend une seule entrée, annual_output_value, pour les deux assiettes : c'est une simplification qui masque l'écart.",
+      "why_fr": "Deux expressions distinctes, deux définitions distinctes, aucune règle de passage de l'une à l'autre. Le choix d'une assiette modifie le taux effectif sans modifier l'activité.",
+      "fix": "Retenir une assiette unique de valeur de production, ou prévoir une table de passage explicite entre valeur à la tête du puits et valeur brute."
+    },
+    {
+      "id": "deemed_100pct_margin_on_profit_above_output",
+      "type": "formula_artifact",
+      "severity": "moderate",
+      "articles": ["I-0.4, a. 29.0.2, al. 1, par. 1°", "I-0.4, a. 29.1, al. 2"],
+      "detail": "Lorsque le profit annuel excède l'ensemble servant au calcul de la marge, la marge est réputée égale à 100 %, mais la lettre A demeure le profit annuel réel. Les trois tranches s'appliquent donc à 100 % du profit réel, y compris sa portion excédant la production.",
+      "why": "Le texte ne plafonne pas A : le test TestMiningProfitExceedsOutputValue donne 2 748 000 $ pour un profit de 12 M$ sur une production de 10 M$, soit 16 % sur 4,2 M$, 22 % sur 1,8 M$ et 28 % sur 6 M$. La marge réputée à 100 % sert uniquement à faire fonctionner la division par C; elle n'écrête pas la base. Un lecteur qui suppose un écrêtage du profit à la valeur de production obtient un résultat faux de plus du double.",
+      "why_fr": "La marge est réputée à 100 % pour permettre la division par C, mais A reste le profit annuel réel, sans écrêtage à la valeur de production. La totalité du profit réel, y compris son excédent sur la production, traverse les trois tranches.",
+      "fix": "Énoncer explicitement que A n'est pas écrêté, ou écrêter A à la valeur de production pour aligner l'assiette sur la marge."
+    },
+    {
+      "id": "property_tax_coefficient_cliff_population_5000",
+      "type": "threshold_gaming",
+      "severity": "moderate",
+      "articles": ["F-2.1, a. 244.39, al. 2", "F-2.1, a. 244.40, al. 1 et al. 2"],
+      "detail": "Le taux particulier de la catégorie non résidentielle ne peut excéder le taux de base multiplié par un coefficient qui vaut 4,1 pour une municipalité de moins de 5 000 habitants hors agglomération, 4,4 dans les autres cas, sauf listes nominatives (2,75 pour l'agglomération de Montréal, 4,8 pour Laval, Longueuil, Gatineau, Québec et les Îles-de-la-Madeleine, 4,45 pour Sherbrooke, Trois-Rivières, Lévis, Saguenay et Terrebonne).",
+      "why": "Le coefficient dépend d'un seuil de population, du rattachement à une agglomération et d'une liste nominative de villes, sans principe unificateur. Une municipalité qui franchit 5 000 habitants gagne 0,3 de coefficient, soit une hausse potentielle de 7,3 % du taux maximal applicable aux immeubles non résidentiels, sans lien avec sa situation fiscale réelle. Le a. 244.40, al. 3 permet en outre aux municipalités de l'agglomération de Montréal de fixer un coefficient supérieur, ce qui rend le 2,75 purement indicatif.",
+      "why_fr": "Le coefficient combine un seuil de population, l'appartenance à une agglomération et une liste nominative de villes, sans critère objectif. Le seuil de 5 000 habitants crée un saut de 4,1 à 4,4, et l'a. 244.40, al. 3 permet aux municipalités de l'agglomération de Montréal de dépasser leur propre coefficient.",
+      "fix": "Remplacer la liste nominative et le seuil de population par un coefficient unique modulé selon la part de la valeur foncière non résidentielle."
+    },
+    {
+      "id": "renvoi_antiavoidance_2_years_partial",
+      "type": "incomplete_antiavoidance",
+      "severity": "moderate",
+      "articles": ["D-15.1, a. 20, al. 3"],
+      "detail": "L'exonération de ligne directe ne s'applique pas au transfert à un descendant lorsque le cédant a lui-même acquis l'immeuble d'un descendant, ou d'une fiducie l'ayant acquis d'un descendant, et n'en a pas conservé la propriété deux ans. L'exception ne vise que la ligne descendante, jamais la ligne ascendante, et n'a pas d'équivalent pour les transferts entre conjoints.",
+      "why": "Un aller-retour parent-enfant-parent étalé sur plus de deux ans reste exonéré, et l'aller-retour enfant-parent peut se refermer sans délai par un transfert en ligne ascendante. La règle attrape donc le cas le plus visible et laisse ouverte la symétrie inverse. Le module ne code pas l'a. 20, al. 3 : l'entrée is_direct_line_family_transfer suppose la condition remplie.",
+      "why_fr": "L'exception ne vise que la ligne descendante. Un transfert en ligne ascendante suivant immédiatement une acquisition auprès d'un descendant n'est soumis à aucune condition de conservation.",
+      "fix": "Étendre l'exception aux deux sens de la ligne directe et aux transferts entre conjoints, avec une présomption d'aller-retour fondée sur la valeur plutôt que sur le seul délai."
+    }
+  ],
+
+  "modeled_parameters": [
+    {
+      "parameter": "roll_comparative_factor",
+      "value": "1.0",
+      "status": "simplification",
+      "note": "L'a. 2, al. 2 de la D-15.1 retient la valeur marchande, non l'évaluation au rôle. Le module approxime la valeur marchande par municipal_assessment multipliée par un facteur comparatif fixé à 1,0. Le facteur réel est publié par chaque municipalité selon la F-2.1; il n'est pas dans le corpus."
+    },
+    {
+      "parameter": "provincial_bracket_thresholds",
+      "value": "$62,900 et $315,000",
+      "status": "2026_indexed",
+      "note": "Montants indexés applicables pour l'exercice 2026 selon l'a. 2.1. Les montants des exercices antérieurs ne sont pas publiés comme paramètres dans le corpus : l'entrée tax_year est acceptée mais n'altère pas les seuils, d'où l'avertissement du compilateur."
+    },
+    {
+      "parameter": "montreal_bracket_thresholds",
+      "value": "$552,300, $1,104,700, $2,136,500, $3,113,000",
+      "status": "charter_based",
+      "note": "Tranches de la charte C-11.4, hors du corpus RLRQ principal. Elles sont codées en supplément additif sur les tranches provinciales, de sorte que la tranche de 315 000 $ à 552 300 $ demeure au taux provincial de 1,5 %."
+    },
+    {
+      "parameter": "low_rate_amount",
+      "value": "$80,000,000",
+      "status": "statutory",
+      "note": "I-0.4, a. 30.2, al. 1, par. 1°, pour un exploitant non membre d'un groupe associé. Non indexé."
+    },
+    {
+      "parameter": "mining_profit_bands",
+      "value": "16 % / 22 % / 28 % sur des tranches de marge de 0–35 %, 35–50 %, 50 % et plus",
+      "status": "statutory",
+      "note": "I-0.4, a. 29.1. Codé sous la forme exacte A × B / C, A × D / C, A × E / C, avec B, D et E lus comme des écarts de marge (spans) rapportés à C."
+    },
+    {
+      "parameter": "margin_denominator_when_zero",
+      "value": "$1",
+      "status": "statutory",
+      "note": "I-0.4, a. 29.0.2, al. 1, par. 2° : un ensemble nul est réputé égal à 1 $, ce qui évite une division par zéro sans changer le résultat."
+    },
+    {
+      "parameter": "negative_profit_floor",
+      "value": "$0",
+      "status": "simplification",
+      "note": "L'a. 29.1 appliqué à un profit négatif produit un montant négatif; la Loi traite ce cas par le crédit remboursable pour perte de l'a. 32, non porté ici. La portée borne donc l'impôt sur le profit à zéro et laisse le minimum s'appliquer."
+    },
+    {
+      "parameter": "municipal_category_rates",
+      "value": "non porté",
+      "status": "out_of_scope",
+      "note": "Les aa. 244.29 à 244.40 de la F-2.1 fixent une enveloppe de taux par catégorie, non une assiette, et n'ont pas d'entrée correspondante dans la portée demandée. Ils sont documentés dans les constats plutôt que calculés."
+    }
+  ],
+
+  "shedding_candidates": [
+    {
+      "target": "Double barème de la taxe de bienvenue (D-15.1, a. 2, al. 1 et al. 3, plus les tranches de la charte C-11.4)",
+      "action": "Remplacer les sept tranches par un barème unique à taux marginal paramétré par municipalité, avec un seul plafond national et une seule table d'indexation.",
+      "rationale": "Les tranches provinciales et montréalaises partagent la même structure; seule l'échelle des taux diffère. Un paramètre municipal par tranche reproduit exactement les deux barèmes et supprime l'exception textuelle de l'a. 2, al. 3.",
+      "risk": "Perte de la visibilité politique du plafond de 3 %; à compenser par un plafond paramétré plutôt que législatif."
+    },
+    {
+      "target": "Double impôt minier (I-0.4, aa. 29.1 et 30.1) comparé par l'a. 5",
+      "action": "Fusionner en un impôt unique sur la valeur de production avec un crédit pour impôt sur le profit, ou en un impôt sur le profit assorti d'un plancher calculé sur la même assiette.",
+      "rationale": "Les deux impôts n'ont ni la même assiette (valeur à la tête du puits contre valeur brute) ni la même unité de mesure (production contre marge), et le contribuable doit calculer les deux pour retenir le plus élevé. Une assiette unique avec deux composantes rendrait l'a. 5 inutile.",
+      "risk": "Modifie la répartition du fardeau entre mines marginales et mines rentables; exige une étude d'impact avant consolidation."
+    },
+    {
+      "target": "Coefficients de l'a. 244.40 de la F-2.1 (listes nominatives de villes et seuil de 5 000 habitants)",
+      "action": "Remplacer la liste nominative et le seuil démographique par un coefficient unique modulé selon la part non résidentielle de la rolls.",
+      "rationale": "Onze cas particuliers pour une seule variable d'ajustement, dont un seuil démographique sans lien avec la capacité fiscale réelle.",
+      "risk": "Certaines villes perdraient un avantage historique négocié; prévoir une clause de transition pluriannuelle."
+    },
+    {
+      "target": "Énumération des exonérations de la D-15.1 (a. 19, huit paragraphes, et a. 20, seize paragraphes)",
+      "action": "Regrouper en trois familles (transferts sans changement de contrôle économique, transferts familiaux, transferts d'intérêt public) avec un test économique unique de 90 % de la valeur, et renvoyer les cas nominatifs à un règlement.",
+      "rationale": "Les paragraphes a à d de l'a. 19 répètent le même seuil de 90 % appliqué à des combinaisons de personnes différentes; un test unique sur le contrôle économique les remplace tous.",
+      "risk": "Les structures à actions à droit de vote multiple perdraient l'exonération; c'est l'effet recherché, mais il faut le mesurer."
+    },
+    {
+      "target": "Entrée tax_year de la portée PropertyTransferDuty",
+      "action": "Conserver l'entrée mais l'alimenter par une table d'indexation annuelle, ou la retirer et documenter l'exercice de référence.",
+      "rationale": "Elle est acceptée sans influencer le calcul, ce que le compilateur signale; une entrée inerte dans une interface publique invite à l'erreur d'interprétation.",
+      "risk": "Retirer l'entrée casse la compatibilité de l'interface demandée; l'alimenter exige les avis d'indexation publiés à la Gazette officielle, absents du corpus."
+    }
+  ]
+}

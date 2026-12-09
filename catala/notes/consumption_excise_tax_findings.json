@@ -1,0 +1,185 @@
+{
+  "scope": 6,
+  "title": "Consumption & Excise Taxes across five Quebec statutes: QST (T-0.1), legacy retail sales tax (I-1), tobacco (I-2), fuel (T-1) and telecommunications (T-4)",
+  "generated": "2026-12-08T22:47:40Z",
+  "toolchain": {
+    "catala": "1.3.2 (registry.gitlab.inria.fr/catala/ci-images:1.3.2-python)",
+    "driver": "tools/clerk",
+    "module": "catala/src/consumption_excise_tax.catala_en",
+    "tests": "catala/tests/test_consumption_excise_tax.catala_en",
+    "test_command": "cd catala && ../tools/clerk test --build-dir=_build_consumption tests/test_consumption_excise_tax.catala_en",
+    "test_result": "16 / 16 test scopes passed, 0 failed (100 %); 0 errors",
+    "typecheck_command": "../tools/catala typecheck -I src src/consumption_excise_tax.catala_en",
+    "typecheck_result": "successful (no warnings: every declared input contributes to an output)"
+  },
+
+  "statutory_inventory": {
+    "source": "build/rlrq/lc/*.json, edition as of 2026-10-15 (asof=20261015, status=J)",
+    "T-0.1": { "title": "Loi sur la taxe de vente du Québec", "articles": 2080, "in_force": 1722, "repealed": 284, "spent": 74 },
+    "I-1": { "title": "Loi concernant l'impôt sur la vente en détail", "articles": 142, "in_force": 106, "repealed": 33, "replaced": 2, "spent": 1 },
+    "I-2": { "title": "Loi concernant l'impôt sur le tabac", "articles": 125, "in_force": 90, "repealed": 33, "replaced": 1, "spent": 1 },
+    "T-1": { "title": "Loi concernant la taxe sur les carburants", "articles": 146, "in_force": 113, "repealed": 31, "replaced": 1, "spent": 1 },
+    "T-4": { "title": "Loi concernant la taxe sur les télécommunications", "articles": 17, "in_force": 13, "repealed": 3, "spent": 1 },
+    "note": "I-1 is confirmed to be a 142-article statute of which 36 articles (25.4 %) are repealed, replaced or spent; it contains no occurrence of the word 'index' anywhere, i.e. no indexation mechanism at all."
+  },
+
+  "brief_corrections": [
+    {
+      "id": "BC-1",
+      "brief_claim": "Insurance Tax (I-1, a. 20.9.2): 9 % on damage/auto/home insurance premiums",
+      "actual": "The 9 % premium tax is I-1, a. 20.15, al. 1, and the rate is NOT uniform: 9 % of the premium, but 5 % for automobile insurance.",
+      "verbatim_20_15": "Une personne assujettie doit, lors du paiement d'une prime d'assurance, payer une taxe égale à 9% de la prime sauf s'il s'agit d'une prime d'assurance-automobile auquel cas la taxe est égale à 5% de la prime.",
+      "verbatim_20_9_2": "Une personne qui retourne à un vendeur un bien mobilier qu'elle a acheté, moyennant le remboursement de la totalité ou d'une partie du prix de vente, a droit au remboursement de la taxe qu'elle a payée à l'égard du prix de vente ainsi remboursé.",
+      "consequence": "Article 20.9.2 is a returned-goods refund rule, not a taxing provision. The module applies the general 9 % rate as instructed; the 5 % automobile rate is documented here and in the module prose as an unmodelled exception."
+    },
+    {
+      "id": "BC-2",
+      "brief_claim": "New Housing QST Rebate (T-0.1, aa. 386-387): 50 % of QST paid (max $9,975) for homes <= $200,000, linear phase-out to $0 at $300,000",
+      "actual": "The new-housing rebate is T-0.1, aa. 362.2-362.3. Articles 386 and 387 are the public-service-body rebate (50 % / 47 % / 51.5 % / 62.8 % of non-input-tax-refundable tax) and its four-year claim deadline; they contain no $200,000 or $300,000 threshold.",
+      "verbatim_362_2": "est inférieur à 300 000 $, le total de tous les montants — appelé «total de la contrepartie» dans le présent article et dans l'article 362.3 — dont chacun représente la contrepartie payable pour la fourniture de l'immeuble d'habitation ou du logement au particulier donné ou pour toute autre fourniture taxable à ce dernier d'un droit dans l'immeuble d'habitation ou dans le logement",
+      "verbatim_362_3": "Pour l'application de l'article 362.2, le remboursement auquel un particulier donné a droit à l'égard de la fourniture d'un immeuble d'habitation à logement unique ou d'un logement en copropriété est égal: 1° dans le cas où le total de la contrepartie est de 200 000 $ ou moins, au montant déterminé selon la formule suivante: 50% × A; 2° dans le cas où le total de la contrepartie est supérieur à 200 000 $ mais est inférieur à 300 000 $, au montant déterminé selon la formule suivante: 9 975 $ × [(300 000 $ - B)/100 000 $].",
+      "consequence": "The formula and thresholds in the brief are correct; only the article numbers were wrong. The module cites aa. 362.2-362.3."
+    },
+    {
+      "id": "BC-3",
+      "brief_claim": "Tobacco Tax (I-2, a. 8): per-cigarette / per-gram specific excise tax",
+      "actual": "I-2, a. 8 contains five distinct bases, three of which are per-weight and one ad valorem: 0,209 $/cigarette; 0,209 $/g loose tobacco; 0,209 $/g leaf tobacco; 80 % of the taxable price of any cigar; 0,3215 $/g of any other tobacco, with a 0,209 $ floor per preformed stick.",
+      "consequence": "The module formalises only the per-cigarette branch. The 80 % cigar rate is an ad valorem tax, not a specific duty, and would need a price input."
+    }
+  ],
+
+  "dead_letter_and_design_faults": [
+    {
+      "id": "DL-1",
+      "statute": "T-0.1",
+      "citation": "a. 294, al. 1 (and a. 295, which re-enacts the same amount)",
+      "kind": "un-indexed nominal threshold, duplicated in two articles",
+      "verbatim": "Une personne est un petit fournisseur tout au long d'un trimestre civil donné et le premier mois suivant immédiatement ce trimestre si le total visé au paragraphe 1° n'excède pas la somme du total visé au paragraphe 2° et de 30 000 $ ou, si la personne est un organisme de services publics, de 50 000 $",
+      "verbatim_295": "Malgré l'article 294, une personne n'est pas un petit fournisseur tout au long de la période commençant immédiatement avant un moment d'un trimestre civil et se terminant le dernier jour de ce trimestre si, à ce moment, le total visé au paragraphe 1° excède la somme du total visé au paragraphe 2° et de 30 000 $ ou, si la personne est un organisme de services publics, de 50 000 $",
+      "cause": "The $30,000 small-supplier threshold has been nominally fixed since the QST came into force on 1 July 1992. There is no indexation clause in the Act. The same amount is written twice (a. 294 for the four-quarter rolling test and the following month, a. 295 for the within-quarter anti-avoidance test), so any reform must amend both.",
+      "quantified": "At Statistics Canada CPI, $30,000 in 1992 corresponds to roughly $57,000-$59,000 in 2026 dollars (cumulative inflation of roughly 92-96 %). The statutory threshold has therefore silently tightened by about 50 % in real terms: a supplier with $58,000 of taxable sales is below the 1992 real threshold yet must register today. Estimate, external to the corpus; flag as approximate.",
+      "fiscal_impact": "No direct revenue gain to the State — the threshold does not raise money, it shifts compliance cost onto micro-businesses. Every supplier between $30,000 and roughly $59,000 of taxable sales must register, charge 9.975 %, file quarterly, and claim input tax refunds; administrative cost of that apparatus is commonly estimated at 1-3 % of revenue for firms of that size. The measure is regressive on the smallest operators and is the single largest source of accidental non-compliance in the QST system.",
+      "fix": "Index the threshold annually, or restate it as a round figure close to the real value (for example $60,000), and consolidate the two enactments into a single article with a cross-reference. The federal GST/HST threshold of $30,000 has the same defect, so a purely provincial fix would create a two-threshold system; harmonised indexation is the cleaner option."
+    },
+    {
+      "id": "DL-2",
+      "statute": "T-0.1",
+      "citation": "aa. 362.2 and 362.3",
+      "kind": "dead-letter refund: nominal price ceiling never indexed",
+      "verbatim": "le remboursement ... est égal: 1° dans le cas où le total de la contrepartie est de 200 000 $ ou moins, au montant déterminé selon la formule suivante: 50% × A; 2° dans le cas où le total de la contrepartie est supérieur à 200 000 $ mais est inférieur à 300 000 $, au montant déterminé selon la formule suivante: 9 975 $ × [(300 000 $ - B)/100 000 $].",
+      "cause": "Both ceilings are hard nominal amounts with no indexation clause. Eligibility is capped by a. 362.2, al. 1, par. 2 ('est inférieur à 300 000 $'), so any new home at or above $300,000 yields exactly $0, and the maximum benefit of $9,975 is available only at or below $200,000.",
+      "proof_by_test": [
+        "TestNewHomeRebate180k: price $180,000 -> gross QST $17,955.00, rebate $8,977.50",
+        "TestNewHomeRebate200k: price $200,000 -> gross QST $19,950.00, rebate $9,975.00 (statutory maximum, exactly 50 % of QST)",
+        "TestNewHomeRebate250k: price $250,000 -> rebate $4,987.50 (phase-out branch)",
+        "TestNewHomeRebate300k: price $300,000 -> rebate $0.00",
+        "TestNewHomeRebate500k: price $500,000 -> rebate $0.00"
+      ],
+      "quantified": "The benefit decays linearly from $9,975 at $200,000 to $99.75 at $299,000 — a 99 % reduction over $99,000 of price — then to $0 at $300,000. Median new-home prices in Quebec's main census metropolitan areas are reported well above the $300,000 ceiling, so the measure now delivers $0 to essentially every new-home buyer. Static cost has fallen to a negligible amount even though the provision remains fully in force and fully drafted.",
+      "fiscal_impact": "The provision is administratively live but fiscally empty: it consumes drafting, guidance, form and audit resources (a dedicated refund claim schedule) for a benefit that almost no filer can receive. It is the cleanest shedding candidate in the file: repeal aa. 362.2-362.3 and the associated forms, or raise the ceilings to market levels (which would cost real money — the politically hard option).",
+      "fix": "Either repeal aa. 362.2-362.3 outright as spent, or replace the two nominal ceilings with an indexed single ceiling. A reform must also remove the hard-coded $9,975."
+    },
+    {
+      "id": "DL-3",
+      "statute": "T-0.1",
+      "citation": "a. 362.3, al. 1, par. 2 (hard-coded $9,975)",
+      "kind": "derived constant frozen into the statute",
+      "cause": "$9,975 = 50 % x 9.975 % x $200,000. The phase-out formula hard-codes the result of that computation instead of expressing it as 50 % of A. The identity holds only while the QST rate is exactly 9.975 % (a. 16). If the rate ever falls, the phase-out branch pays MORE than 50 % of the tax actually paid: at an 8 % rate, a $200,001 home would carry $16,000.08 of QST (half = $8,000.04) while the formula still starts the phase-out at $9,975 — an over-refund of about $1,975 with no statutory cap in a. 362.3 to stop it.",
+      "quantified": "Latent over-refund of up to $1,975 per newly built home in the phase-out band for a 2-point rate reduction; currently zero because of the exact arithmetic identity proved by test TestNewHomeRebate200k.",
+      "fix": "Write the phase-out as 50 % × A × [(300 000 $ - B)/100 000 $], which is rate-neutral and cannot decouple from a. 16."
+    },
+    {
+      "id": "DL-4",
+      "statute": "I-1",
+      "citation": "a. 20.38",
+      "kind": "impossible deadline: calendar dates of 1985 in a provision still marked in force",
+      "verbatim": "Malgré l'article 20.27: l'assureur doit percevoir au plus tard le 17 juillet 1985 la taxe relative à une prime d'assurance-vie individuelle payée entre le 23 avril et le 18 juillet 1985; la personne qui reçoit une prime d'assurance doit percevoir au plus tard le 1er août 1985 la taxe relative à une prime d'un régime d'avantages sociaux non assurés payée entre le 23 avril et le 2 août 1985.",
+      "cause": "The provision fixes collection deadlines of 17 July 1985 and 1 August 1985 for premiums paid in the windows 23 April - 18 July 1985 and 23 April - 2 August 1985. Its antecedent facts can no longer occur, yet the RLRQ still carries it with status inForce (build/rlrq/lc/I-1.json, asof 2026-10-15). It is a transitional rule of the 1985 reform of the taxation of insurance premiums that was never repealed.",
+      "quantified": "Zero revenue. Any assessment grounded on a. 20.38 today would be 41 years out of time and would fail on its own terms; it is unexecutable rather than merely obsolete.",
+      "fix": "Repeal a. 20.38 (and audit I-1 for the other dated transitional rules) in the next omnibus housekeeping bill."
+    },
+    {
+      "id": "DL-5",
+      "statute": "I-1",
+      "citation": "whole statute (142 articles)",
+      "kind": "redundant statutory shell around a single live rate",
+      "cause": "The Act is the 1940 retail sales tax statute, superseded as a general sales tax by the QST on 1 July 1992. Of its 142 articles, 106 remain in force, 33 are repealed, 2 replaced and 1 spent. What actually imposes tax today is a very small core: a. 20.15 (9 % / 5 % on insurance premiums), aa. 20.9.3 and 20.9.4 (specific tax on alcoholic beverages) and aa. 20.10-20.25.1 (definition of premium and the anti-avoidance deeming rules that support a. 20.15). Everything else is machinery, dating rules and an administration inherited from a tax that no longer exists.",
+      "verbatim_20_9_3": "Chaque acheteur doit, lors d'une vente en détail au Québec d'une boisson alcoolique, payer une taxe spécifique égale à 0,036 cent par millilitre de bière ou à 0,072 cent par millilitre de toute autre boisson alcoolique, qu'il achète.",
+      "drafting_fault": "The alcoholic-beverage rates in aa. 20.9.3 and 20.9.4 are expressed in 'cent par millilitre' rather than in dollars: 0,036 cent/mL is $0.00036/mL, i.e. about $0.12 on a 341 mL bottle of beer. The unit is easy to misread by a factor of 100, and the amounts are themselves not indexed (no occurrence of 'index' in the Act).",
+      "fiscal_impact": "The insurance premium tax raised on the order of $1.3-1.5 bn a year at the 9 % rate, but that revenue is collected by the same insurers and remitters as the QST and could be folded into T-0.1 without any change in burden. Keeping a 142-article Act alive for one rate plus a per-millilitre alcohol duty imposes a permanent maintenance cost: any amendment, consolidation or codification must be applied to two statutes, and I-1 is invisible to most practitioners. The 5 % automobile rate is a further trap: most summaries state '9 % on insurance'.",
+      "fix": "Fold a. 20.15 into T-0.1 (Title I) as a distinct tax on insurance premiums, fold aa. 20.9.3-20.9.4 into the same title (or into the alcohol duty statute), then repeal I-1 in its entirety. This removes 106 live articles from the statute book with no change to any taxpayer's liability."
+    },
+    {
+      "id": "DL-6",
+      "statute": "T-4",
+      "citation": "a. 4 (and the whole 17-article Act)",
+      "kind": "obsolete levy overlapping the QST base",
+      "verbatim": "Une taxe de 8% est imposée sur le prix de toute télécommunication expédiée ou reçue par un usager de même que sur le loyer dû ou payé par un usager. Ce prix ou ce loyer comprend la taxe payée ou à payer en vertu de la partie IX de la Loi sur la taxe d'accise ...",
+      "cause": "The Act levies 8 % on telecommunications prices and rents, computed on a base that itself includes the GST. It has 17 articles, 13 in force, 3 repealed and 1 spent: an entire statute for one rate plus a registration certificate and a monthly remittance. Its base is now almost entirely consumed by the QST base on the same telecom services, so the two levies stack.",
+      "quantified": "Telecommunications consumption in Quebec is on the order of $10 bn a year, so an 8 % levy on a non-overlapping base would be material; the practical yield is small precisely because the QST has absorbed the base. The statute's measurable cost today is its separate registration certificate regime (a. 2) and separate monthly remittance (a. 8), duplicating QST registration and filing.",
+      "verification_note": "The corpus confirms the Act is in force as of 2026-10-15 with 13 live articles; no article in the file is marked as suspended. Whether any registrant remains subject to it is not determinable from the corpus and is not asserted here.",
+      "fix": "Repeal T-4 and, if any levy on telecommunications is still intended, express it as a rate in T-0.1 on a defined base. At a minimum, replace the certificate and monthly return with the QST registration and filing."
+    },
+    {
+      "id": "DL-7",
+      "statute": "T-1",
+      "citation": "a. 2, al. 1, par. a) iv and b) iv",
+      "kind": "specific duty frozen since 1 April 2013, no indexation clause",
+      "verbatim": "0,192 $ le litre à compter du 1er avril 2013; ... 0,202 $ le litre à compter du 1er avril 2013",
+      "cause": "The statute still carries the 2010-2013 escalation schedule (0,162 / 0,172 / 0,182 / 0,192 for gasoline; 0,172 / 0,182 / 0,192 / 0,202 for diesel) and stops at the 1 April 2013 figure. There is no indexation provision for the duty, and no later rate has been added.",
+      "quantified": "The rate has been nominal-constant for 13 years. Had it been indexed from April 2013, the 2026 gasoline duty would be roughly $0.25/L instead of $0.192/L — a gap of about $0.06/L. Quebec consumes on the order of 9-10 billion litres of gasoline a year, so the order of magnitude of the erosion is $550-600 M a year. Estimate, external to the corpus; treat as an order of magnitude.",
+      "fiscal_impact": "A silent, unlegislated real-terms tax cut of roughly 25-30 % on fuel, growing every year. It also means the statutory text no longer describes current policy intent: the escalation schedule reads as if it were still running.",
+      "fix": "Repeal the spent 2010-2013 brackets and state a single current rate, then add an indexation clause (or an explicit decision to hold the rate, recorded in the statute rather than implied by silence)."
+    },
+    {
+      "id": "DL-8",
+      "statute": "I-2",
+      "citation": "a. 8, al. 1",
+      "kind": "specific duty on a shrinking base, no indexation clause",
+      "verbatim": "Toute personne doit, lors d'une vente en détail de tabac au Québec, payer un impôt de consommation du tabac égal à: 0,209 $ par cigarette; 0,209 $ par gramme de tout tabac en vrac; 0,209 $ par gramme de tout tabac en feuilles; 80% du prix taxable de tout cigare; 0,3215 $ par gramme de tout tabac autre que des cigarettes, du tabac en vrac, du tabac en feuilles et des cigares.",
+      "cause": "Four of the five bases are fixed amounts per unit of weight or per cigarette; only the cigar base is ad valorem. None is indexed in the section, so the duty erodes while the number of cigarettes sold declines.",
+      "quantified": "The 0,209 $/cigarette duty is the dominant base; a 30 % fall in cigarette volumes with a frozen per-unit duty produces a proportional fall in revenue with no statutory response. The 80 % ad valorem cigar rate is the only base that follows price.",
+      "drafting_fault": "The 0,209 $ floor in par. d applies per 'bâtonnet de tabac, rouleau de tabac ou autre produit du tabac préformé' when the per-gram computation falls below it, which makes the effective rate for light preformed products a per-stick duty in disguise and requires a per-stick weight input that the section never defines.",
+      "fix": "Index the per-unit amounts annually, or convert all bases to ad valorem; at minimum, express the par. d floor in the same units as the rest of the section."
+    }
+  ],
+
+  "modeling_divergences": [
+    { "variable": "must_register_qst", "divergence": "Only the general $30,000 threshold is modelled. Article 294 (and 295) applies $50,000 to a 'organisme de services publics'; the scope has no public-service-body input.", "test": "TestSmallSupplierAtThreshold / TestSmallSupplierAboveThreshold prove the inclusive boundary at $30,000 / $30,001." },
+    { "variable": "insurance_tax_i1", "divergence": "Flat 9 % as instructed. I-1, a. 20.15 applies 5 % to automobile insurance premiums; no insurance-category input exists in the agreed perimeter.", "note": "See BC-1." },
+    { "variable": "fuel_tax_t1", "divergence": "Base rates only. Not modelled: the regional reductions of a. 2, al. 2 (région désignée, frontalière, périphérique, spécifique, as fixed by regulation under al. 6); the ARTM surcharge of 0,03 $/L and the Gaspésie-Îles-de-la-Madeleine surcharge of 0,01 $/L (al. 3); the 0,03 $/L rate for aircraft fuel and coloured locomotive diesel (al. 4); the ethanol-blend reduction (al. 5). Each needs a delivery-region or fuel-use input.", "modelled": "Full 2010-2013 statutory schedule via gasoline_rate / diesel_rate, selected on tax_year; TestFuelTaxT1HistoricalSchedule proves the 2011 pair (0,172 $/L and 0,182 $/L)." },
+    { "variable": "tobacco_tax_i2", "divergence": "Per-cigarette base only (0,209 $). Not modelled: the per-gram bases (0,209 $/g loose and leaf, 0,3215 $/g other) nor the 80 % ad valorem cigar rate.", "reason": "No weight or cigar-price input in the agreed perimeter." },
+    { "variable": "lodging_tax", "divergence": "3,5 % ad valorem only (a. 541.24, al. 1, par. 1°, operator). Not modelled: the specific 3,50 $ per night for an intermediary (par. 2°) and the platform-based variants (par. 2.1° and 2.2°), which need a supply-mode input and a night count." },
+    { "variable": "new_home_qst_rebate", "divergence": "The rebate is computed but deliberately excluded from total_consumption_excise, because it belongs to a separate acquisition scenario; new_home_qst_gross and new_home_qst_rebate are reported separately." },
+    { "not_modelled_at_all": "T-4 (telecommunications, a. 4, 8 %) has no output in the agreed perimeter; the module documents it in prose and here. The large-business input tax refund restrictions of T-0.1 (ITR/RTI rules) mentioned in the brief also have no variable in the perimeter and are not modelled." }
+  ],
+
+  "fiscal_impact_summary": {
+    "annual_flows_covered": {
+      "qst_on_business_inputs_and_purchases": "≈ $17-18 bn (whole QST base); the module's qst_payable is a single-transaction primitive, not a revenue estimate",
+      "insurance_premium_tax_I1_a_20_15": "≈ $1.3-1.5 bn (9 % base, 5 % automobile carve-out included in the flow)",
+      "fuel_duties_T1_a_2": "≈ $1.9-2.0 bn at 0,192 $/L gasoline and 0,202 $/L diesel on roughly 9-10 bn L of gasoline plus diesel",
+      "tobacco_duty_I2_a_8": "≈ $0.9-1.0 bn at 0,209 $/cigarette plus the weight and cigar bases",
+      "lodging_tax_T0_1_a_541_24": "tens of millions; confined to prescribed tourist regions",
+      "telecom_tax_T4_a_4": "small residual; base largely absorbed by the QST"
+    },
+    "confidence": "Article counts and all quoted text are from the corpus and are exact. Dollar aggregates are order-of-magnitude estimates assembled outside the corpus and are flagged as such; only the statutory rates inside the module are exact.",
+    "biggest_single_artifact": "The un-indexed $30,000 small-supplier threshold (DL-1) has no revenue cost but the largest compliance-cost and equity cost; the frozen fuel duty (DL-7) has by far the largest revenue cost, roughly $550-600 M a year of unlegislated real-terms erosion."
+  },
+
+  "reform_fixes": [
+    { "priority": 1, "target": "T-0.1, aa. 362.2-362.3", "action": "Repeal as spent, or re-base the ceilings; in either case replace the hard-coded 9 975 $ of a. 362.3 with 50 % × A so the formula cannot decouple from the QST rate.", "reason": "DL-2, DL-3" },
+    { "priority": 1, "target": "T-0.1, aa. 294 and 295", "action": "Index the 30 000 $ threshold, state it once, and cross-reference.", "reason": "DL-1" },
+    { "priority": 2, "target": "I-1 (whole Act)", "action": "Fold a. 20.15 and aa. 20.9.3-20.9.4 into T-0.1, then repeal I-1 with its 106 live articles and the spent a. 20.38.", "reason": "DL-4, DL-5" },
+    { "priority": 2, "target": "T-1, a. 2, al. 1", "action": "Delete the spent 2010-2013 brackets, state one current rate, add indexation.", "reason": "DL-7" },
+    { "priority": 3, "target": "T-4 (whole Act)", "action": "Repeal; if a telecom levy is still wanted, express it as a T-0.1 rate on a defined base and reuse QST registration and filing.", "reason": "DL-6" },
+    { "priority": 3, "target": "I-2, a. 8", "action": "Index the per-unit amounts and align the par. d floor with the other bases.", "reason": "DL-8" }
+  ],
+
+  "coverage": {
+    "modelled": "QST 9,975 % with zero-rated and exempt categories (a. 16); small-supplier registration test at $30,000 (a. 294); new-housing QST gross and rebate across the three statutory branches (aa. 362.2-362.3); insurance premium tax 9 % (I-1, a. 20.15); fuel duty with the 2010-2013 statutory schedule (T-1, a. 2); tobacco per-cigarette duty (I-2, a. 8); lodging tax 3,5 % (T-0.1, a. 541.24); aggregate.",
+    "not_modelled": "T-4 telecommunications tax; large-business ITR/RTI restrictions; $50,000 public-service-body threshold; 5 % automobile premium rate; regional fuel reductions and surcharges; aircraft and coloured-fuel rates; ethanol blend adjustment; per-gram and cigar tobacco bases; intermediary per-night lodging tax; public-service-body rebates of aa. 386-387.",
+    "test_scopes": 16,
+    "test_command_exit": "ALL TESTS PASSED (16 / 16)"
+  }
+}

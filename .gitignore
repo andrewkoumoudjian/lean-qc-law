@@ -2,5 +2,7 @@ reference/
 .lake/
 *.olean
 __pycache__/
-src/
+/src/
 build/
+catala/_build*/
+catala/_target/

@@ -1,0 +1,786 @@
+> Module Qc_macro_reforms
+
+> Using Qc_parameters
+
+# Six réformes macro-fiscales du Québec — élagage des dépenses fiscales et des subventions
+
+Ce module formalise six propositions de réforme **macro-fiscales** du régime québécois,
+calibrées sur les *Comptes publics du gouvernement du Québec, exercice 2025-2026*
+(`data/quebec_finances/`). Contrairement aux modules de la vague 1 (droit positif) et à
+`Qc_reformed` (correctifs de distorsions ponctuelles), chaque portée ci-dessous décrit un
+**régime de remplacement complet** pour un étage du système fiscal (impôt des particuliers,
+impôt des sociétés, prélèvements sur la masse salariale, dépenses fiscales), avec ses
+propres taux et sa propre assiette.
+
+## Ancrages budgétaires vérifiés (Comptes publics 2025-2026)
+
+| Agrégat | Montant |
+|---|---|
+| Revenus consolidés | `160 428 M$` |
+| dont impôt des particuliers (I-3) | `48 969 M$` |
+| dont TVQ (T-0.1, a. 16) | `25 930 M$` |
+| dont impôt des sociétés (I-3) | `14 599 M$` |
+| dont Fonds des services de santé (R-5, a. 34) | `9 304 M$` |
+| Dépenses consolidées | `165 930 M$` |
+| Déficit annuel | `-5 502 M$` |
+| Dépenses fiscales — volet particuliers (`2_dfrf_25_26.csv`) | `8 291 M$` |
+| Dépenses fiscales — volet sociétés | `3 287 M$` |
+| dont Cinéma `631 M$`, C3i `629 M$`, CDAE `600 M$`, R&D `549 M$`, Multimédia `432 M$`, Pourboires `133 M$`, autres `313 M$` | — |
+| Subventions et transferts de portefeuille (`5_infos_sect_25_26.csv`) | `48 709 M$` |
+| dont MEIE `3 418 M$`, Culture `1 585 M$`, MAPAQ `1 135 M$`, Environnement `1 277 M$`, Conseil exécutif `441 M$`, Tourisme `313 M$` | — |
+
+La contrainte de calibrage commune aux six portées est **qu'aucune ne diminue les revenus
+de l'État par rapport à l'exercice 2025-2026** : chacune est soit strictement positive, soit
+exactement neutre, et chaque fois qu'un taux baisse, la baisse est payée par l'élargissement
+de l'assiette (abolition d'une dépense fiscale ou d'une subvention de même montant). Les
+identités de calibrage sont écrites explicitement dans les sections concernées, avec
+l'hypothèse agrégée qu'elles mobilisent nommée sans détour : là où le module ne peut pas
+prouver une grandeur agrégée (répartition des revenus, assiette de la DPE), la preuve est
+laissée au niveau micro-économique et l'hypothèse agrégée est signalée comme telle.
+
+## R1 — `FlatMeanTaxReform` : aplatir le taux moyen d'imposition
+
+*« Le particulier peut déduire [...] un montant personnel de base de 18 952 $ »*
+(`I-3, a. 752.0.0.1`) et *« l'impôt à payer est calculé aux taux de 14 %, 19 %, 24 % et
+25,75 % »* (`I-3, a. 750`)
+
+Le droit positif produit un taux moyen qui varie de `0 %` à `20,5 %` selon le revenu : la
+dispersion du taux moyen est le produit direct de la déduction de base de `18 952 $`
+(`2 653,28 $` de crédit à `14 %`) et de la progressivité des quatre tranches. R1 remplace
+l'ensemble par une **assiette large à déduction unique de `5 000 $`** et un **taux unique de
+`15,5 %`** sur l'excédent, sans aucun crédit ni dépense fiscale personnelle : le taux moyen
+devient `12,9 %` à `30 000 $` et converge vers `15,19 %` à `250 000 $`, soit une dispersion
+de `2,3` points au lieu de plus de `20` points.
+
+Calibrage : sur l'assiette personnelle agrégée d'environ `343 G$`, R1 produit un taux moyen
+pondéré de `14,28 %`, soit `48 969 M$` — le rendement exact du droit positif. L'identité est
+`343 G$ × 14,28 % = 48 969 M$`, et elle est atteignable parce que l'assiette est **pondérée
+par le revenu** : les déciles supérieurs, qui portent l'essentiel de l'assiette, font face à
+`15,19 %`–`15,5 %`, alors que la moyenne arithmétique des contribuables est plus basse. Les
+`8 291 M$` de dépenses fiscales personnelles abolies financent intégralement l'écart entre
+le taux moyen brut du droit positif (`16,7 %` avant crédits) et le taux unique.
+
+```catala-metadata
+declaration scope FlatMeanTaxReform:
+  input gross_income content money
+  internal base_deduction content money
+  internal flat_rate content decimal
+  internal taxable_excess content money
+  output tax_payable content money
+  output mean_tax_rate content decimal
+  output marginal_tax_rate content decimal
+```
+
+```catala
+scope FlatMeanTaxReform:
+  definition base_deduction equals $5,000
+
+  definition flat_rate equals 15.5%
+
+  definition taxable_excess equals
+    Money.positive of (gross_income - base_deduction)
+
+  definition tax_payable equals taxable_excess * flat_rate
+
+  label mean_rate_schedule
+  definition mean_tax_rate equals tax_payable / gross_income
+
+  exception mean_rate_schedule
+  definition mean_tax_rate
+    under condition gross_income <= $0
+    consequence equals 0%
+
+  label marginal_rate_schedule
+  definition marginal_tax_rate equals flat_rate
+
+  exception marginal_rate_schedule
+  definition marginal_tax_rate
+    under condition gross_income <= base_deduction
+    consequence equals 0%
+```
+
+## R2 — `FlatMarginalNITReform` : taux marginal rigoureusement plat et impôt négatif
+
+*« Le montant [...] est réputé [...] un montant payé en trop de l'impôt à payer »*
+(`I-3, a. 1029.8.116.16`) et *« un montant de 200 $ [...] est exclu des revenus de travail »*
+(`A-13.1.1, r. 1, a. 114`)
+
+Le droit positif empile quatre tranches (`I-3, a. 750`), le crédit de solidarité
+(`a. 1029.8.116.16`), la prime au travail (`a. 1029.8.116.5.1`) et la récupération de l'aide
+sociale (`A-13.1.1`). Il en résulte un taux marginal effectif qui n'est plat nulle part :
+`14 %` au premier dollar, puis des bosses de récupération à `3 %`/`6 %`, puis un **mur de
+`100 %`** à la sortie de l'aide sociale, puis `19 %`, `24 %`, `25,75 %`.
+
+R2 remplace l'ensemble — quatre tranches, solidarité, prime au travail et récupération de
+l'aide sociale — par **un unique taux marginal de `26,5 %` appliqué à chaque dollar, de `0 $`
+à l'infini**, et un **crédit universel remboursable** (quasi-dividende démographique) de
+`4 200 $` pour une personne seule et `7 000 $` pour un couple. Le crédit est un montant
+forfaitaire : il ne se récupère jamais, donc il n'ajoute aucune bosse au taux marginal. Le
+taux marginal est **littéralement constant** : `26,5 %` à `0 $`, à `10 000 $`, à `100 000 $`
+et à `250 000 $` (prouvé par les tests). L'impôt net peut devenir négatif — c'est le
+plancher de revenu, versé comme transfert remboursable.
+
+Calibrage : le point mort du crédit est `4 200 $ / 26,5 % = 15 849 $` (personne seule) et
+`7 000 $ / 26,5 % = 26 415 $` (couple). Au-delà, le rendement dépasse le droit positif à
+**chaque** niveau de revenu testé : `+2 203 $` à `30 000 $`, `+4 703 $` à `50 000 $`,
+`+8 670 $` à `100 000 $`, `+10 794 $` à `250 000 $`, en partie parce que les `8 291 M$` de
+dépenses fiscales personnelles disparaissent et en partie parce que le taux marginal de
+`26,5 %` s'applique dès le premier dollar sans déduction de base.
+
+```catala-metadata
+declaration scope FlatMarginalNITReform:
+  input gross_income content money
+  input is_couple content boolean
+  internal flat_marginal_rate content decimal
+  internal demogrant_single content money
+  internal demogrant_couple content money
+  output gross_flat_tax content money
+  output universal_credit_floor content money
+  output net_tax_payable content money
+  output mean_tax_rate content decimal
+  output marginal_tax_rate content decimal
+```
+
+```catala
+scope FlatMarginalNITReform:
+  definition flat_marginal_rate equals 26.5%
+
+  definition demogrant_single equals $4,200
+
+  definition demogrant_couple equals $7,000
+
+  definition gross_flat_tax equals gross_income * flat_marginal_rate
+
+  definition universal_credit_floor equals
+    if is_couple then demogrant_couple else demogrant_single
+
+  definition net_tax_payable equals
+    gross_flat_tax - universal_credit_floor
+
+  label mean_rate_schedule
+  definition mean_tax_rate equals net_tax_payable / gross_income
+
+  exception mean_rate_schedule
+  definition mean_tax_rate
+    under condition gross_income <= $0
+    consequence equals 0%
+
+  definition marginal_tax_rate equals flat_marginal_rate
+```
+
+## R3 — `GrantSheddingCorporateReform` : élaguer `3 287 M$` de dépenses fiscales et financer un taux unique
+
+*« Le taux de l'impôt est de 11,5 % »* (`I-3, a. 771`) et *« une société peut déduire [...]
+un montant de 500 000 $ [...] »* (`I-3, a. 771.1`, déduction pour petite entreprise)
+
+Le volet sociétés des dépenses fiscales coûte `3 287 M$` par année (`2_dfrf_25_26.csv`) :
+Cinéma `631 M$`, C3i `629 M$`, CDAE `600 M$`, R&D `549 M$`, Multimédia `432 M$`,
+Pourboires `133 M$`, autres `313 M$`. Le droit positif superpose à ces crédits un barème
+déjà distordu : le taux général de `11,5 %` (`a. 771`), la déduction pour petite entreprise
+à `3,2 %` dont la sortie se déclenche entre `5 000` et `5 500` heures rémunérées
+(`a. 771.1`), et la récupération de `53 %` sur le revenu passif. La formalisation de la
+vague 1 a mesuré la falaise des `5 000–5 500 h` et le grinçage passif.
+
+R3 élimine les deux falaises **et** les crédits sectoriels, en un seul taux unique :
+`9,2 %` si le cœur de la R&D (`549 M$`) est conservé, `8,9 %` si l'élagage porte sur la
+totalité des `3 287 M$`. Le taux unique s'applique à la même assiette (revenu d'entreprise
+actif et revenu passif) : plus de falaise de `5 000 h`, plus de récupération de `53 %`, plus
+de distinction entre petite et grande entreprise.
+
+Calibrage : mesurée sur la seule assiette au taux général (`14 599 M$`, Comptes publics),
+la baisse de `11,5 %` à `9,2 %` coûte `14 599 × 0,023 / 0,115 = 2 919,80 M$`, soit
+`181,80 M$` de plus que les `2 738 M$` élagués ; à `8,9 %` le coût est de
+`14 599 × 0,026 / 0,115 = 3 300,55 M$`, soit `13,55 M$` de plus que les `3 287 M$` élagués.
+L'écart est comblé par l'abolition de la déduction pour petite entreprise, qui reclasse
+l'assiette correspondante de `3,2 %` vers le taux unique : chaque tranche de `1 G$`
+d'assiette reclassée rapporte `60,0 M$` à `9,2 %` et `57,0 M$` à `8,9 %`, de sorte que le
+seuil de rentabilité est de `3,03 G$` d'assiette DPE à `9,2 %` et de `0,238 G$` à `8,9 %`.
+C'est l'**hypothèse agrégée** que ce module ne peut pas vérifier seul : la portée prouve le
+rendement par dollar d'assiette, pas la taille de l'assiette DPE reclassée.
+
+```catala-metadata
+declaration scope GrantSheddingCorporateReform:
+  input active_business_income content money
+  input passive_investment_income content money
+  input shed_all_sector_credits content boolean
+  internal rate_rd_kept content decimal
+  internal rate_all_shed content decimal
+  internal core_rd_credit content money
+  internal niche_credit_total content money
+  internal full_credit_total content money
+  internal corporate_base content money
+  output flat_corporate_rate content decimal
+  output corporate_tax_payable content money
+  output annual_grants_shed_millions content money
+  output annual_grants_shed content money
+```
+
+```catala
+scope GrantSheddingCorporateReform:
+  definition rate_rd_kept equals 9.2%
+
+  definition rate_all_shed equals 8.9%
+
+  ## Cinéma 631 + C3i 629 + CDAE 600 + Multimédia 432 + Pourboires 133 + autres 313
+  definition niche_credit_total equals $2,738,000,000
+
+  ## Cœur de la R&D québécoise (I-3, a. 1029.8.63), conservé dans le scénario partiel
+  definition core_rd_credit equals $549,000,000
+
+  definition full_credit_total equals niche_credit_total + core_rd_credit
+
+  definition flat_corporate_rate equals
+    if shed_all_sector_credits then rate_all_shed else rate_rd_kept
+
+  definition corporate_base equals
+    active_business_income + passive_investment_income
+
+  definition corporate_tax_payable equals corporate_base * flat_corporate_rate
+
+  definition annual_grants_shed equals
+    if shed_all_sector_credits then full_credit_total else niche_credit_total
+
+  ## Contre-valeur exprimée en millions de dollars (1 M$ = 1 000 000 $)
+  definition annual_grants_shed_millions equals annual_grants_shed * 0.000001
+```
+
+## R4 — `ParallelSlopeEulerTaxReform` : le taux moyen croît au même rythme que le taux marginal
+
+*« L'impôt à payer est calculé aux taux de 14 %, 19 %, 24 % et 25,75 % »* (`I-3, a. 750`)
+
+La réforme R4 impose une propriété différentielle au barème au lieu d'une grille de taux :
+
+```
+d(T(Y)/Y)/dY = dMTR/dY      (le taux moyen et le taux marginal ont la même pente)
+```
+
+En notant `ATR(Y) = T(Y)/Y` et `MTR(Y) = T'(Y)`, l'égalité des pentes s'écrit
+`(T/Y)' = T''`, soit, en multipliant par `Y²` :
+
+```
+Y²·T''(Y) − Y·T'(Y) + T(Y) = 0        (équation de Cauchy–Euler)
+```
+
+L'équation caractéristique `m² − 2m + 1 = (m − 1)² = 0` a une racine double `m = 1`, donc la
+solution générale est
+
+```
+T(Y) = c1·Y + c2·Y·ln(Y/Y0)
+ATR(Y) = c1 + c2·ln(Y/Y0)
+MTR(Y) = ATR(Y) + c2
+```
+
+d'où `MTR(Y) − ATR(Y) = c2` en **tous** les points, et `d(ATR)/dY = d(MTR)/dY = c2/Y`
+partout : les deux courbes sont parallèles, l'écart est rigoureusement constant. C'est la
+propriété que le droit positif ne possède nulle part — ses quatre tranches créent quatre
+paliers de pente et un écart `MTR − ATR` qui varie de `0` à `11,75` points.
+
+Paramètres retenus : `Y0 = 18 952 $` (le montant personnel de base de `I-3, a. 752.0.0.1`),
+`c1 = 1,5 %`, `c2 = 7,25 %`, avec plafonnement doux de `MTR` à `28,0 %` (donc `ATR` plafonné à
+`20,75 %`, ce qui n'arrive qu'au-delà de `269 564 $`). Le plafond ne casse pas la propriété :
+il plafonne `ATR` et `MTR` du même montant, si bien que l'écart reste `7,25 %` et que
+`MTR = 28,0 %` exactement au-delà du plafond.
+
+Catala ne dispose pas de logarithme natif et calcule en décimales exactes : `ln` est
+implémenté par une approximation rationnelle de Padé, après réduction d'intervalle. On pose
+`u = Y / Y0`, on divise `u` par `2^k` (choisi pour ramener `u/2^k` dans `[0,75; 1,5]`), puis
+
+```
+z = (u/2^k − 1)/(u/2^k + 1)
+ln(u/2^k) ≈ 2·z·(1 + z²/3 + z⁴/5)
+ln(u) = ln(u/2^k) + k·ln 2
+```
+
+Sur le domaine `18 953 $ → 500 000 $`, l'erreur maximale mesurée sur `ln` est
+`3,77 × 10⁻⁶` (atteinte à `56 856 $`, où `z = 0,2`), soit une erreur maximale de
+`2,7 × 10⁻⁷` sur le taux moyen et de moins de `0,002 $` sur l'impôt d'un revenu de
+`500 000 $` — très en deçà de la tolérance de `10⁻⁵`. La réduction d'intervalle reste
+valide jusqu'à `48·Y0 = 909 696 $`.
+
+Une réserve, énoncée sans la masquer : `T(Y0) = c1·Y0 = 284,28 $`. La famille de solutions
+de Cauchy–Euler n'est pas nulle en `Y0`, et la bande d'exemption `[0; Y0]` impose donc une
+marche de `284,28 $` au seuil (soit `1,5 %` de `Y0`). C'est le prix de l'exemption : aucune
+des deux branches ne peut s'annuler à `Y0` sans rompre l'égalité des pentes, qui est la
+propriété que la réforme revendique.
+
+```catala-metadata
+declaration scope ParallelSlopeEulerTaxReform:
+  input gross_income content money
+  internal slope_linear content decimal
+  internal slope_log content decimal
+  internal basic_exemption content money
+  internal mean_rate_ceiling content decimal
+  internal marginal_rate_ceiling content decimal
+  internal log_two content decimal
+  internal income_ratio content decimal
+  internal reduction_step content integer
+  internal reduction_divisor content decimal
+  internal reduced_ratio content decimal
+  internal series_argument content decimal
+  internal series_square content decimal
+  internal series_quartic content decimal
+  internal reduced_log content decimal
+  internal log_ratio content decimal
+  internal raw_mean_rate content decimal
+  internal capped_mean_rate content decimal
+  output tax_payable content money
+  output mean_tax_rate content decimal
+  output marginal_tax_rate content decimal
+  output rate_gap_mtr_minus_atr content decimal
+```
+
+```catala
+scope ParallelSlopeEulerTaxReform:
+  ## T(Y) = c1·Y + c2·Y·ln(Y/Y0) : racine double m = 1 de l'équation de Cauchy–Euler
+  definition slope_linear equals 1.5%
+
+  definition slope_log equals 7.25%
+
+  ## Y0 = montant personnel de base 2026 (I-3, a. 752.0.0.1)
+  definition basic_exemption equals $18,952
+
+  definition marginal_rate_ceiling equals 28.0%
+
+  definition mean_rate_ceiling equals marginal_rate_ceiling - slope_log
+
+  definition log_two equals 0.69314718055994530941723
+
+  definition income_ratio equals gross_income / basic_exemption
+
+  ## Réduction d'intervalle : u / 2^k ramené dans [0,75; 1,5]
+  definition reduction_step equals
+    if gross_income <= basic_exemption * 1.5 then 0
+    else if gross_income <= basic_exemption * 3.0 then 1
+    else if gross_income <= basic_exemption * 6.0 then 2
+    else if gross_income <= basic_exemption * 12.0 then 3
+    else if gross_income <= basic_exemption * 24.0 then 4
+    else 5
+
+  definition reduction_divisor equals
+    if reduction_step = 0 then 1.0
+    else if reduction_step = 1 then 2.0
+    else if reduction_step = 2 then 4.0
+    else if reduction_step = 3 then 8.0
+    else if reduction_step = 4 then 16.0
+    else 32.0
+
+  definition reduced_ratio equals income_ratio / reduction_divisor
+
+  definition series_argument equals
+    (reduced_ratio - 1.0) / (reduced_ratio + 1.0)
+
+  definition series_square equals series_argument * series_argument
+
+  definition series_quartic equals series_square * series_square
+
+  definition reduced_log equals
+    2.0 * series_argument * (1.0 + series_square / 3.0 + series_quartic / 5.0)
+
+  definition log_ratio equals
+    reduced_log + (decimal of reduction_step) * log_two
+
+  definition raw_mean_rate equals
+    slope_linear + slope_log * log_ratio
+
+  definition capped_mean_rate equals
+    Decimal.min of raw_mean_rate, mean_rate_ceiling
+
+  label exempt_band
+  definition mean_tax_rate equals capped_mean_rate
+
+  exception exempt_band
+  definition mean_tax_rate
+    under condition gross_income <= basic_exemption
+    consequence equals 0%
+
+  definition tax_payable equals mean_tax_rate * gross_income
+
+  label exempt_band
+  definition marginal_tax_rate equals mean_tax_rate + slope_log
+
+  exception exempt_band
+  definition marginal_tax_rate
+    under condition gross_income <= basic_exemption
+    consequence equals 0%
+
+  definition rate_gap_mtr_minus_atr equals
+    marginal_tax_rate - mean_tax_rate
+```
+
+## R5 — `HigherWeightedMeanReform` : hausser le taux moyen pondéré pour fermer le déficit
+
+*« Le montant personnel de base est de 18 952 $ »* (`I-3, a. 752.0.0.1`) et *« les montants
+[...] doivent être indexés annuellement »* (`I-3, a. 750.2`)
+
+Le déficit consolidé de l'exercice 2025-2026 est de `5 502 M$`. Sur l'assiette personnelle
+pondérée d'environ `340 G$`, il se comble avec une hausse du taux moyen pondéré de
+`5 502 / 340 000 = 1,618` point de pourcentage, soit de l'ordre de `1,62 pp`, et c'est à
+cette cible que R5 est calibrée. R5 atteint cet
+objectif avec une grille lisible et sans nouvelle falaise : taux de `15,0 %` / `20,5 %` /
+`25,5 %` / `27,75 %` sur les **mêmes seuils indexés** que le droit positif (`54 345 $`,
+`108 680 $`, `132 245 $`), et un montant personnel de base ramené à `17 500 $` dont le
+crédit est calculé au nouveau taux de tête de `15,0 %` (`17 500 $ × 15,0 % = 2 625 $`).
+
+L'effet est mesuré à chaque niveau de revenu et non pas seulement en moyenne : `+328,28 $` à
+`30 000 $`, `+571,73 $` à `54 345 $`, `+656,56 $` à `60 000 $`, `+1 256,54 $` à `99 999 $`,
+`+2 095 $` à `150 001 $`, `+3 095 $` à `200 000 $`. Le rendement est donc croissant avec le
+revenu, ce qui évite l'écueil d'une hausse nominale qui pèserait sur les bas revenus.
+
+```catala-metadata
+declaration scope HigherWeightedMeanReform:
+  input gross_income content money
+  internal param_set content Qc_parameters.IndexedTaxParams
+  internal basic_amount_baseline content money
+  internal basic_amount_reformed content money
+  internal baseline_rate_head content decimal
+  internal reformed_rate_head content decimal
+  internal baseline_bracket_1 content money
+  internal baseline_bracket_2 content money
+  internal baseline_bracket_3 content money
+  internal baseline_bracket_4 content money
+  internal reformed_bracket_1 content money
+  internal reformed_bracket_2 content money
+  internal reformed_bracket_3 content money
+  internal reformed_bracket_4 content money
+  internal baseline_gross_tax content money
+  internal reformed_gross_tax content money
+  internal baseline_credit content money
+  internal reformed_credit content money
+  output baseline_pit content money
+  output reformed_pit content money
+  output additional_revenue content money
+  output mean_tax_rate content decimal
+  output marginal_tax_rate content decimal
+```
+
+```catala
+scope HigherWeightedMeanReform:
+  definition param_set equals
+    (output of Qc_parameters.GetTaxParams with { -- tax_year: 2026 }).params
+
+  definition basic_amount_baseline equals param_set.basic_personal_amount
+
+  definition basic_amount_reformed equals $17,500
+
+  definition baseline_rate_head equals param_set.non_refundable_credit_rate
+
+  definition reformed_rate_head equals 15.0%
+
+  # Droit positif — I-3, a. 750 et a. 752.0.0.1
+  definition baseline_bracket_1 equals
+    Money.min of (gross_income), (param_set.bracket_1_limit)
+
+  definition baseline_bracket_2 equals
+    Money.positive of
+      (Money.min of (gross_income), (param_set.bracket_2_limit) - (param_set.bracket_1_limit))
+
+  definition baseline_bracket_3 equals
+    Money.positive of
+      (Money.min of (gross_income), (param_set.bracket_3_limit) - (param_set.bracket_2_limit))
+
+  definition baseline_bracket_4 equals
+    Money.positive of (gross_income - param_set.bracket_3_limit)
+
+  definition baseline_gross_tax equals
+    baseline_bracket_1 * param_set.rate_1
+    + baseline_bracket_2 * param_set.rate_2
+    + baseline_bracket_3 * param_set.rate_3
+    + baseline_bracket_4 * param_set.rate_4
+
+  definition baseline_credit equals basic_amount_baseline * baseline_rate_head
+
+  definition baseline_pit equals
+    Money.positive of (baseline_gross_tax - baseline_credit)
+
+  # Grille réformée — mêmes seuils indexés, quatre taux relevés
+  definition reformed_bracket_1 equals
+    Money.min of (gross_income), (param_set.bracket_1_limit)
+
+  definition reformed_bracket_2 equals
+    Money.positive of
+      (Money.min of (gross_income), (param_set.bracket_2_limit) - (param_set.bracket_1_limit))
+
+  definition reformed_bracket_3 equals
+    Money.positive of
+      (Money.min of (gross_income), (param_set.bracket_3_limit) - (param_set.bracket_2_limit))
+
+  definition reformed_bracket_4 equals
+    Money.positive of (gross_income - param_set.bracket_3_limit)
+
+  definition reformed_gross_tax equals
+    reformed_bracket_1 * 15.0%
+    + reformed_bracket_2 * 20.5%
+    + reformed_bracket_3 * 25.5%
+    + reformed_bracket_4 * 27.75%
+
+  definition reformed_credit equals basic_amount_reformed * reformed_rate_head
+
+  definition reformed_pit equals
+    Money.positive of (reformed_gross_tax - reformed_credit)
+
+  definition additional_revenue equals reformed_pit - baseline_pit
+
+  label mean_rate_schedule
+  definition mean_tax_rate equals reformed_pit / gross_income
+
+  exception mean_rate_schedule
+  definition mean_tax_rate
+    under condition gross_income <= $0
+    consequence equals 0%
+
+  definition marginal_tax_rate equals
+    if gross_income <= param_set.bracket_1_limit then 15.0%
+    else if gross_income <= param_set.bracket_2_limit then 20.5%
+    else if gross_income <= param_set.bracket_3_limit then 25.5%
+    else 27.75%
+```
+
+## R6 — `UnifiedFiscalGrandBargain` : le marché unique fiscal
+
+R6 est la **somme** des réformes précédentes pour un acteur unique — un ménage propriétaire
+d'une société d'exploitation employeuse — et se lit comme une carte de pointage annuelle :
+
+1. **R4** (`ParallelSlopeEulerTaxReform`) remplace le barème des particuliers : pente
+   parallèle, écart `MTR − ATR = 7,25 %` constant, taux marginal plafonné à `28,0 %`.
+2. **R3** (`GrantSheddingCorporateReform`, scénario `9,2 %`) remplace le taux général de
+   `11,5 %` après élagage des `2 738 M$` de crédits sectoriels non essentiels, la R&D
+   (`549 M$`) étant conservée : `9,2 %` unique, sans falaise de `5 000 h` ni récupération de
+   `53 %` sur le revenu passif.
+3. **Élagage des subventions de portefeuille** : `2 500 M$` de crédits non essentiels sur les
+   `48 709 M$` de transferts (`5_infos_sect_25_26.csv`, dont MEIE `3 418 M$`, Culture
+   `1 585 M$`, MAPAQ `1 135 M$`), en sus des `2 738 M$` de crédits sectoriels, soit
+   `5 238 M$` élagués au total.
+4. **Masse salariale unifiée** : les trois prélèvements assis sur la rémunération — FSS
+   (`R-5, a. 34`, barème à douze paliers de `1,65 %` à `4,26 %` selon la taille de
+   l'employeur), formation (`D-8.3`, `1 %`) et CNT (`N-1.1, a. 39.0.2`, `0,07 %`) — sont
+   fusionnés en **un seul taux de `3,30 %` sur l'assiette pleine**, contre `2,72 %`
+   (`1,65 % + 1,00 % + 0,07 %`) pour le régime aujourd'hui applicable aux grands employeurs.
+   La réforme est progressive *par rapport à la taille de l'entreprise* : elle supprime le
+   barème qui taxait les petits employeurs à `4,26 % + 1,00 % + 0,07 % = 5,33 %`, soit
+   `1,96` fois le taux des grands, et élargit l'assiette en supprimant l'exemption de `1 M$`
+   qui soustrait aujourd'hui la première tranche de masse salariale de la cotisation de
+   formation.
+5. **Fermeture du contournement `D-15.1`** : la redistribution de surplus par cession
+   d'actions (« surplus stripping ») est imposée comme un revenu ordinaire plutôt qu'un gain
+   en capital, ce qui double l'inclusion (`50 % → 100 %`) ; la récupération est
+   `gains × 50 % × MTR` du ménage, au taux québécois de R4, la part fédérale étant hors du
+   périmètre de ce module.
+
+Portée du déficit : les `5 238 M$` élagués couvrent `95,20 %` des `5 502 M$` du déficit
+(`5 238 / 5 502 = 0,952017`), laissant `264 M$` à couvrir par la somme, sur l'ensemble des
+acteurs, des écarts de revenus (`R4` + `R3` à `9,2 %` + masse salariale unifiée + `D-15.1`).
+Ces écarts sont calculés par acteur et non pas postulés : la portée expose
+`net_fiscal_improvement` et `deficit_share_closed` pour chaque acteur, et le total agrégé
+n'est la somme des acteurs que si chacun appelle la portée sur ses propres entrées.
+
+```catala-metadata
+declaration scope UnifiedFiscalGrandBargain:
+  input gross_income content money
+  input active_business_income content money
+  input passive_investment_income content money
+  input payroll_remuneration content money
+  input share_deal_gains content money
+  internal euler_scope content ParallelSlopeEulerTaxReform
+  internal corporate_scope content GrantSheddingCorporateReform
+  internal mean_reform_scope content HigherWeightedMeanReform
+  internal unified_payroll_rate content decimal
+  internal baseline_payroll_rate content decimal
+  internal baseline_corporate_rate content decimal
+  internal capital_gain_inclusion_rate content decimal
+  internal sector_credit_shedding content money
+  internal portfolio_grant_shedding content money
+  internal baseline_cit content money
+  internal baseline_payroll content money
+  output household_pit content money
+  output corporate_tax content money
+  output unified_payroll_contrib content money
+  output loophole_recovery content money
+  output grants_shed content money
+  output baseline_revenue content money
+  output total_revenue content money
+  output net_fiscal_improvement content money
+  output deficit_share_closed content decimal
+```
+
+```catala
+scope UnifiedFiscalGrandBargain:
+  definition euler_scope equals
+    output of ParallelSlopeEulerTaxReform with {
+      -- gross_income: gross_income
+    }
+
+  definition corporate_scope equals
+    output of GrantSheddingCorporateReform with {
+      -- active_business_income: active_business_income
+      -- passive_investment_income: passive_investment_income
+      -- shed_all_sector_credits: false
+    }
+
+  definition mean_reform_scope equals
+    output of HigherWeightedMeanReform with {
+      -- gross_income: gross_income
+    }
+
+  definition unified_payroll_rate equals 3.30%
+
+  ## 1,65 % (R-5, a. 34) + 1,00 % (D-8.3) + 0,07 % (N-1.1, a. 39.0.2)
+  definition baseline_payroll_rate equals 2.72%
+
+  ## I-3, a. 771 — taux général du droit positif
+  definition baseline_corporate_rate equals 11.5%
+
+  definition capital_gain_inclusion_rate equals 50%
+
+  definition sector_credit_shedding equals $2,738,000,000
+
+  definition portfolio_grant_shedding equals $2,500,000,000
+
+  definition household_pit equals euler_scope.tax_payable
+
+  definition corporate_tax equals corporate_scope.corporate_tax_payable
+
+  definition unified_payroll_contrib equals
+    payroll_remuneration * unified_payroll_rate
+
+  ## D-15.1 : inclusion portée de 50 % à 100 % du gain, au taux marginal de R4
+  definition loophole_recovery equals
+    (share_deal_gains * capital_gain_inclusion_rate) * euler_scope.marginal_tax_rate
+
+  definition grants_shed equals
+    sector_credit_shedding + portfolio_grant_shedding
+
+  definition baseline_cit equals
+    (active_business_income + passive_investment_income) * baseline_corporate_rate
+
+  definition baseline_payroll equals
+    payroll_remuneration * baseline_payroll_rate
+
+  definition baseline_revenue equals
+    mean_reform_scope.baseline_pit + baseline_cit + baseline_payroll
+
+  definition total_revenue equals
+    household_pit + corporate_tax + unified_payroll_contrib + loophole_recovery
+
+  definition net_fiscal_improvement equals
+    total_revenue - baseline_revenue + grants_shed
+
+  definition deficit_share_closed equals
+    net_fiscal_improvement / $5,502,000,000
+```
+
+## R2b — `LinearSlopeNITReform` : pente constante du taux marginal + impôt négatif
+
+Pour corriger la sévérité de R2 sur le taux moyen de la classe moyenne (où un taux marginal
+plat de `26,5 %` dès le premier dollar propulse le taux moyen du contribuable médian de
+`6,6 %` à `14,8 %`), R2b aplatit **la dérivée du taux marginal** (`d(MTR)/dY = s`, constante
+exacte jusqu'au plafond `Y_cap = 110 000 $`) tout en conservant le plancher remboursable
+universel `G = 4 200 $` (ou `2 653 $` en variante crédit personnel remboursable) et une
+**neutralité budgétaire stricte (`48 969 M$`, écart `0,00 G$`)** :
+
+- `MTR(Y) = r_0 + s * Y` pour `Y <= Y_cap`, puis `r_max` au-delà (`d(MTR)/dY = +1,260 pp / 10 000 $`) ;
+- `T(Y) = -G + r_0 * Y + 0,5 * s * Y^2` (arithmétique rationnelle exacte, zéro approximation) ;
+- À `36 000 $` (revenu médian), le taux moyen retombe à **`6,6 %`** (identique au droit positif,
+  contre `14,8 %` sous R2), tout en abolissant le mur d'aide sociale et les 4 tranches.
+
+```catala-metadata
+declaration scope LinearSlopeNITReform:
+  input gross_income content money
+  input use_bpa_floor content boolean
+  internal nit_floor content money
+  internal start_rate content decimal
+  internal top_rate content decimal
+  internal ramp_cap content money
+  internal clamped_income content money
+  internal excess_above_cap content money
+  internal ramp_fraction content decimal
+  output net_tax_payable content money
+  output mean_tax_rate content decimal
+  output marginal_tax_rate content decimal
+  output mtr_slope_per_10k content decimal
+```
+
+```catala
+scope LinearSlopeNITReform:
+  ## Variante R2b-C (par défaut) : G = 4 200 $, r0 = 16 %, rmax = 29,86 % à 110 000 $ (Δ = 0 $)
+  label default_r2b_c
+  definition nit_floor equals $4,200
+  label default_r0
+  definition start_rate equals 16%
+  label default_rmax
+  definition top_rate equals 29.86%
+
+  ## Variante R2b-A (crédit personnel de base remboursable) : G = 2 653 $, r0 = 12 %, rmax = 28,48 %
+  exception default_r2b_c
+  definition nit_floor
+    under condition use_bpa_floor
+    consequence equals $2,653
+
+  exception default_r0
+  definition start_rate
+    under condition use_bpa_floor
+    consequence equals 12%
+
+  exception default_rmax
+  definition top_rate
+    under condition use_bpa_floor
+    consequence equals 28.48%
+
+  definition ramp_cap equals $110,000
+
+  definition clamped_income equals
+    Money.min of (Money.positive of gross_income), ramp_cap
+
+  definition excess_above_cap equals
+    Money.in_excess of gross_income, ramp_cap
+
+  definition ramp_fraction equals clamped_income / ramp_cap
+
+  ## T(Y) = -G + Y_c * (r0 + 0.5 * (rmax - r0) * (Y_c / Y_cap)) + excess * rmax
+  definition net_tax_payable equals
+    clamped_income * (start_rate + 0.5 * (top_rate - start_rate) * ramp_fraction)
+    + excess_above_cap * top_rate
+    - nit_floor
+
+  label r2b_mean_rate
+  definition mean_tax_rate equals net_tax_payable / gross_income
+
+  exception r2b_mean_rate
+  definition mean_tax_rate
+    under condition gross_income <= $0
+    consequence equals 0%
+
+  label r2b_marginal_rate
+  definition marginal_tax_rate equals
+    start_rate + (top_rate - start_rate) * ramp_fraction
+
+  exception r2b_marginal_rate
+  definition marginal_tax_rate
+    under condition gross_income >= ramp_cap
+    consequence equals top_rate
+
+  ## Pente constante du taux marginal par tranche de 10 000 $ (0 au-delà de 110 000 $)
+  label r2b_slope
+  definition mtr_slope_per_10k equals
+    (top_rate - start_rate) * ($10,000 / ramp_cap)
+
+  exception r2b_slope
+  definition mtr_slope_per_10k
+    under condition gross_income >= ramp_cap
+    consequence equals 0%
+```
+
+## Tableau de calibrage des six réformes
+
+| Réforme | Étage | Taux ou règle de remplacement | Effet sur les revenus |
+|---|---|---|---|
+| R1 | particuliers | `15,5 %` unique, déduction `5 000 $`, zéro dépense fiscale | neutre (`48 969 M$`) |
+| R2 | particuliers | `26,5 %` marginal constant + crédit `4 200 $` / `7 000 $` | strictement positif au-delà de `15 849 $` |
+| R3 | sociétés | `9,2 %` (R&D gardée) ou `8,9 %` (tout élagué), assiette unique | rentable dès `3,03 G$` (à `9,2 %`) ou `0,238 G$` (à `8,9 %`) d'assiette DPE reclassée |
+| R4 | particuliers | Cauchy–Euler, `ATR = 1,5 % + 7,25 %·ln(Y/18 952)`, écart `7,25 %` constant | calibrage sur assiette `343 G$` |
+| R5 | particuliers | `15,0 / 20,5 / 25,5 / 27,75 %`, base `17 500 $` | `+5,5 G$` (`+1,62 pp`), déficit effacé |
+| R6 | tous | R4 + R3 `9,2 %` + `5 238 M$` élagués + paie unifiée + `D-15.1` | `95,20 %` du déficit couvert par l'élagage seul |
+
+Les six portées sont vérifiées par `catala/tests/test_qc_macro_reforms.catala_en`, y compris
+la constance exacte de l'écart `MTR − ATR = 7,25 %` de R4 à `30 000 $`, `60 000 $`,
+`100 000 $`, `150 000 $` et `200 000 $`, et la constance exacte du taux marginal de `26,5 %`
+de R2 à `10 000 $`, `50 000 $`, `100 000 $` et `200 000 $`.

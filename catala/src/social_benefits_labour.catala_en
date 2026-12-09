@@ -1,0 +1,410 @@
+> Module Social_benefits_labour
+
+> Using Qc_parameters
+
+# Prestations d'assistance, normes du travail et revenus de remplacement (Québec, 2026)
+
+Ce module formalise quatre régimes socio-fiscaux québécois dispersés dans autant de lois
+et règlements :
+- *Loi sur l'aide aux personnes et aux familles* (`RLRQ, c. A-13.1.1`) et son
+  *Règlement sur l'aide aux personnes et aux familles* (`RLRQ, c. A-13.1.1, r. 1`) :
+  programmes d'aide sociale et de solidarité sociale, prestation de base, exclusion des
+  revenus de travail, plafonds d'avoirs liquides ;
+- *Loi sur les normes du travail* (`RLRQ, c. N-1.1`) : heures supplémentaires (a. 52, 55),
+  congés annuels et indemnité (aa. 67 à 69, 74), avis de cessation d'emploi (a. 82) et
+  licenciement collectif (a. 84.0.4) ;
+- *Loi sur les accidents du travail et les maladies professionnelles*
+  (`RLRQ, c. A-3.001`, aa. 45, 63) et *Loi sur l'assurance automobile*
+  (`RLRQ, c. A-25`, aa. 51, 52) : indemnité de remplacement du revenu à 90 % du revenu net,
+  plafonnée par le montant maximum annuel assurable ;
+- *Loi sur l'aide financière aux études* (`RLRQ, c. A-13.3`, aa. 3, 4) : contribution de
+  l'étudiant, de ses parents ou de son conjoint, qui alimente la déduction de contribution
+  parentale prévue à l'aide financière de dernier recours.
+
+Les paramètres indexés de l'année (`Qc_parameters`) sont réutilisés tels quels : le montant
+maximum annuel assurable est celui du module partagé, ce qui évite de dupliquer une table
+d'indexation annuelle dans chaque loi.
+
+## 1. Aide financière de dernier recours — `A-13.1.1` et `A-13.1.1, r. 1`
+
+Admissibilité et plafond d'avoirs liquides à la date de la demande (a. 48 de la Loi) :
+
+*« Pour bénéficier d'une prestation accordée en vertu du programme, un adulte seul ou une
+famille doit démontrer que […] ses ressources sont inférieures au montant qui est nécessaire
+pour subvenir à ses besoins […]. Toutefois, n'est pas admissible au programme l'adulte ou la
+famille qui possède des avoirs liquides dont le montant excède, à la date de la demande, celui
+déterminé par règlement. En ce cas, l'adulte ou la famille est inadmissible à compter de la
+date de la demande jusqu'au dernier jour du mois. »* (`A-13.1.1, a. 48`)
+
+L'adulte seul peut posséder `885 $` d'avoirs liquides; la famille de 2 adultes, `1 319 $`
+(`A-13.1.1, r. 1, a. 52, al. 1`). Ce montant est porté à `2 500 $` pour l'adulte seul qui
+transite par les services dentaires et pharmaceutiques ou par un programme spécifique
+(`A-13.1.1, r. 1, a. 53, al. 1, par. 1°`).
+
+Méthode de calcul mensuelle (a. 55 de la Loi) :
+
+*« La prestation accordée à l'adulte seul ou à la famille est établie, pour chaque mois, en
+considérant sa situation au dernier jour du mois précédent. Elle est égale au déficit des
+ressources sur les besoins calculé en effectuant les opérations suivantes : 1° déterminer le
+montant de la prestation de base qui lui est applicable […]; 2° soustraire du montant obtenu en
+application du paragraphe 1°, sauf dans la mesure où ils sont exclus par règlement, les montants
+suivants : a les revenus de travail et de biens […] d les avoirs liquides, au sens du règlement,
+que l'adulte seul ou les membres de la famille possèdent au dernier jour du mois précédent
+[…]. »* (`A-13.1.1, a. 55, al. 1`)
+
+Exclusion forfaitaire des revenus de travail (`A-13.1.1, r. 1, a. 114, al. 1`) :
+
+*« Est exclu des revenus de travail, un montant établi de la façon suivante : 1° s'il s'agit
+d'un adulte seul ou d'une famille composée d'un seul adulte : 200 $; 2° s'il s'agit d'une
+famille composée de 2 adultes : 300 $. »* (`A-13.1.1, r. 1, a. 114, al. 1`)
+
+Au-delà de cette exclusion, chaque dollar de revenu de travail retire un dollar de prestation :
+le taux marginal effectif du programme est de `100 %`. L'exclusion des avoirs liquides retenue
+au calcul de la prestation est de `1 500 $` pour l'adulte seul et de `2 500 $` pour toute autre
+famille (`A-13.1.1, r. 1, a. 131, al. 1`).
+
+Prestations de base (`A-13.1.1, r. 1`):
+
+*« La prestation de base accordée à un adulte seul ou à une famille composée d'un seul adulte
+est de 800 $. Celle d'une famille composée de 2 adultes est de 1 238 $. »* (`a. 56, al. 1`,
+programme d'aide sociale)
+
+*« L'allocation de solidarité sociale accordée à un adulte seul ou à une famille composée d'un
+seul adulte est de 1 215 $. Celle d'une famille composée de 2 adultes est de 1 816 $. »*
+(`a. 156, al. 1 et 2`, programme de solidarité sociale)
+
+Le programme de solidarité sociale est réservé aux personnes présentant des contraintes sévères
+de santé (*« des contraintes sévères de santé qui l'empêchent d'acquérir son autonomie
+économique par l'emploi »*, `A-13.1.1, a. 70, al. 1`).
+
+```catala-metadata
+declaration scope SocialAssistance:
+  input filing_status content Qc_parameters.FilingStatus
+  input has_severe_employment_constraint content boolean
+  input monthly_work_income content money
+  input liquid_assets content money
+  ## A-13.1.1, r. 1, a. 52 et 53 — plafond d'avoirs liquides à la date de la demande
+  output liquid_asset_limit content money
+  ## A-13.1.1, r. 1, a. 131 — avoirs liquides soustraits du calcul mensuel
+  output liquid_asset_exclusion content money
+  output eligible_by_assets content boolean
+  ## A-13.1.1, r. 1, aa. 56 et 156 — prestation de base ou allocation de solidarité
+  output base_monthly_benefit content money
+  ## A-13.1.1, r. 1, a. 114 — exclusion forfaitaire des revenus de travail
+  output work_income_exemption content money
+  ## A-13.1.1, a. 55, al. 1, par. 2° — déductions sur les besoins
+  output benefit_clawback content money
+  output net_monthly_benefit content money
+  output annual_social_assistance content money
+  internal single_adult content boolean
+```
+
+```catala
+scope SocialAssistance:
+  definition single_adult equals
+    match filing_status with pattern
+    -- Single : true
+    -- Couple : false
+
+  label assets_at_application
+  definition liquid_asset_limit equals
+    if single_adult then $885 else $1,319
+
+  exception assets_at_application
+  definition liquid_asset_limit
+    under condition has_severe_employment_constraint
+    consequence equals $2,500
+
+  definition eligible_by_assets equals
+    liquid_assets <= liquid_asset_limit
+
+  definition liquid_asset_exclusion equals
+    if single_adult then $1,500 else $2,500
+
+  label program_base_amount
+  definition base_monthly_benefit equals
+    if single_adult then $800 else $1,238
+
+  exception program_base_amount
+  definition base_monthly_benefit
+    under condition has_severe_employment_constraint
+    consequence equals
+      if single_adult then $1,215 else $1,816
+
+  definition work_income_exemption equals
+    if single_adult then $200 else $300
+
+  definition benefit_clawback equals
+    Money.positive of (monthly_work_income - work_income_exemption)
+    + Money.positive of (liquid_assets - liquid_asset_exclusion)
+
+  definition net_monthly_benefit equals
+    if not eligible_by_assets then $0
+    else Money.positive of (base_monthly_benefit - benefit_clawback)
+
+  definition annual_social_assistance equals
+    net_monthly_benefit * (decimal of 12)
+```
+
+## 2. Normes du travail — `N-1.1`
+
+Semaine normale et majoration des heures supplémentaires (aa. 52 et 55) :
+
+*« Aux fins du calcul des heures supplémentaires, la semaine normale de travail est de
+40 heures, sauf dans les cas où elle est fixée par règlement du gouvernement. »* (`a. 52, al. 1`)
+
+*« Tout travail exécuté en plus des heures de la semaine normale de travail entraîne une
+majoration de 50% du salaire horaire habituel que touche la personne salariée à l'exclusion des
+primes établies sur une base horaire. »* (`a. 55, al. 1`)
+
+Congés annuels et indemnité (aa. 67 à 69 et 74) :
+
+*« Une personne salariée qui, à la fin d'une année de référence, justifie d'un an de service
+continu chez le même employeur pendant cette période, a droit à un congé annuel d'une durée
+minimale de deux semaines continues. »* (`a. 68, al. 1`)
+
+*« Une personne salariée qui, à la fin d'une année de référence, justifie de trois ans de
+service continu chez le même employeur, a droit à un congé annuel d'une durée minimale de
+trois semaines continues. »* (`a. 69, al. 1`)
+
+*« L'indemnité afférente au congé annuel de la personne salariée visée dans les articles 67 et
+68 est égale à 4% du salaire brut de la personne salariée durant l'année de référence. Dans le
+cas de la personne salariée visée dans l'article 69, l'indemnité est égale à 6% du salaire brut
+de la personne salariée durant l'année de référence. »* (`a. 74, al. 1`)
+
+Avis de cessation d'emploi (a. 82) :
+
+*« Un employeur doit donner un avis écrit à une personne salariée avant de mettre fin à son
+contrat de travail ou de la mettre à pied pour six mois ou plus. »* (`a. 82, al. 1`)
+
+*« Cet avis est d'une semaine si la personne salariée justifie de moins d'un an de service
+continu, de deux semaines si elle justifie d'un an à cinq ans de service continu, de quatre
+semaines si elle justifie de cinq à dix ans de service continu et de huit semaines si elle
+justifie de dix ans ou plus de service continu. »* (`a. 82, al. 2`)
+
+Licenciement collectif (a. 84.0.4) :
+
+*« Tout employeur doit, avant de procéder à un licenciement collectif pour des raisons d'ordre
+technologique ou économique, en donner avis au ministre de l'Emploi et de la Solidarité
+sociale, dans les délais minimaux suivants : 1° huit semaines, lorsque le nombre de personnes
+salariées visées par le licenciement est au moins égal à 10 et inférieur à 100; 2° 12 semaines,
+lorsque le nombre de personnes salariées visées par le licenciement est au moins égal à 100 et
+inférieur à 300; 3° 16 semaines, lorsque le nombre de personnes salariées visées par le
+licenciement est au moins égal à 300. »* (`a. 84.0.4, al. 1`)
+
+```catala-metadata
+declaration scope LabourStandards:
+  input hourly_wage content money
+  input weekly_hours content decimal
+  input service_months content integer
+  input annual_gross_wages content money
+  input dismissed_count content integer
+  ## N-1.1, a. 55 — salaire de toutes les heures à taux simple
+  output weekly_pay content money
+  ## N-1.1, a. 55, al. 1 — majoration de 50 % sur les heures excédentaires
+  output overtime_premium content money
+  ## N-1.1, a. 74, al. 1 — 4 % ou 6 % du salaire brut de l'année de référence
+  output vacation_rate content decimal
+  output vacation_indemnity content money
+  ## N-1.1, a. 82, al. 2 — version consolidée, sans chevauchement
+  output termination_notice_weeks content integer
+  ## N-1.1, a. 84.0.4 — avis au ministre
+  output collective_notice_weeks content integer
+  internal overtime_hours content decimal
+  context normal_weekly_hours content decimal
+```
+
+```catala
+scope LabourStandards:
+  definition normal_weekly_hours equals decimal of 40
+
+  definition overtime_hours equals
+    Decimal.positive of (weekly_hours - normal_weekly_hours)
+
+  definition weekly_pay equals
+    hourly_wage * weekly_hours
+
+  definition overtime_premium equals
+    hourly_wage * (overtime_hours * 50%)
+
+  definition vacation_rate equals
+    if service_months >= 36 then 6% else 4%
+
+  definition vacation_indemnity equals
+    annual_gross_wages * vacation_rate
+
+  definition termination_notice_weeks
+    under condition service_months < 12
+    consequence equals 1
+
+  definition termination_notice_weeks
+    under condition service_months >= 12 and service_months < 60
+    consequence equals 2
+
+  definition termination_notice_weeks
+    under condition service_months >= 60 and service_months < 120
+    consequence equals 4
+
+  definition termination_notice_weeks
+    under condition service_months >= 120
+    consequence equals 8
+
+  definition collective_notice_weeks
+    under condition dismissed_count >= 300
+    consequence equals 16
+
+  definition collective_notice_weeks
+    under condition dismissed_count >= 100 and dismissed_count < 300
+    consequence equals 12
+
+  definition collective_notice_weeks
+    under condition dismissed_count >= 10 and dismissed_count < 100
+    consequence equals 8
+
+  definition collective_notice_weeks
+    under condition dismissed_count < 10
+    consequence equals 0
+```
+
+## 3. Le chevauchement littéral de l'article 82, alinéa 2 — `N-1.1`
+
+Le texte de l'alinéa 2 de l'article 82 énumère quatre durées sans préciser à quelle tranche
+appartient une personne qui justifie *exactement* de cinq ans ou de dix ans de service continu.
+Les deux bornes sont inclusives dans la lettre du texte : *« d'un an à cinq ans »* et
+*« de cinq à dix ans »* se rencontrent à `60` mois; *« de cinq à dix ans »* et *« de dix ans ou
+plus »* se rencontrent à `120` mois.
+
+La portée suivante reproduit le texte tel qu'il est écrit, sans exception ni règle de priorité.
+Conséquence : le moteur d'exécution de Catala lui-même, qui fait de l'absence de conflit un
+invariant du calcul législatif, lève une erreur de conflit aux deux bornes partagées —
+`service_months = 60` et `service_months = 120`. La formalisation ne « corrige » donc rien :
+elle prouve que la loi est indéterminée à ces deux points, et la portée `LabourStandards`
+montre la convention de lecture (bornes hautes exclues) qu'un tribunal doit nécessairement
+retenir pour que le texte produise une réponse unique.
+
+```catala-metadata
+declaration scope TerminationNoticeLiteral:
+  input service_months content integer
+  output notice_weeks content integer
+```
+
+```catala
+scope TerminationNoticeLiteral:
+  ## a. 82, al. 2 : « moins d'un an de service continu » → une semaine
+  definition notice_weeks
+    under condition service_months < 12
+    consequence equals 1
+
+  ## a. 82, al. 2 : « d'un an à cinq ans » → deux semaines
+  definition notice_weeks
+    under condition service_months >= 12 and service_months <= 60
+    consequence equals 2
+
+  ## a. 82, al. 2 : « de cinq à dix ans » → quatre semaines
+  definition notice_weeks
+    under condition service_months >= 60 and service_months <= 120
+    consequence equals 4
+
+  ## a. 82, al. 2 : « de dix ans ou plus » → huit semaines
+  definition notice_weeks
+    under condition service_months >= 120
+    consequence equals 8
+```
+
+## 4. Indemnité de remplacement du revenu — `A-3.001` et `A-25`
+
+*« L'indemnité de remplacement du revenu est égale à 90% du revenu net retenu que le
+travailleur tire annuellement de son emploi. »* (`A-3.001, a. 45, al. 1`)
+
+*« Le revenu net retenu que le travailleur tire annuellement de son emploi est égal à son
+revenu brut annuel d'emploi moins le montant des déductions pondérées par tranches de revenus
+que la Commission détermine en fonction de la situation familiale du travailleur pour tenir
+compte : 1° l'impôt sur le revenu […]; 2° la cotisation ouvrière payable en vertu de la Loi sur
+l'assurance-emploi […]; 3° la cotisation payable par le travailleur en vertu de la Loi sur le
+régime de rentes du Québec […]; et 4° la cotisation payable par le travailleur en vertu de la
+Loi sur l'assurance parentale […]. »* (`A-3.001, a. 63, al. 1`)
+
+Le régime parallèle de la *Loi sur l'assurance automobile* est identique dans sa structure :
+
+*« L'indemnité de remplacement du revenu d'une victime visée au présent chapitre est égale à
+90% de son revenu net calculé sur une base annuelle. »* (`A-25, a. 51, al. 1`)
+
+*« Le revenu net de la victime est égal à son revenu brut annuel d'emploi, jusqu'à concurrence
+du montant maximum annuel assurable, moins un montant équivalant à l'impôt sur le revenu […]. »*
+(`A-25, a. 52, al. 1`)
+
+Le plafond « jusqu'à concurrence du montant maximum annuel assurable » est le seul écart
+structurant entre les deux régimes : il transforme une fraction de revenu en montant forfaitaire
+et, partant, rend le taux de remplacement effectif régressif pour les revenus supérieurs au
+maximum assurable.
+
+```catala-metadata
+declaration scope IncomeReplacementIndemnity:
+  input tax_year content integer
+  input annual_gross_employment_income content money
+  ## A-3.001, a. 63 / A-25, a. 52 — impôt + AE + RRQ + RQAP pondérés par tranche
+  input annual_weighted_deductions content money
+  ## Montant maximum annuel assurable de l'année visée
+  output insurable_maximum content money
+  output insurable_income content money
+  output net_income content money
+  output replacement_indemnity content money
+  output monthly_indemnity content money
+  internal the_output content Qc_parameters.GetTaxParams
+```
+
+```catala
+scope IncomeReplacementIndemnity:
+  definition the_output equals
+    output of Qc_parameters.GetTaxParams with {
+      -- tax_year: tax_year
+    }
+
+  definition insurable_maximum equals
+    the_output.params.qpip_max_insurable
+
+  definition insurable_income equals
+    Money.min of (annual_gross_employment_income, insurable_maximum)
+
+  definition net_income equals
+    Money.positive of (insurable_income - annual_weighted_deductions)
+
+  definition replacement_indemnity equals
+    net_income * 90%
+
+  definition monthly_indemnity equals
+    replacement_indemnity * (decimal of 1 / decimal of 12)
+```
+
+## 5. Interface avec l'aide financière aux études — `A-13.3`
+
+Le quatrième régime du bloc socio-fiscal n'est pas un programme autonome clos sur lui-même :
+la contribution parentale qu'il calcule est la même que celle qui est soustraite de la
+prestation d'aide financière de dernier recours (`A-13.1.1, a. 55, al. 1, par. 2° f`).
+
+*« L'admissibilité au programme de prêts et bourses et le montant de l'aide financière sont
+déterminés en fonction des montants établis à titre de contribution de l'étudiant et, s'il y a
+lieu, des montants établis à titre de contribution de ses parents, de son répondant ou de son
+conjoint. »* (`A-13.3, a. 3, al. 2`)
+
+*« Est réputé recevoir une contribution de ses parents ou de son répondant, selon le cas,
+l'étudiant qui ne remplit aucune des conditions suivantes : 1° être ou avoir été lié par un
+mariage ou une union civile; 2° avoir ou avoir eu un enfant qui est ou a été le sien; 3° vivre
+maritalement avec une autre personne, de sexe différent ou de même sexe, qui a un enfant
+cohabitant avec eux; 4° être enceinte depuis au moins 20 semaines […] »* (`A-13.3, a. 4, al. 1`)
+
+L'arithmétique de `A-13.3` (barème de contribution, seuil prêt-bourse, plafond de prêt) n'est
+pas formalisée ici : elle exige le barème annuel de l'aide financière aux études, qui n'est pas
+un texte réglementaire consolidé au même titre que les quatre autres régimes. La dépendance est
+documentée plutôt que simulée, afin de ne pas inventer un barème.
+
+### Portée des scopes
+
+- `SocialAssistance` : prestation mensuelle d'aide sociale ou allocation de solidarité, avec
+  exclusion des revenus de travail (`R. 1, a. 114`), plafond d'avoirs à la demande
+  (`R. 1, aa. 52, 53`) et exclusion d'avoirs au calcul (`R. 1, a. 131`).
+- `LabourStandards` : lecture consolidée de `N-1.1`, bornes hautes exclues.
+- `TerminationNoticeLiteral` : lecture littérale de `N-1.1, a. 82, al. 2`, qui conserve les
+  bornes inclusives du texte et rend le chevauchement observable par le moteur Catala.
+- `IncomeReplacementIndemnity` : 90 % du revenu net, revenu brut écrêté au montant maximum
+  annuel assurable (`103 000 $` en 2026, `A-3.001, r. 15 (2026), a. 2`; `91 000 $` en 2023).

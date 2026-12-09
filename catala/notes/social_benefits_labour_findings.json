@@ -1,0 +1,642 @@
+{
+  "scope": 8,
+  "title": "Prestations d'assistance, normes du travail et revenus de remplacement (A-13.1.1, N-1.1, A-13.3, A-3.001, A-25) formalisés en Catala 1.3.2",
+  "generated": "2026-12-08T22:51:56Z",
+  "toolchain": {
+    "catala": "1.3.2",
+    "driver": "tools/clerk",
+    "module": "catala/src/social_benefits_labour.catala_en",
+    "tests": "catala/tests/test_social_benefits_labour.catala_en",
+    "typecheck_command": "cd catala && ../tools/catala typecheck -I src src/social_benefits_labour.catala_en",
+    "typecheck_result": "successful",
+    "test_command": "cd catala && ../tools/clerk test --build-dir=_build_social tests/test_social_benefits_labour.catala_en",
+    "test_result": "22 / 22 test scopes passed, 0 failed (100 %); 0 errors"
+  },
+  "scopes": {
+    "SocialAssistance": "A-13.1.1 aa. 48, 55, 70 + A-13.1.1, r. 1 aa. 52, 53, 56, 114, 131, 156",
+    "LabourStandards": "N-1.1 aa. 52, 55, 67-69, 74, 82, 84.0.4 (lecture consolidée, bornes hautes exclues)",
+    "TerminationNoticeLiteral": "N-1.1 a. 82, al. 2 verbatim, bornes inclusives, sans exception",
+    "IncomeReplacementIndemnity": "A-3.001 aa. 45, 63 + A-25 aa. 51, 52 + A-3.001, r. 15 (tables annuelles)"
+  },
+  "verified_boundary_faults": [
+    {
+      "id": "BF-1",
+      "fault_kind": "ConflictError",
+      "statute": "N-1.1",
+      "citation": "Loi sur les normes du travail, a. 82, al. 2",
+      "verbatim": "Cet avis est d'une semaine si la personne salariée justifie de moins d'un an de service continu, de deux semaines si elle justifie d'un an à cinq ans de service continu, de quatre semaines si elle justifie de cinq à dix ans de service continu et de huit semaines si elle justifie de dix ans ou plus de service continu.",
+      "literal_scope": "TerminationNoticeLiteral",
+      "fixed_scope": "LabourStandards",
+      "boundary_inputs": [
+        {
+          "service_months": 60,
+          "overlapping_tiers": [
+            "12 <= m <= 60 -> 2 semaines",
+            "60 <= m <= 120 -> 4 semaines"
+          ],
+          "outcome": "ConflictError ; notice_weeks vaut 2 ou 4, aucune règle ne tranche"
+        },
+        {
+          "service_months": 120,
+          "overlapping_tiers": [
+            "60 <= m <= 120 -> 4 semaines",
+            "m >= 120 -> 8 semaines"
+          ],
+          "outcome": "ConflictError ; notice_weeks vaut 4 ou 8, aucune règle ne tranche"
+        }
+      ],
+      "catala_error": "During evaluation: conflict between multiple valid consequences for assigning the same variable. À m = 60 les lignes en conflit sont src/social_benefits_labour.catala_en:298.24-25 (consequence equals 2) et :303.24-25 (consequence equals 4) ; à m = 120 ce sont :303.24-25 et :308.24-25 (consequence equals 8).",
+      "reproduce": [
+        "cd catala && ../tools/catala interpret -I src -s TerminationNoticeLiteral src/social_benefits_labour.catala_en --input='{\"service_months\": 60}'",
+        "cd catala && ../tools/catala interpret -I src -s TerminationNoticeLiteral src/social_benefits_labour.catala_en --input='{\"service_months\": 120}'",
+        "cd catala && ../tools/catala exceptions -I src -s TerminationNoticeLiteral -v notice_weeks src/social_benefits_labour.catala_en"
+      ],
+      "verified_clean_controls": {
+        "6": 1,
+        "24": 2,
+        "59": 2,
+        "61": 4,
+        "119": 4,
+        "121": 8
+      },
+      "error_variable": "notice_weeks",
+      "cause": "Deux paliers adjacents partagent leur borne. « d'un an à cinq ans » et « de cinq à dix ans » contiennent tous deux cinq ans ; « de cinq à dix ans » et « de dix ans ou plus » contiennent tous deux dix ans. Une personne salariée qui justifie d'exactement 60 ou d'exactement 120 mois de service continu satisfait deux paliers à la fois : la loi produit deux droits différents à partir des mêmes faits.",
+      "least_fix": "Fermer la borne haute du palier inférieur : 12 <= m < 60 -> 2 semaines ; 60 <= m < 120 -> 4 semaines ; m >= 120 -> 8 semaines. C'est la lecture qu'applique LabourStandards et la seule sous laquelle le texte est une fonction.",
+      "legislative_fix": "Écrire les bornes exclusives dans la loi elle-même (par exemple « de cinq ans à moins de dix ans »), comme le fait le Code canadien du travail, pour que le droit cesse de dépendre d'une convention d'interprétation.",
+      "replicas_in_corpus": {
+        "total_chapters": 14,
+        "total_articles": 15,
+        "in_force_chapters": 10,
+        "in_force_articles": 11,
+        "repealed_articles": 4,
+        "articles": [
+          {
+            "chapter": "D-2,R.1",
+            "article": "3.08",
+            "status": "inForce",
+            "title": "Décret sur les agents de sécurité"
+          },
+          {
+            "chapter": "D-2,R.10",
+            "article": "12.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.11",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions de Québec et de Lévis"
+          },
+          {
+            "chapter": "D-2,R.13",
+            "article": "22.01",
+            "status": "repealed",
+            "title": "Décret sur l’industrie des matériaux de construction"
+          },
+          {
+            "chapter": "D-2,R.14",
+            "article": "10.03",
+            "status": "repealed",
+            "title": "Décret sur l’industrie de la menuiserie métallique de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.15",
+            "article": "13.01",
+            "status": "inForce",
+            "title": "Décret sur le personnel d’entretien d’édifices publics de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.16",
+            "article": "11.01",
+            "status": "inForce",
+            "title": "Décret sur le personnel d’entretien d’édifices publics de la région de Québec"
+          },
+          {
+            "chapter": "D-2,R.2",
+            "article": "11.02",
+            "status": "repealed",
+            "title": "Décret sur l’industrie du camionnage de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "11.08",
+            "status": "inForce",
+            "title": "Décret sur l’industrie du camionnage de la région de Québec"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "24.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie du camionnage de la région de Québec"
+          },
+          {
+            "chapter": "D-2,R.4",
+            "article": "5.04",
+            "status": "repealed",
+            "title": "Décret sur les coiffeurs de la région de l’Outaouais"
+          },
+          {
+            "chapter": "D-2,R.6",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions d’Arthabaska, Granby, Sherbrooke et Thetford Mines"
+          },
+          {
+            "chapter": "D-2,R.7",
+            "article": "11.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles de Chapais, de Chibougamau, du Lac Saint-Jean et du Saguenay"
+          },
+          {
+            "chapter": "D-2,R.8",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions de Drummond et de la Mauricie"
+          },
+          {
+            "chapter": "D-2,R.9",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions Lanaudière-Laurentides"
+          }
+        ]
+      }
+    }
+  ],
+  "statute_anomalies": [
+    {
+      "id": "AN-1",
+      "kind": "mur de récupération de 100 % (A-13.1.1, a. 55, al. 1, par. 2° a + A-13.1.1, r. 1, a. 114)",
+      "detail": "Les revenus de travail mensuels sont déduits dollar pour dollar au-delà de l'exclusion forfaitaire de 200 $ (adulte seul) ou de 300 $ (famille de 2 adultes). Le texte ne prévoit aucune décroissance progressive.",
+      "quantified": "Adulte seul, prestation de base de 800 $ : le revenu total du ménage est de 800 $ à zéro gain, de 1 000 $ à 200 $ de gains, et toujours exactement 1 000 $ à 1 000 $ de gains. Sur la bande de 800 $ de gains entre 200 $ et 1 000 $, le taux marginal effectif sur le revenu total est de 100 % : un mois complet de travail supplémentaire ne rapporte rien. Annualisée, la prestation de 9 600 $ disparaît entièrement à 1 000 $ de gains mensuels.",
+      "tests": [
+        "TestExclusionIntegralementPreservee",
+        "TestMurDeRecuperationCentPourCent",
+        "TestRecuperationAuDelaDuMur"
+      ]
+    },
+    {
+      "id": "AN-2",
+      "kind": "falaise d'avoirs liquides (A-13.1.1, r. 1, aa. 52, 53)",
+      "detail": "L'admissibilité dépend d'un plafond dur mesuré à la date de la demande : 885 $ pour un adulte seul, 1 319 $ pour une famille de 2 adultes. Un dollar au-dessus du plafond rend la personne inadmissible pour tout le mois, sans prestation partielle ni décroissance.",
+      "quantified": "885 $ d'épargne -> 800 $/mois de prestation (9 600 $/an). 886 $ d'épargne -> 0 $. Un dollar d'épargne en plus coûte 100 % de la prestation ; pour un couple, 1 320 $ au lieu de 1 319 $ coûte 1 238 $/mois (14 856 $/an).",
+      "tests": [
+        "TestFalaiseAvoirsLiquidesAdulteSeul",
+        "TestFalaiseAvoirsLiquidesUnDollarDeTrop",
+        "TestFalaiseAvoirsLiquidesFamille",
+        "TestFalaiseAvoirsLiquidesFamilleLimite"
+      ]
+    },
+    {
+      "id": "AN-3",
+      "kind": "normes d'avoirs contradictoires dans un même règlement (r. 1, a. 52 contre a. 131)",
+      "detail": "L'article 52 interdit de détenir plus de 885 $ / 1 319 $ à la demande, alors que l'article 131 n'exclut que 1 500 $ / 2 500 $ du calcul mensuel et que l'article 55 de la Loi soustrait quand même les avoirs au-delà de cette exclusion. Le règlement autorise et pénalise simultanément la même épargne.",
+      "quantified": "Adulte seul au programme de solidarité : l'article 53 permet 2 500 $ d'avoirs liquides, l'article 131 n'en exclut que 1 500 $, donc l'article 55, al. 1, par. 2° d déduit 1 000 $. La prestation tombe de 1 215 $ à 215 $, soit 12 000 $ par année perdus pour détenir exactement la somme que le règlement déclare permissible. L'article 60 de la Loi (biens permis pour recouvrer l'autonomie économique) est la seule soupape et il est entièrement renvoyé au règlement, sans montant.",
+      "tests": [
+        "TestPiegeEpargneSolidarite",
+        "TestSolidariteAdulteSeul"
+      ]
+    },
+    {
+      "id": "AN-4",
+      "kind": "marche de trois ans pour les vacances (N-1.1, aa. 69, 74)",
+      "detail": "L'indemnité de congé annuel passe de 4 % à 6 % à exactement trois ans de service continu. Le taux s'applique à toute l'année de référence, donc un seul mois de service qui franchit le seuil reprice l'année complète.",
+      "quantified": "35 mois de service sur 50 000 $ de salaire brut -> 2 000 $. 36 mois -> 3 000 $. Un mois de service supplémentaire vaut 1 000 $, soit une hausse de 50 % de l'indemnité de vacances.",
+      "tests": [
+        "TestIndemniteVacancesQuatrePourCent",
+        "TestIndemniteVacancesSixPourCent"
+      ]
+    },
+    {
+      "id": "AN-5",
+      "kind": "fonction en escalier du licenciement collectif empilée sur l'avis individuel (N-1.1, aa. 84.0.4, 82)",
+      "detail": "L'avis au ministre est une fonction à trois paliers sans proratisation (8 / 12 / 16 semaines à 10 / 100 / 300 personnes), et l'article 84.0.4, al. 2 précise que le fait de donner cet avis ne dispense pas de l'avis individuel de l'article 82.",
+      "quantified": "9 licenciements -> 0 semaine ; 10 licenciements -> 8 semaines (un seul salarié franchit le seuil et ajoute huit semaines pour tous). 299 -> 12 semaines ; 300 -> 16 semaines. Pour 300 licenciements où les salariés ont dix ans de service, les 16 semaines collectives s'empilent sur les 8 semaines individuelles, soit 24 semaines d'avis.",
+      "tests": [
+        "TestLicenciementCollectif",
+        "TestAvisCessationConventionConsolidee"
+      ]
+    },
+    {
+      "id": "AN-6",
+      "kind": "base de la majoration d'heures supplémentaires exclue par le texte lui-même (N-1.1, a. 55, al. 1)",
+      "detail": "La majoration de 50 % se calcule sur le « salaire horaire habituel » expressément « à l'exclusion des primes établies sur une base horaire ». Toute prime horaire sort donc de la base, ce qui permet de diluer la majoration en requalifiant une partie de la paie en prime horaire.",
+      "quantified": "À 20 $/h et 45 h, la paie hebdomadaire est de 900 $ et la majoration de 50 $, soit 5,6 % de la semaine. Déplacer 5 $/h en prime horaire laisse 15 $/h de base et réduit la majoration à 37,50 $ pour des heures et une paie totale identiques.",
+      "tests": [
+        "TestHeuresSupplementaires",
+        "TestSemaineNormaleQuaranteHeures"
+      ]
+    },
+    {
+      "id": "AN-7",
+      "kind": "taux de remplacement régressif au plafond assurable (A-3.001, a. 45 + A-25, a. 52)",
+      "detail": "L'indemnité vaut 90 % du revenu net, mais le revenu brut est écrêté au montant maximum annuel assurable (103 000 $ en 2026, 91 000 $ en 2023). Comme les 90 % s'appliquent après écrêtement, le taux effectif sur le revenu brut chute fortement avec le revenu, ce que le texte n'énonce jamais.",
+      "quantified": "Brut 80 000 $ avec 20 000 $ de déductions pondérées -> 54 000 $ d'indemnité, soit 67,5 % du brut. Brut 150 000 $ avec 40 000 $ de déductions -> 56 700 $, soit 37,8 % du brut. Doubler le revenu brut augmente l'indemnité de 5 %.",
+      "tests": [
+        "TestIndemniteSousLePlafond",
+        "TestIndemniteAuPlafondAssurable",
+        "TestIndemnitePlafondAnterieur"
+      ]
+    },
+    {
+      "id": "AN-8",
+      "kind": "réédition annuelle par règlement d'une table que la Loi ordonne déjà à la Commission de calculer (A-3.001, a. 63, al. 2 à 4)",
+      "detail": "L'article 63 exige de la Commission une table annuelle publiée à la Gazette officielle, par tranches de 100 $ de revenu brut, avec une règle de départage (al. 4 : un revenu brut entre deux tranches utilise la tranche supérieure). Chaque année est néanmoins édictée comme un règlement autonome reproduisant une prose identique.",
+      "quantified": "16 règlements de table pour 2011-2026 dans le corpus local (A-3.001, r. 15 (année)), plus 16 règlements annuels parallèles sur les pourcentages (A-3.001, r. 11 (année)). Chaque instrument r. 15 comporte 5 articles dont le contenu opératoire est une unique table en annexe. Le maximum assurable est indexé sans formule dans le texte : la valeur de 2026 (103 000 $) n'apparaît que dans le règlement de 2026.",
+      "tests": []
+    }
+  ],
+  "shedding_and_simplification_candidates": [
+    {
+      "target": "Règlements de décrets D-2 reproduisant mot pour mot N-1.1 a. 82, al. 2",
+      "candidate": "Les décrets rééditent les quatre paliers d'avis mot pour mot alors que la Loi sur les normes du travail s'applique de plein droit et fixe un plancher (a. 82, al. 4 : l'article ne prive d'aucun droit conféré par une autre loi). Abroger les répliques et renvoyer à l'article 82.",
+      "verified_scope": {
+        "total_chapters": 14,
+        "total_articles": 15,
+        "in_force_articles": 11,
+        "articles": [
+          {
+            "chapter": "D-2,R.1",
+            "article": "3.08",
+            "status": "inForce",
+            "title": "Décret sur les agents de sécurité"
+          },
+          {
+            "chapter": "D-2,R.10",
+            "article": "12.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.11",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions de Québec et de Lévis"
+          },
+          {
+            "chapter": "D-2,R.13",
+            "article": "22.01",
+            "status": "repealed",
+            "title": "Décret sur l’industrie des matériaux de construction"
+          },
+          {
+            "chapter": "D-2,R.14",
+            "article": "10.03",
+            "status": "repealed",
+            "title": "Décret sur l’industrie de la menuiserie métallique de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.15",
+            "article": "13.01",
+            "status": "inForce",
+            "title": "Décret sur le personnel d’entretien d’édifices publics de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.16",
+            "article": "11.01",
+            "status": "inForce",
+            "title": "Décret sur le personnel d’entretien d’édifices publics de la région de Québec"
+          },
+          {
+            "chapter": "D-2,R.2",
+            "article": "11.02",
+            "status": "repealed",
+            "title": "Décret sur l’industrie du camionnage de la région de Montréal"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "11.08",
+            "status": "inForce",
+            "title": "Décret sur l’industrie du camionnage de la région de Québec"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "24.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie du camionnage de la région de Québec"
+          },
+          {
+            "chapter": "D-2,R.4",
+            "article": "5.04",
+            "status": "repealed",
+            "title": "Décret sur les coiffeurs de la région de l’Outaouais"
+          },
+          {
+            "chapter": "D-2,R.6",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions d’Arthabaska, Granby, Sherbrooke et Thetford Mines"
+          },
+          {
+            "chapter": "D-2,R.7",
+            "article": "11.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles de Chapais, de Chibougamau, du Lac Saint-Jean et du Saguenay"
+          },
+          {
+            "chapter": "D-2,R.8",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions de Drummond et de la Mauricie"
+          },
+          {
+            "chapter": "D-2,R.9",
+            "article": "10.01",
+            "status": "inForce",
+            "title": "Décret sur l’industrie des services automobiles des régions Lanaudière-Laurentides"
+          }
+        ]
+      },
+      "risk": "Faible sur l'arithmétique (les paliers sont identiques), mais supprimer les répliques supprime aussi autant d'occurrences du conflit de l'article 82. Un décret qui améliorerait délibérément l'avis devrait être conservé ; aucun ne le fait ici, mais les 15 articles doivent être vérifiés secteur par secteur."
+    },
+    {
+      "target": "Règlements de décrets D-2 reproduisant la majoration de 50 % de N-1.1 a. 55",
+      "candidate": "Même motif de duplication : la majoration de 50 %, son exclusion des primes horaires et la substitution par un congé payé sont copiées mot pour mot. Un seul renvoi à l'article 55 supprime les copies.",
+      "verified_scope": {
+        "total_chapters": 14,
+        "total_articles": 21,
+        "in_force_articles": 18,
+        "articles": [
+          {
+            "chapter": "D-2,R.10",
+            "article": "4.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.11",
+            "article": "4.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.12",
+            "article": "4.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.13",
+            "article": "18.01",
+            "status": "repealed"
+          },
+          {
+            "chapter": "D-2,R.15",
+            "article": "3.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.15",
+            "article": "3.08",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.15",
+            "article": "7.07",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.16.1",
+            "article": "12",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.2",
+            "article": "4.02",
+            "status": "repealed"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "5.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "5.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "7.04",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "16.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.3",
+            "article": "18.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.4",
+            "article": "8.10",
+            "status": "repealed"
+          },
+          {
+            "chapter": "D-2,R.5",
+            "article": "4.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.6",
+            "article": "4.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.7",
+            "article": "4.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.8",
+            "article": "4.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.9",
+            "article": "4.01",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.9",
+            "article": "4.01.1",
+            "status": "inForce"
+          }
+        ]
+      },
+      "risk": "Faible. Là où un décret ajoute un multiplicateur de dimanche ou de jour férié par-dessus les 50 %, seule cette majoration additionnelle doit survivre, sous forme de réserve."
+    },
+    {
+      "target": "Règlements de décrets D-2 reproduisant l'indemnité de vacances de 4 % / 6 % de N-1.1 a. 74",
+      "candidate": "Le taux et son seuil de trois ans sont redits dans chaque décret ; un renvoi unique à l'article 74 suffit.",
+      "verified_scope": {
+        "total_chapters": 9,
+        "total_articles": 24,
+        "in_force_articles": 23,
+        "articles": [
+          {
+            "chapter": "D-2,R.10",
+            "article": "7.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.10",
+            "article": "7.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.10",
+            "article": "7.04",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.11",
+            "article": "7.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.11",
+            "article": "7.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.11",
+            "article": "7.04",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.16.1",
+            "article": "20",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.16",
+            "article": "7.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.16",
+            "article": "7.02.1",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.16",
+            "article": "7.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.16",
+            "article": "7.03.1",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.4",
+            "article": "4.04",
+            "status": "repealed"
+          },
+          {
+            "chapter": "D-2,R.6",
+            "article": "7.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.6",
+            "article": "7.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.6",
+            "article": "7.04",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.7",
+            "article": "7.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.7",
+            "article": "7.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.7",
+            "article": "7.04",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.8",
+            "article": "7.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.8",
+            "article": "7.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.8",
+            "article": "7.04",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.9",
+            "article": "7.02",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.9",
+            "article": "7.03",
+            "status": "inForce"
+          },
+          {
+            "chapter": "D-2,R.9",
+            "article": "7.04",
+            "status": "inForce"
+          }
+        ]
+      },
+      "risk": "Faible, mais les copies portent aussi les règles de continuité des vacances propres au secteur, qui varient réellement. Seuls le taux et le seuil devraient être consolidés."
+    },
+    {
+      "target": "16 règlements annuels A-3.001, r. 15 et 16 règlements annuels A-3.001, r. 11 (2011-2026)",
+      "candidate": "Consolider en trois instruments : un règlement de méthode (situations familiales, tranches de 100 $, départage de l'al. 4), une annexe portant la table par année, et un instrument pour les pourcentages d'employeur. La Loi délègue déjà la table à la Commission, donc la réédition annuelle n'ajoute aucun contenu normatif.",
+      "risk": "Moyen : la réédition annuelle fait passer les chiffres devant l'Assemblée nationale et préserve une trace auditable par année d'indemnisation. Une consolidation doit conserver chaque année identifiée séparément et immuable."
+    },
+    {
+      "target": "A-13.1.1, r. 1, aa. 52, 53 et 131 (trois normes d'avoirs liquides)",
+      "candidate": "Remplacer les trois tables par une règle unique : un plafond d'entrée, une exclusion de calcul, et l'énoncé explicite du caractère mensuel ou unique de l'essai. Tel qu'écrit, le règlement permet une épargne qu'il taxe ensuite à 100 %.",
+      "risk": "Moyen : le plafond transitoire de 2 500 $ de l'article 53 sert une politique délibérée (maintenir la personne pendant qu'elle quitte un programme). Consolider les montants sans préserver cette transition changerait des résultats."
+    },
+    {
+      "target": "A-13.1.1, r. 1, a. 114 (exclusion forfaitaire de 200 $ / 300 $) contre a. 154.1 (supplément de 25 %)",
+      "candidate": "Deux mécanismes d'incitation au travail coexistent : une exclusion forfaitaire suivie d'un mur à 100 %, et un supplément de 25 % sur les gains au-delà de la même exclusion. Exprimer l'incitation comme une seule formule à décroissance, de sorte que le taux marginal soit continu et visible.",
+      "risk": "Élevé sur les résultats : fusionner les deux modifie la prestation de chaque bénéficiaire qui travaille. C'est une décision de politique, pas une correction rédactionnelle. Signalé comme candidat de conception seulement ; l'article 154.1 n'est pas formalisé dans ce module."
+    }
+  ],
+  "discrepancies_with_the_analysis_brief": [
+    "Le brief donne 1 500 $ comme plafond d'avoirs du couple ; le texte de A-13.1.1, r. 1, a. 52 le fixe à 1 319 $ pour 2 adultes. 1 500 $ est l'exclusion de calcul de l'article 131 pour un adulte seul. Les deux montants sont exportés (liquid_asset_limit contre liquid_asset_exclusion) pour que la distinction ne se perde pas.",
+    "Le brief compte 11 décrets D-2 copiant le bogue de l'article 82 ; le corpus local contient 14 chapitres de décret (15 articles) portant le texte identique, dont 11 articles dans 10 chapitres encore en vigueur et 4 articles abrogés. La liste vérifiée est dans verified_boundary_faults[0].replicas_in_corpus.",
+    "Le brief compte 26 règlements annuels de table CNESST ; le corpus local contient 16 règlements de table (A-3.001, r. 15, 2011-2026) plus 16 règlements annuels parallèles sur les pourcentages (A-3.001, r. 11, 2011-2026).",
+    "Le plafond de 2 500 $ de solidarité vient de A-13.1.1, r. 1, a. 53 (règle d'admission transitoire), pas de l'article 52 ; le module l'applique par une exception étiquetée assets_at_application et l'hypothèse est énoncée en prose."
+  ],
+  "coverage": {
+    "test_scopes": 22,
+    "tested_scopes": [
+      "SocialAssistance",
+      "LabourStandards",
+      "TerminationNoticeLiteral",
+      "IncomeReplacementIndemnity"
+    ],
+    "not_covered": [
+      "Arithmétique de A-13.3 (barème de contribution de l'étudiant, des parents et du conjoint, seuil prêt-bourse) : documentée à la section 5 du module, volontairement non formalisée parce que le barème annuel de l'aide financière aux études n'est pas un texte réglementaire consolidé dans le corpus.",
+      "A-13.1.1, r. 1, a. 154.1 (supplément de 25 % sur les revenus de travail) au-delà de la citation : il ne vise que le cas du deuxième alinéa de l'article 55 et exige les conditions propres au supplément.",
+      "A-13.1.1, r. 1, a. 67.3 (ajustement de 20 $ pour l'adulte seul) : six conditions concurrentes, aucune modélisée comme intrant.",
+      "A-13.1.1, r. 1, aa. 48 à 51 (services dentaires et pharmaceutiques après la fin de la prestation) et a. 116 (imputation du travail autonome saisonnier, base de 887 $ plus 329 $ par enfant additionnel).",
+      "A-13.1.1, a. 55, al. 1, par. 2° b, c, e, f : prestations différées d'assurance-emploi et du RQAP, imputation en cas de conflit de travail, pourcentage de la valeur des biens et contribution parentale alimentée par A-13.3.",
+      "N-1.1, a. 67 (moins d'un an de service, un jour ouvrable par mois de service) et a. 55, al. 2 et 3 (congé payé au lieu du paiement).",
+      "A-3.001, a. 63, al. 2 et 3 (la table publiée elle-même) : le module prend les déductions pondérées comme intrant et lit le plafond assurable dans Qc_parameters."
+    ]
+  }
+}

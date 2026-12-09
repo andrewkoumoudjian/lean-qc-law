@@ -1,0 +1,653 @@
+> Using I3_personal_tax
+
+> Using Qc_parameters
+
+# Tests — Impôt sur le revenu des particuliers (Loi sur les impôts, RLRQ, c. I-3)
+
+Tous les tests utilisent les paramètres officiels de l'année d'imposition 2026
+(`Qc_parameters.GetTaxParams`) : seuils 54 345 $, 108 680 $, 132 245 $; taux 14 %,
+19 %, 24 %, 25,75 %; montant personnel de base 18 952 $; taux des déductions 14 %.
+
+## Article 750 — assiette nulle et montant personnel de base
+
+```catala
+#[test]
+declaration scope TestZeroIncome:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestZeroIncome:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $0
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $0)
+  assertion (res.non_refundable_credits = $2,653.28)
+  assertion (res.basic_income_tax = $0)
+  assertion (res.net_personal_tax = $0)
+  assertion (res.marginal_rate = 14%)
+
+#[test]
+declaration scope TestBelowBasicPersonalAmount:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestBelowBasicPersonalAmount:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $15,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $2,100)
+  assertion (res.net_personal_tax = $0)
+  assertion (res.alt_min_tax = $0)
+
+#[test]
+declaration scope TestIncomeEqualToBasicPersonalAmount:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestIncomeEqualToBasicPersonalAmount:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $18,952
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $2,653.28)
+  assertion (res.non_refundable_credits = $2,653.28)
+  assertion (res.net_personal_tax = $0)
+```
+
+## Article 750 — les quatre tranches et leurs bornes exactes
+
+```catala
+#[test]
+declaration scope TestBracketOne:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestBracketOne:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $40,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $5,600)
+  assertion (res.basic_income_tax = $2,946.72)
+  assertion (res.marginal_rate = 14%)
+
+#[test]
+declaration scope TestBracketOneBoundary:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestBracketOneBoundary:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $54,345
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $7,608.30)
+  assertion (res.basic_income_tax = $4,955.02)
+  assertion (res.marginal_rate = 19%)
+
+#[test]
+declaration scope TestBracketTwo:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestBracketTwo:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $80,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $12,482.75)
+  assertion (res.basic_income_tax = $9,829.47)
+  assertion (res.marginal_rate = 19%)
+
+#[test]
+declaration scope TestBracketTwoBoundary:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestBracketTwoBoundary:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $108,680
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $17,931.95)
+  assertion (res.basic_income_tax = $15,278.67)
+  assertion (res.marginal_rate = 24%)
+
+#[test]
+declaration scope TestBracketThreeBoundary:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestBracketThreeBoundary:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $132,245
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $23,587.55)
+  assertion (res.basic_income_tax = $20,934.27)
+  assertion (res.marginal_rate = 25.75%)
+
+#[test]
+declaration scope TestTopBracket:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestTopBracket:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $200,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.gross_tax = $41,034.46)
+  assertion (res.basic_income_tax = $38,381.18)
+  assertion (res.marginal_rate = 25.75%)
+```
+
+## Article 752.0.7.4 — personne vivant seule, revenu de pension, 65 ans ou plus
+
+```catala
+#[test]
+declaration scope TestSeniorNoClawback:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestSeniorNoClawback:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $30,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 70
+      -- eligible_pension_income: $10,000
+      -- lives_alone: true
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # 14 % x (1 707 $ + 3 132 $ + 2 782 $) ; revenu familial nul
+  assertion (res.non_refundable_credits = $3,720.22)
+  assertion (res.basic_income_tax = $479.78)
+  assertion (res.net_personal_tax = $479.78)
+
+#[test]
+declaration scope TestSeniorClawback:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestSeniorClawback:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 70
+      -- eligible_pension_income: $10,000
+      -- lives_alone: true
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # revenu familial = 60 000 $ - 33 755 $ = 26 245 $ ; réduction de 18,75 %
+  # 7 621 $ - 4 920,94 $ = 2 700,06 $ ; 14 % = 378,01 $
+  assertion (res.non_refundable_credits = $3,031.29)
+  assertion (res.basic_income_tax = $5,651.46)
+
+#[test]
+declaration scope TestSeniorClawbackWipesOutCredit:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestSeniorClawbackWipesOutCredit:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $75,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 66
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # 1 707 $ + 3 132 $ = 4 839 $ ; 18,75 % x (75 000 $ - 33 755 $) = 7 733,44 $ > 4 839 $
+  assertion (res.non_refundable_credits = $2,653.28)
+  assertion (res.basic_income_tax = $8,879.47)
+```
+
+## Article 767 — crédit pour dividendes déterminés et ordinaires
+
+```catala
+#[test]
+declaration scope TestEligibleAndOrdinaryDividends:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestEligibleAndOrdinaryDividends:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $80,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $10,000
+      -- ordinary_dividends_actual: $5,000
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # 11,7 % x (10 000 $ x 138 %) = 1 614,60 $ ; 3,42 % x (5 000 $ x 115 %) = 196,65 $
+  assertion (res.dividend_tax_credit = $1,811.25)
+  assertion (res.basic_income_tax = $8,018.22)
+
+#[test]
+declaration scope TestNonEligibleDividendOnly:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestNonEligibleDividendOnly:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $10,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $10,000
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # 3,42 % x (10 000 $ x 115 %) = 393,30 $
+  assertion (res.dividend_tax_credit = $393.30)
+  assertion (res.basic_income_tax = $0)
+```
+
+## Article 752.0.10.6 — dons de bienfaisance
+
+```catala
+#[test]
+declaration scope TestCharitableLowTier:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestCharitableLowTier:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $1,000
+      -- medical_expenses: $0
+    }
+  # 20 % x 200 $ + 24 % x 800 $ = 40 $ + 192 $
+  assertion (res.non_refundable_credits = $2,885.28)
+  assertion (res.basic_income_tax = $5,797.47)
+
+#[test]
+declaration scope TestCharitableTopBand:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestCharitableTopBand:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $150,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $2,000
+      -- medical_expenses: $0
+    }
+  # 20 % x 200 $ + 25,75 % x 1 800 $ = 40 $ + 463,50 $
+  assertion (res.non_refundable_credits = $3,156.78)
+  assertion (res.basic_income_tax = $25,002.68)
+```
+
+## Article 752.0.11 — frais médicaux
+
+```catala
+#[test]
+declaration scope TestMedicalExpenses:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestMedicalExpenses:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $50,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $3,000
+    }
+  # seuil = 3 % x 50 000 $ = 1 500 $ ; 20 % x 1 500 $ = 300 $
+  assertion (res.non_refundable_credits = $2,953.28)
+  assertion (res.basic_income_tax = $4,046.72)
+```
+
+## Article 776.41.5 — transfert du conjoint admissible
+
+```catala
+#[test]
+declaration scope TestSpousalTransfer:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestSpousalTransfer:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $100,000
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- spouse_income: $5,000
+      -- age: 45
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # 14 % x (18 952 $ - 5 000 $) = 1 953,28 $
+  assertion (res.non_refundable_credits = $4,606.56)
+  assertion (res.basic_income_tax = $11,676.19)
+
+#[test]
+declaration scope TestSpouseIncomeAboveBasicAmount:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestSpouseIncomeAboveBasicAmount:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $100,000
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- spouse_income: $25,000
+      -- age: 45
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.non_refundable_credits = $2,653.28)
+  assertion (res.basic_income_tax = $13,629.47)
+
+#[test]
+declaration scope TestCoupleFamilyIncomeMedicalThreshold:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestCoupleFamilyIncomeMedicalThreshold:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $40,000
+      -- filing_status: Qc_parameters.FilingStatus.Couple
+      -- spouse_income: $60,000
+      -- age: 45
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $3,000
+    }
+  # seuil = 3 % x 100 000 $ = 3 000 $ : aucun frais admissible
+  assertion (res.non_refundable_credits = $2,653.28)
+```
+
+## Articles 776.42 et 776.46 — impôt minimum de remplacement
+
+```catala
+#[test]
+declaration scope TestAmtTriggeredByCapitalGains:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestAmtTriggeredByCapitalGains:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $800,000
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # revenu imposable modifié = 60 000 $ + 50 % x 800 000 $ = 460 000 $
+  # 19 % x (460 000 $ - 175 000 $) - 50 % x 2 653,28 $ = 52 823,36 $
+  assertion (res.basic_income_tax = $6,029.47)
+  assertion (res.alt_min_tax = $52,823.36)
+  assertion (res.net_personal_tax = $52,823.36)
+
+#[test]
+declaration scope TestAmtNotApplicable:
+  output res content I3_personal_tax.PersonalIncomeTax
+
+scope TestAmtNotApplicable:
+  definition res equals
+    output of I3_personal_tax.PersonalIncomeTax with {
+      -- tax_year: 2026
+      -- taxable_income: $200,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # 19 % x 25 000 $ - 1 326,64 $ = 3 423,36 $ < 38 381,18 $
+  assertion (res.alt_min_tax = $3,423.36)
+  assertion (res.net_personal_tax = $38,381.18)
+```
+
+## Scope de réforme — `PersonalTaxReformed`
+
+```catala
+#[test]
+declaration scope TestReformSeniorConsolidation:
+  output res content I3_personal_tax.PersonalTaxReformed
+
+scope TestReformSeniorConsolidation:
+  definition res equals
+    output of I3_personal_tax.PersonalTaxReformed with {
+      -- tax_year: 2026
+      -- taxable_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 70
+      -- eligible_pension_income: $10,000
+      -- lives_alone: true
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  # montant personnel de base élargi = 18 952 $ + 7 621 $ = 26 573 $
+  assertion (res.reformed_basic_personal_amount = $26,573)
+  assertion (res.baseline_tax = $5,651.46)
+  assertion (res.reformed_tax = $4,962.53)
+  assertion (res.tax_delta = $688.93)
+
+#[test]
+declaration scope TestReformLeavesYoungFilerUnchanged:
+  output res content I3_personal_tax.PersonalTaxReformed
+
+scope TestReformLeavesYoungFilerUnchanged:
+  definition res equals
+    output of I3_personal_tax.PersonalTaxReformed with {
+      -- tax_year: 2026
+      -- taxable_income: $40,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+    }
+  assertion (res.reformed_basic_personal_amount = $18,952)
+  assertion (res.baseline_tax = $2,946.72)
+  assertion (res.reformed_tax = $2,946.72)
+  assertion (res.tax_delta = $0)
+
+#[test]
+declaration scope TestReformCharitableFirstTier:
+  output res content I3_personal_tax.PersonalTaxReformed
+
+scope TestReformCharitableFirstTier:
+  definition res equals
+    output of I3_personal_tax.PersonalTaxReformed with {
+      -- tax_year: 2026
+      -- taxable_income: $60,000
+      -- filing_status: Qc_parameters.FilingStatus.Single
+      -- spouse_income: $0
+      -- age: 40
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- eligible_dividends_actual: $0
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- charitable_donations: $1,000
+      -- medical_expenses: $0
+    }
+  # suppression du palier de 20 % : 24 % x 1 000 $ = 240 $ au lieu de 232 $
+  assertion (res.baseline_tax = $5,797.47)
+  assertion (res.reformed_tax = $5,789.47)
+  assertion (res.tax_delta = $8)
+```

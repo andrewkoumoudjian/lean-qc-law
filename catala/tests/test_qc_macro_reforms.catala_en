@@ -1,0 +1,678 @@
+> Using Qc_macro_reforms
+
+> Using Qc_parameters
+
+# Tests — les six réformes macro-fiscales (`Qc_macro_reforms`)
+
+Les tests vérifient chaque portée publique du module `Qc_macro_reforms` contre les ancrages
+des *Comptes publics du Québec, exercice 2025-2026* : revenus consolidés `160 428 M$`,
+impôt des particuliers `48 969 M$`, impôt des sociétés `14 599 M$`, FSS `9 304 M$`, déficit
+`5 502 M$`, dépenses fiscales sociétés `3 287 M$` (dont `2 738 M$` hors cœur de R&D).
+
+Trois familles d'assertions :
+
+1. **Égalités exactes** sur les montants en dollars et sur les écarts de taux que la
+   formalisation garantit exactement (`MTR − ATR = 7,25 %` de R4, `26,5 %` de R2, `9,2 %` /
+   `8,9 %` de R3, `15,0 %`–`27,75 %` de R5).
+2. **Encadrements à un dollar** pour R4 : le logarithme est calculé par une approximation
+   rationnelle de Padé (erreur `< 10⁻⁵` sur `ln`), donc on prouve la valeur au dollar plutôt
+   qu'au cent, ce qui reste `10⁻⁴` fois plus serré que le domaine d'erreur de l'approximation.
+3. **Comparaisons de rendement** : R2, R3 et R5 doivent rapporter au moins autant que le
+   droit positif, à chaque revenu testé.
+
+## R1 — `FlatMeanTaxReform` : taux moyen aplati
+
+Taux unique de `15,5 %` sur l'excédent de `5 000 $`, sans crédit : le taux moyen est nul dans
+la bande de `5 000 $`, puis il monte en s'aplatissant.
+
+```catala
+#[test]
+declaration scope TestFlatMeanZeroIncome:
+  output res content Qc_macro_reforms.FlatMeanTaxReform
+
+scope TestFlatMeanZeroIncome:
+  definition res equals
+    output of Qc_macro_reforms.FlatMeanTaxReform with {
+      -- gross_income: $0
+    }
+  assertion (res.tax_payable = $0)
+  assertion (res.mean_tax_rate = 0%)
+  assertion (res.marginal_tax_rate = 0%)
+
+#[test]
+declaration scope TestFlatMeanBelowDeduction:
+  output res content Qc_macro_reforms.FlatMeanTaxReform
+
+scope TestFlatMeanBelowDeduction:
+  definition res equals
+    output of Qc_macro_reforms.FlatMeanTaxReform with {
+      -- gross_income: $3,000
+    }
+  assertion (res.tax_payable = $0)
+  assertion (res.mean_tax_rate = 0%)
+  assertion (res.marginal_tax_rate = 0%)
+
+#[test]
+declaration scope TestFlatMeanThirtyThousand:
+  output res content Qc_macro_reforms.FlatMeanTaxReform
+
+scope TestFlatMeanThirtyThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMeanTaxReform with {
+      -- gross_income: $30,000
+    }
+  assertion (res.tax_payable = $3,875)
+  assertion (res.mean_tax_rate > 12.91% and res.mean_tax_rate < 12.92%)
+  assertion (res.marginal_tax_rate = 15.5%)
+
+#[test]
+declaration scope TestFlatMeanFortyThousand:
+  output res content Qc_macro_reforms.FlatMeanTaxReform
+
+scope TestFlatMeanFortyThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMeanTaxReform with {
+      -- gross_income: $40,000
+    }
+  assertion (res.tax_payable = $5,425)
+  assertion (res.mean_tax_rate = 13.5625%)
+  assertion (res.marginal_tax_rate = 15.5%)
+
+#[test]
+declaration scope TestFlatMeanHundredThousand:
+  output res content Qc_macro_reforms.FlatMeanTaxReform
+
+scope TestFlatMeanHundredThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMeanTaxReform with {
+      -- gross_income: $100,000
+    }
+  assertion (res.tax_payable = $14,725)
+  assertion (res.mean_tax_rate = 14.725%)
+
+#[test]
+declaration scope TestFlatMeanTwoHundredFiftyThousand:
+  output res content Qc_macro_reforms.FlatMeanTaxReform
+
+scope TestFlatMeanTwoHundredFiftyThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMeanTaxReform with {
+      -- gross_income: $250,000
+    }
+  assertion (res.tax_payable = $37,975)
+  assertion (res.mean_tax_rate = 15.19%)
+  ## Dispersion : 2,27 points de taux moyen entre 30 000 $ et 250 000 $
+  assertion (res.mean_tax_rate < 15.5%)
+```
+
+## R2 — `FlatMarginalNITReform` : `26,5 %` marginal constant et plancher de revenu
+
+Le quasi-dividende démographique ne se récupère jamais : le taux marginal vaut `26,5 %` à
+chaque dollar, y compris à `0 $`, et l'impôt net devient négatif sous le point mort de
+`15 849 $` (personne seule) ou `26 415 $` (couple).
+
+```catala
+#[test]
+declaration scope TestFlatMarginalZero:
+  output res content Qc_macro_reforms.FlatMarginalNITReform
+
+scope TestFlatMarginalZero:
+  definition res equals
+    output of Qc_macro_reforms.FlatMarginalNITReform with {
+      -- gross_income: $0
+      -- is_couple: false
+    }
+  assertion (res.gross_flat_tax = $0)
+  assertion (res.universal_credit_floor = $4,200)
+  assertion (res.net_tax_payable = -$4,200)
+  assertion (res.mean_tax_rate = 0%)
+  assertion (res.marginal_tax_rate = 26.5%)
+
+#[test]
+declaration scope TestFlatMarginalTenThousand:
+  output res content Qc_macro_reforms.FlatMarginalNITReform
+
+scope TestFlatMarginalTenThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMarginalNITReform with {
+      -- gross_income: $10,000
+      -- is_couple: false
+    }
+  assertion (res.gross_flat_tax = $2,650)
+  assertion (res.universal_credit_floor = $4,200)
+  assertion (res.net_tax_payable = -$1,550)
+  assertion (res.mean_tax_rate = -15.5%)
+  assertion (res.marginal_tax_rate = 26.5%)
+
+#[test]
+declaration scope TestFlatMarginalFiftyThousand:
+  output res content Qc_macro_reforms.FlatMarginalNITReform
+
+scope TestFlatMarginalFiftyThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMarginalNITReform with {
+      -- gross_income: $50,000
+      -- is_couple: false
+    }
+  assertion (res.gross_flat_tax = $13,250)
+  assertion (res.net_tax_payable = $9,050)
+  assertion (res.mean_tax_rate = 18.1%)
+  assertion (res.marginal_tax_rate = 26.5%)
+  ## Rendement supérieur au droit positif (4 346,72 $)
+  assertion (res.net_tax_payable > $4,346.72)
+
+#[test]
+declaration scope TestFlatMarginalHundredThousand:
+  output res content Qc_macro_reforms.FlatMarginalNITReform
+
+scope TestFlatMarginalHundredThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMarginalNITReform with {
+      -- gross_income: $100,000
+      -- is_couple: false
+    }
+  assertion (res.gross_flat_tax = $26,500)
+  assertion (res.net_tax_payable = $22,300)
+  assertion (res.mean_tax_rate = 22.3%)
+  assertion (res.marginal_tax_rate = 26.5%)
+  ## Droit positif 2026 : 13 629,47 $
+  assertion (res.net_tax_payable > $13,629.47)
+
+#[test]
+declaration scope TestFlatMarginalTwoHundredThousand:
+  output res content Qc_macro_reforms.FlatMarginalNITReform
+
+scope TestFlatMarginalTwoHundredThousand:
+  definition res equals
+    output of Qc_macro_reforms.FlatMarginalNITReform with {
+      -- gross_income: $200,000
+      -- is_couple: false
+    }
+  assertion (res.gross_flat_tax = $53,000)
+  assertion (res.net_tax_payable = $48,800)
+  assertion (res.mean_tax_rate = 24.4%)
+  assertion (res.marginal_tax_rate = 26.5%)
+  ## Droit positif 2026 : 38 381,18 $
+  assertion (res.net_tax_payable > $38,381.18)
+
+#[test]
+declaration scope TestFlatMarginalCouple:
+  output res content Qc_macro_reforms.FlatMarginalNITReform
+
+scope TestFlatMarginalCouple:
+  definition res equals
+    output of Qc_macro_reforms.FlatMarginalNITReform with {
+      -- gross_income: $100,000
+      -- is_couple: true
+    }
+  assertion (res.universal_credit_floor = $7,000)
+  assertion (res.net_tax_payable = $19,500)
+  assertion (res.mean_tax_rate = 19.5%)
+  assertion (res.marginal_tax_rate = 26.5%)
+```
+
+## R3 — `GrantSheddingCorporateReform` : taux unique et crédits élagués
+
+`9,2 %` en conservant le cœur de la R&D (`549 M$`, `2 738 M$` élagués) ; `8,9 %` en élaguant
+la totalité des `3 287 M$`. Le taux s'applique au revenu actif et au revenu passif sans
+distinction : ni falaise de `5 000 h`, ni récupération de `53 %`.
+
+```catala
+#[test]
+declaration scope TestCorporateShedPartial:
+  output res content Qc_macro_reforms.GrantSheddingCorporateReform
+
+scope TestCorporateShedPartial:
+  definition res equals
+    output of Qc_macro_reforms.GrantSheddingCorporateReform with {
+      -- active_business_income: $1,000,000
+      -- passive_investment_income: $0
+      -- shed_all_sector_credits: false
+    }
+  assertion (res.flat_corporate_rate = 9.2%)
+  assertion (res.corporate_tax_payable = $92,000)
+  assertion (res.annual_grants_shed = $2,738,000,000)
+  assertion (res.annual_grants_shed_millions = $2,738.00)
+
+#[test]
+declaration scope TestCorporateShedAll:
+  output res content Qc_macro_reforms.GrantSheddingCorporateReform
+
+scope TestCorporateShedAll:
+  definition res equals
+    output of Qc_macro_reforms.GrantSheddingCorporateReform with {
+      -- active_business_income: $2,000,000
+      -- passive_investment_income: $500,000
+      -- shed_all_sector_credits: true
+    }
+  assertion (res.flat_corporate_rate = 8.9%)
+  assertion (res.corporate_tax_payable = $222,500)
+  assertion (res.annual_grants_shed = $3,287,000,000)
+  assertion (res.annual_grants_shed_millions = $3,287.00)
+
+#[test]
+declaration scope TestCorporateZeroIncome:
+  output res content Qc_macro_reforms.GrantSheddingCorporateReform
+
+scope TestCorporateZeroIncome:
+  definition res equals
+    output of Qc_macro_reforms.GrantSheddingCorporateReform with {
+      -- active_business_income: $0
+      -- passive_investment_income: $0
+      -- shed_all_sector_credits: false
+    }
+  assertion (res.corporate_tax_payable = $0)
+  assertion (res.annual_grants_shed = $2,738,000,000)
+
+## Le taux unique rapporte moins que le taux général sur la même assiette : l'élagage des
+## crédits doit donc financer l'écart, et il le finance au-delà du seuil de rentabilité.
+
+#[test]
+declaration scope TestCorporateRateGapIsFunded:
+  output res content Qc_macro_reforms.GrantSheddingCorporateReform
+
+scope TestCorporateRateGapIsFunded:
+  definition res equals
+    output of Qc_macro_reforms.GrantSheddingCorporateReform with {
+      -- active_business_income: $100,000,000
+      -- passive_investment_income: $0
+      -- shed_all_sector_credits: true
+    }
+  assertion (res.corporate_tax_payable = $8,900,000)
+  ## Droit positif au taux général : 11 500 000 $, soit un manque à gagner de 2 600 000 $
+  assertion ($11,500,000 - res.corporate_tax_payable = $2,600,000)
+  ## L'élagage (3 287 000 000 $) excède largement le manque à gagner
+  assertion (res.annual_grants_shed > $11,500,000 - res.corporate_tax_payable)
+```
+
+## R4 — `ParallelSlopeEulerTaxReform` : écart `MTR − ATR` rigoureusement constant
+
+La solution de Cauchy–Euler `T(Y) = c1·Y + c2·Y·ln(Y/Y0)` garantit `MTR(Y) − ATR(Y) = c2`
+en tous les points. On prouve l'égalité exacte à `7,25 %` à `30 000 $`, `60 000 $`,
+`100 000 $`, `150 000 $` et `200 000 $`, puis l'invariance de l'écart entre deux revenus
+extrêmes dans une seule assertion.
+
+```catala
+#[test]
+declaration scope TestEulerAtExemption:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerAtExemption:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $18,952
+    }
+  assertion (res.tax_payable = $0)
+  assertion (res.mean_tax_rate = 0%)
+  assertion (res.marginal_tax_rate = 0%)
+  assertion (res.rate_gap_mtr_minus_atr = 0%)
+
+#[test]
+declaration scope TestEulerThirtyThousand:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerThirtyThousand:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $30,000
+    }
+  assertion (res.rate_gap_mtr_minus_atr = 7.25%)
+  assertion (res.mean_tax_rate > 4.829% and res.mean_tax_rate < 4.831%)
+  assertion (res.marginal_tax_rate > 12.079% and res.marginal_tax_rate < 12.081%)
+  assertion (res.tax_payable > $1,448 and res.tax_payable < $1,450)
+
+#[test]
+declaration scope TestEulerSixtyThousand:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerSixtyThousand:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $60,000
+    }
+  assertion (res.rate_gap_mtr_minus_atr = 7.25%)
+  assertion (res.mean_tax_rate > 9.854% and res.mean_tax_rate < 9.856%)
+  assertion (res.marginal_tax_rate > 17.104% and res.marginal_tax_rate < 17.106%)
+  assertion (res.tax_payable > $5,912 and res.tax_payable < $5,914)
+
+#[test]
+declaration scope TestEulerHundredThousand:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerHundredThousand:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $100,000
+    }
+  assertion (res.rate_gap_mtr_minus_atr = 7.25%)
+  assertion (res.mean_tax_rate > 13.558% and res.mean_tax_rate < 13.560%)
+  assertion (res.marginal_tax_rate > 20.807% and res.marginal_tax_rate < 20.809%)
+  assertion (res.tax_payable > $13,558 and res.tax_payable < $13,560)
+
+#[test]
+declaration scope TestEulerOneHundredFiftyThousand:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerOneHundredFiftyThousand:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $150,000
+    }
+  assertion (res.rate_gap_mtr_minus_atr = 7.25%)
+  assertion (res.mean_tax_rate > 16.498% and res.mean_tax_rate < 16.499%)
+  assertion (res.marginal_tax_rate > 23.747% and res.marginal_tax_rate < 23.749%)
+  assertion (res.tax_payable > $24,746 and res.tax_payable < $24,749)
+
+#[test]
+declaration scope TestEulerTwoHundredThousand:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerTwoHundredThousand:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $200,000
+    }
+  assertion (res.rate_gap_mtr_minus_atr = 7.25%)
+  assertion (res.mean_tax_rate > 18.583% and res.mean_tax_rate < 18.585%)
+  assertion (res.marginal_tax_rate > 25.833% and res.marginal_tax_rate < 25.835%)
+  assertion (res.tax_payable > $37,166 and res.tax_payable < $37,169)
+
+#[test]
+declaration scope TestEulerGapInvariance:
+  internal low_income_case content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+  internal high_income_case content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+  output low_gap content decimal
+  output high_gap content decimal
+  output low_income_tax content money
+  output high_income_tax content money
+
+scope TestEulerGapInvariance:
+  definition low_income_case equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $30,000
+    }
+  definition high_income_case equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $200,000
+    }
+  definition low_gap equals low_income_case.rate_gap_mtr_minus_atr
+  definition high_gap equals high_income_case.rate_gap_mtr_minus_atr
+  definition low_income_tax equals low_income_case.tax_payable
+  definition high_income_tax equals high_income_case.tax_payable
+  ## Parallélisme exact : même écart à 30 000 $ et à 200 000 $
+  assertion (low_gap = high_gap)
+  assertion (low_gap = 7.25%)
+  ## Et l'impôt croît bien avec le revenu (pas de régression)
+  assertion (high_income_tax > low_income_tax)
+
+#[test]
+declaration scope TestEulerCappedAtTwoHundredSeventyThousand:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerCappedAtTwoHundredSeventyThousand:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $270,000
+    }
+  ## Plafond doux atteint : ATR = 20,75 % et MTR = 28,0 %, écart toujours 7,25 %
+  assertion (res.mean_tax_rate = 20.75%)
+  assertion (res.marginal_tax_rate = 28.0%)
+  assertion (res.rate_gap_mtr_minus_atr = 7.25%)
+  assertion (res.tax_payable = $56,025)
+
+#[test]
+declaration scope TestEulerCappedAtFiveHundredThousand:
+  output res content Qc_macro_reforms.ParallelSlopeEulerTaxReform
+
+scope TestEulerCappedAtFiveHundredThousand:
+  definition res equals
+    output of Qc_macro_reforms.ParallelSlopeEulerTaxReform with {
+      -- gross_income: $500,000
+    }
+  assertion (res.mean_tax_rate = 20.75%)
+  assertion (res.marginal_tax_rate = 28.0%)
+  assertion (res.rate_gap_mtr_minus_atr = 7.25%)
+  assertion (res.tax_payable = $103,750)
+```
+
+## R5 — `HigherWeightedMeanReform` : fermer les `5 502 M$` du déficit
+
+La grille `15,0 / 20,5 / 25,5 / 27,75 %` avec base de `17 500 $` rapporte davantage que le
+droit positif à **chaque** revenu testé : `+328,28 $` à `30 000 $`, `+571,73 $` à
+`54 345 $`, `+656,56 $` à `60 000 $`, `+1 256,54 $` à `99 999 $`.
+
+```catala
+#[test]
+declaration scope TestMeanReformZeroIncome:
+  output res content Qc_macro_reforms.HigherWeightedMeanReform
+
+scope TestMeanReformZeroIncome:
+  definition res equals
+    output of Qc_macro_reforms.HigherWeightedMeanReform with {
+      -- gross_income: $0
+    }
+  assertion (res.baseline_pit = $0)
+  assertion (res.reformed_pit = $0)
+  assertion (res.additional_revenue = $0)
+  assertion (res.mean_tax_rate = 0%)
+
+#[test]
+declaration scope TestMeanReformThirtyThousand:
+  output res content Qc_macro_reforms.HigherWeightedMeanReform
+
+scope TestMeanReformThirtyThousand:
+  definition res equals
+    output of Qc_macro_reforms.HigherWeightedMeanReform with {
+      -- gross_income: $30,000
+    }
+  assertion (res.baseline_pit = $1,546.72)
+  assertion (res.reformed_pit = $1,875)
+  assertion (res.additional_revenue = $328.28)
+  assertion (res.mean_tax_rate = 6.25%)
+  assertion (res.marginal_tax_rate = 15.0%)
+
+#[test]
+declaration scope TestMeanReformFirstThreshold:
+  output res content Qc_macro_reforms.HigherWeightedMeanReform
+
+scope TestMeanReformFirstThreshold:
+  definition res equals
+    output of Qc_macro_reforms.HigherWeightedMeanReform with {
+      -- gross_income: $54,345
+    }
+  assertion (res.baseline_pit = $4,955.02)
+  assertion (res.reformed_pit = $5,526.75)
+  assertion (res.additional_revenue = $571.73)
+  assertion (res.marginal_tax_rate = 15.0%)
+
+#[test]
+declaration scope TestMeanReformSixtyThousand:
+  output res content Qc_macro_reforms.HigherWeightedMeanReform
+
+scope TestMeanReformSixtyThousand:
+  definition res equals
+    output of Qc_macro_reforms.HigherWeightedMeanReform with {
+      -- gross_income: $60,000
+    }
+  assertion (res.baseline_pit = $6,029.47)
+  assertion (res.reformed_pit = $6,686.03)
+  assertion (res.additional_revenue = $656.56)
+  assertion (res.marginal_tax_rate = 20.5%)
+
+#[test]
+declaration scope TestMeanReformNinetyNineThousand:
+  output res content Qc_macro_reforms.HigherWeightedMeanReform
+
+scope TestMeanReformNinetyNineThousand:
+  definition res equals
+    output of Qc_macro_reforms.HigherWeightedMeanReform with {
+      -- gross_income: $99,999
+    }
+  assertion (res.baseline_pit = $13,629.28)
+  assertion (res.reformed_pit = $14,885.82)
+  assertion (res.additional_revenue = $1,256.54)
+  assertion (res.marginal_tax_rate = 20.5%)
+  ## +1,26 point de taux moyen : l'ordre de grandeur du +1,62 pp visé sur assiette pondérée
+  assertion (res.mean_tax_rate > 14.88% and res.mean_tax_rate < 14.89%)
+```
+
+## R6 — `UnifiedFiscalGrandBargain` : la carte de pointage
+
+Acteur type : ménage à `100 000 $`, société d'exploitation avec `1 000 000 $` de revenu
+actif, `5 000 000 $` de masse salariale et `500 000 $` de gains de cession d'actions. Les
+`5 238 M$` élagués (`2 738 M$` de crédits sectoriels + `2 500 M$` de subventions de
+portefeuille) couvrent `95,20 %` des `5 502 M$` du déficit.
+
+```catala
+#[test]
+declaration scope TestGrandBargainRepresentativeCase:
+  output res content Qc_macro_reforms.UnifiedFiscalGrandBargain
+
+scope TestGrandBargainRepresentativeCase:
+  definition res equals
+    output of Qc_macro_reforms.UnifiedFiscalGrandBargain with {
+      -- gross_income: $100,000
+      -- active_business_income: $1,000,000
+      -- passive_investment_income: $0
+      -- payroll_remuneration: $5,000,000
+      -- share_deal_gains: $500,000
+    }
+  ## R4e — impôt du ménage (Cauchy–Euler à 100 000 $)
+  assertion (res.household_pit > $13,558 and res.household_pit < $13,560)
+  ## R3 — 9,2 % sur 1 000 000 $
+  assertion (res.corporate_tax = $92,000)
+  ## Masse salariale unifiée — 3,30 % sur 5 000 000 $
+  assertion (res.unified_payroll_contrib = $165,000)
+  ## D-15.1 — inclusion à 100 % au taux marginal de R4
+  assertion (res.loophole_recovery > $52,020 and res.loophole_recovery < $52,023)
+  ## Élagage total
+  assertion (res.grants_shed = $5,238,000,000)
+  ## Droit positif : impôt 13 629,47 $ + 11,5 % × 1 000 000 $ + 2,72 % × 5 000 000 $
+  assertion (res.baseline_revenue = $264,629.47)
+  assertion (res.total_revenue > $322,579 and res.total_revenue < $322,582)
+  assertion (res.net_fiscal_improvement > $5,238,057,949 and res.net_fiscal_improvement < $5,238,057,952)
+
+#[test]
+declaration scope TestGrandBargainSheddingCoversDeficit:
+  output res content Qc_macro_reforms.UnifiedFiscalGrandBargain
+
+scope TestGrandBargainSheddingCoversDeficit:
+  definition res equals
+    output of Qc_macro_reforms.UnifiedFiscalGrandBargain with {
+      -- gross_income: $0
+      -- active_business_income: $0
+      -- passive_investment_income: $0
+      -- payroll_remuneration: $0
+      -- share_deal_gains: $0
+    }
+  assertion (res.household_pit = $0)
+  assertion (res.corporate_tax = $0)
+  assertion (res.unified_payroll_contrib = $0)
+  assertion (res.loophole_recovery = $0)
+  assertion (res.grants_shed = $5,238,000,000)
+  assertion (res.baseline_revenue = $0)
+  assertion (res.total_revenue = $0)
+  assertion (res.net_fiscal_improvement = $5,238,000,000)
+  ## 5 238 / 5 502 = 95,20 % du déficit couvert par l'élagage seul
+  assertion (res.deficit_share_closed > 0.95201 and res.deficit_share_closed < 0.95202)
+
+#[test]
+declaration scope TestGrandBargainHighIncomeHousehold:
+  output res content Qc_macro_reforms.UnifiedFiscalGrandBargain
+
+scope TestGrandBargainHighIncomeHousehold:
+  definition res equals
+    output of Qc_macro_reforms.UnifiedFiscalGrandBargain with {
+      -- gross_income: $250,000
+      -- active_business_income: $5,000,000
+      -- passive_investment_income: $1,000,000
+      -- payroll_remuneration: $20,000,000
+      -- share_deal_gains: $2,000,000
+    }
+  ## R4e plafonne le taux marginal à 28,0 % : 27,45 % à 250 000 $
+  assertion (res.household_pit > $50,503 and res.household_pit < $50,506)
+  ## 9,2 % sur 6 000 000 $ d'assiette unique (actif + passif)
+  assertion (res.corporate_tax = $552,000)
+  ## 3,30 % sur 20 000 000 $
+  assertion (res.unified_payroll_contrib = $660,000)
+  ## Inclusion à 100 % au taux marginal de 27,45 %
+  assertion (res.loophole_recovery > $274,500 and res.loophole_recovery < $274,520)
+  assertion (res.grants_shed = $5,238,000,000)
+  ## Droit positif : 51 256,18 $ + 11,5 % × 6 000 000 $ + 2,72 % × 20 000 000 $
+  assertion (res.baseline_revenue = $1,285,256.18)
+  ## L'écart de revenus de l'acteur est négatif (baisse de taux) mais compensé par l'élagage
+  assertion (res.net_fiscal_improvement > $5,000,000,000)
+
+#[test]
+declaration scope TestR2bMedianMatchesBaseline:
+  output res content Qc_macro_reforms.LinearSlopeNITReform
+
+scope TestR2bMedianMatchesBaseline:
+  definition res equals
+    output of Qc_macro_reforms.LinearSlopeNITReform with {
+      -- gross_income: $36,000
+      -- use_bpa_floor: false
+    }
+  ## À 36 000 $ (revenu médian), R2b-C retrouve ~6,6 % de taux moyen (vs 14,8 % sous R2)
+  assertion (res.mean_tax_rate > 6.5% and res.mean_tax_rate < 6.7%)
+  assertion (res.marginal_tax_rate > 20.5% and res.marginal_tax_rate < 20.6%)
+  ## Pente constante : (29,86 % - 16 %) / 11 = 1,26 % par 10 000 $
+  assertion (res.mtr_slope_per_10k = 1.26%)
+
+#[test]
+declaration scope TestR2bLowIncomeRefund:
+  output res content Qc_macro_reforms.LinearSlopeNITReform
+
+scope TestR2bLowIncomeRefund:
+  definition res equals
+    output of Qc_macro_reforms.LinearSlopeNITReform with {
+      -- gross_income: $10,000
+      -- use_bpa_floor: false
+    }
+  ## Impôt négatif remboursable (-2 537 $) et taux marginal doux (~17,26 %, pas 26,5 %)
+  assertion (res.net_tax_payable < -$2,500 and res.net_tax_payable > -$2,560)
+  assertion (res.marginal_tax_rate = 17.26%)
+  assertion (res.mtr_slope_per_10k = 1.26%)
+
+#[test]
+declaration scope TestR2bMiddleClassReliefVsR2:
+  output res content Qc_macro_reforms.LinearSlopeNITReform
+
+scope TestR2bMiddleClassReliefVsR2:
+  definition res equals
+    output of Qc_macro_reforms.LinearSlopeNITReform with {
+      -- gross_income: $50,000
+      -- use_bpa_floor: false
+    }
+  ## À 50 000 $, taux moyen ~10,8 % (vs 18,1 % sous R2 : -7,3 pp de soulagement)
+  assertion (res.mean_tax_rate > 10.7% and res.mean_tax_rate < 10.9%)
+  assertion (res.marginal_tax_rate = 22.3%)
+
+#[test]
+declaration scope TestR2bHighIncomeCap:
+  output res content Qc_macro_reforms.LinearSlopeNITReform
+
+scope TestR2bHighIncomeCap:
+  definition res equals
+    output of Qc_macro_reforms.LinearSlopeNITReform with {
+      -- gross_income: $250,000
+      -- use_bpa_floor: false
+    }
+  assertion (res.marginal_tax_rate = 29.86%)
+  assertion (res.mtr_slope_per_10k = 0%)
+  assertion (res.mean_tax_rate > 25.0% and res.mean_tax_rate < 25.2%)
+
+#[test]
+declaration scope TestR2bVariantBpaFloor:
+  output res content Qc_macro_reforms.LinearSlopeNITReform
+
+scope TestR2bVariantBpaFloor:
+  definition res equals
+    output of Qc_macro_reforms.LinearSlopeNITReform with {
+      -- gross_income: $50,000
+      -- use_bpa_floor: true
+    }
+  ## R2b-A (G = 2 653 $, 12 % -> 28,48 %) : taux moyen ~10,4 %, pente constante ~1,498 % / 10k$
+  assertion (res.mean_tax_rate > 10.3% and res.mean_tax_rate < 10.6%)
+  assertion (res.mtr_slope_per_10k > 1.498% and res.mtr_slope_per_10k < 1.499%)
+```

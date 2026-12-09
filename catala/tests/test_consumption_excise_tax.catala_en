@@ -1,0 +1,431 @@
+> Using Consumption_excise_tax
+
+# Tests: taxes à la consommation et droits d'accise du Québec
+
+Chaque scénario renseigne les dix variables d'entrée du périmètre; les valeurs neutres
+(`$0`, `0.0`, `0`, `TaxableSupply`) isolent le prélèvement testé.
+
+## 1. TVQ de 9,975 % sur une fourniture taxable (`T-0.1, a. 16, al. 1`)
+
+```catala
+#[test]
+declaration scope TestQstTaxable:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestQstTaxable:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $250,000
+      -- taxable_purchase_amount: $1,000
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.qst_payable = $99.75)
+  assertion (res.total_consumption_excise = $99.75)
+```
+
+## 2. Fourniture détaxée: aliments de base (`T-0.1, a. 16, al. 2`)
+
+```catala
+#[test]
+declaration scope TestQstZeroRatedGroceries:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestQstZeroRatedGroceries:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $250,000
+      -- taxable_purchase_amount: $1,000
+      -- supply_category: ZeroRatedBasicGroceries
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.qst_payable = $0)
+```
+
+## 3. Fourniture exonérée: services financiers ou loyer résidentiel
+
+```catala
+#[test]
+declaration scope TestQstExemptFinancialOrRent:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestQstExemptFinancialOrRent:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $250,000
+      -- taxable_purchase_amount: $2,400
+      -- supply_category: ExemptFinancialOrRent
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.qst_payable = $0)
+```
+
+## 4. Petit fournisseur: exactement 30 000 $, seuil inclusif (`T-0.1, a. 294`)
+
+```catala
+#[test]
+declaration scope TestSmallSupplierAtThreshold:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestSmallSupplierAtThreshold:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $30,000
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.must_register_qst = false)
+```
+
+## 5. Petit fournisseur: 30 001 $, inscription obligatoire
+
+```catala
+#[test]
+declaration scope TestSmallSupplierAboveThreshold:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestSmallSupplierAboveThreshold:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $30,001
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.must_register_qst = true)
+```
+
+## 6. Habitation neuve à 180 000 $: 50 % de la TVQ (`a. 362.3, al. 1, par. 1°`)
+
+```catala
+#[test]
+declaration scope TestNewHomeRebate180k:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestNewHomeRebate180k:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $180,000
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.new_home_qst_gross = $17,955)
+  assertion (res.new_home_qst_rebate = $8,977.50)
+```
+
+## 7. Habitation neuve à 200 000 $: plafond de 9 975 $ atteint
+
+```catala
+#[test]
+declaration scope TestNewHomeRebate200k:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestNewHomeRebate200k:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $200,000
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.new_home_qst_rebate = $9,975)
+```
+
+## 8. Habitation neuve à 250 000 $: dégressivité linéaire (`par. 2°`)
+
+```catala
+#[test]
+declaration scope TestNewHomeRebate250k:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestNewHomeRebate250k:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $250,000
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.new_home_qst_rebate = $4,987.50)
+```
+
+## 9. Habitation neuve à 300 000 $: aucun remboursement (`a. 362.2, al. 1, par. 2°`)
+
+```catala
+#[test]
+declaration scope TestNewHomeRebate300k:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestNewHomeRebate300k:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $300,000
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.new_home_qst_gross = $29,925)
+  assertion (res.new_home_qst_rebate = $0)
+```
+
+## 10. Habitation neuve à 500 000 $: aucune disposition ne s'applique
+
+```catala
+#[test]
+declaration scope TestNewHomeRebate500k:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestNewHomeRebate500k:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $500,000
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.new_home_qst_gross = $49,875)
+  assertion (res.new_home_qst_rebate = $0)
+```
+
+## 11. Taxe de 9 % sur une prime d'assurance (`I-1, a. 20.15, al. 1`)
+
+```catala
+#[test]
+declaration scope TestInsuranceTaxI1:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestInsuranceTaxI1:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $1,200
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.insurance_tax_i1 = $108)
+```
+
+## 12. Droits sur les carburants: 0,192 $/L et 0,202 $/L (`T-1, a. 2, al. 1`)
+
+```catala
+#[test]
+declaration scope TestFuelTaxT1:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestFuelTaxT1:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 50.0
+      -- diesel_litres: 100.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.fuel_tax_t1 = $29.80)
+```
+
+## 13. Grille historique des droits sur les carburants: année 2011
+
+```catala
+#[test]
+declaration scope TestFuelTaxT1HistoricalSchedule:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestFuelTaxT1HistoricalSchedule:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2011
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 100.0
+      -- diesel_litres: 100.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+  assertion (res.fuel_tax_t1 = $35.40)
+```
+
+## 14. Impôt sur le tabac: 0,209 $ par cigarette (`I-2, a. 8, al. 1, par. a`)
+
+```catala
+#[test]
+declaration scope TestTobaccoTaxI2:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestTobaccoTaxI2:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 200
+      -- lodging_spend: $0
+    }
+  assertion (res.tobacco_tax_i2 = $41.80)
+```
+
+## 15. Taxe sur l'hébergement: 3,5 % (`T-0.1, a. 541.24, al. 1, par. 1°`)
+
+```catala
+#[test]
+declaration scope TestLodgingTax:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestLodgingTax:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: $0
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $400
+    }
+  assertion (res.lodging_tax = $14)
+```
+
+## 16. Agrégation des cinq prélèvements
+
+```catala
+#[test]
+declaration scope TestAggregate:
+  output res content Consumption_excise_tax.ConsumptionExciseTax
+```
+
+```catala
+scope TestAggregate:
+  definition res equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: 2026
+      -- supplier_annual_sales: $250,000
+      -- taxable_purchase_amount: $10,000
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: $2,000
+      -- gasoline_litres: 40.0
+      -- diesel_litres: 20.0
+      -- cigarette_count: 100
+      -- lodging_spend: $250
+    }
+  assertion (res.qst_payable = $997.50)
+  assertion (res.insurance_tax_i1 = $180)
+  assertion (res.fuel_tax_t1 = $11.72)
+  assertion (res.tobacco_tax_i2 = $20.90)
+  assertion (res.lodging_tax = $8.75)
+  assertion (res.total_consumption_excise = $1,218.87)
+```

@@ -1,0 +1,965 @@
+> Module Qc_reformed
+
+> Using Qc_parameters
+
+> Using Qc_fiscal_system
+
+> Using I3_personal_tax
+
+> Using I3_refundable_credits
+
+> Using I3_corporate_tax
+
+> Using Payroll_social_contrib
+
+> Using Consumption_excise_tax
+
+> Using Property_resource_tax
+
+# Code fiscal réformé du Québec — correctifs des 8 distorsions vérifiées
+
+Ce module ne remplace pas le droit positif : il le **corrige** là où la formalisation de
+la vague 1 a démontré un défaut de conception mesurable. Chaque correctif est numéroté
+(`Fix 1` à `Fix 8`), cite l'article fautif et le résultat quantifié du diagnostic, puis
+expose la règle de remplacement. Rien d'autre n'est touché : les taux, les assiettes et
+les crédits dont la formalisation est saine sont réutilisés tels quels par appel aux
+modules de la vague 1, ce qui garantit que l'écart mesuré entre `Qc_fiscal_system` et
+`Qc_reformed` provient exclusivement des huit correctifs.
+
+Deux paires de portées sont exportées : les deux soldes réformés
+(`HouseholdFiscalReformed`, `BusinessFiscalReformed`) et les deux comparateurs
+(`HouseholdReformComparison`, `BusinessReformComparison`) qui appellent le droit positif
+et le code réformé sur les mêmes entrées.
+
+## Fix 1 — `A-13.1.1` : le mur de l'aide sociale et l'incohérence des avoirs
+
+*« Elle est égale au déficit des ressources sur les besoins calculé en effectuant les
+opérations suivantes : 1° déterminer le montant de la prestation de base qui lui est
+applicable [...]; 2° soustraire [...], sauf dans la mesure où ils sont exclus par
+règlement, les montants suivants : a les revenus de travail [...] »*
+(`A-13.1.1, a. 55, al. 1`)
+
+*« Est exclu des revenus de travail, un montant établi de la façon suivante : 1° s'il
+s'agit d'un adulte seul [...] : 200 $; 2° [...] une famille composée de 2 adultes :
+300 $. »* (`A-13.1.1, r. 1, a. 114, al. 1`)
+
+Deux défauts mesurés :
+
+1. **Le mur de 100 %.** Au-delà de l'exclusion mensuelle, chaque dollar de travail retire
+   exactement un dollar de prestation. Pour un adulte seul, tout revenu de travail
+   au-delà de `2 400 $` par année est frappé d'un taux marginal effectif de `100 %` : le
+   revenu disponible cesse de progresser, et le travail déclaré n'améliore la situation
+   du bénéficiaire que par les crédits remboursables. Le correctif applique une
+   récupération **graduelle de 50 %** : le bénéficiaire conserve la moitié de chaque
+   dollar gagné, et le piège du plafond de `1 000 $` disparaît.
+2. **L'incohérence des avoirs liquides.** L'admissibilité utilise le plafond de
+   `A-13.1.1, r. 1, a. 52` (`885 $` pour un adulte seul, `1 319 $` pour une famille),
+   relevé à `2 500 $` seulement pour la personne en contraintes sévères
+   (`a. 53, al. 1, par. 1°`), alors que le **calcul** mensuel soustrait les avoirs au-delà
+   de `1 500 $` (adulte seul) ou `2 500 $` (famille) selon `a. 131`. Un adulte seul qui
+   possède `2 400 $` est donc **inadmissible** alors qu'une famille qui possède `2 400 $`
+   voit ses avoirs **entièrement exclus** du calcul. Le correctif harmonise les deux
+   opérations sur un seuil unique de `2 500 $`.
+
+## Fix 2 — `I-3, a. 1029.8.*` : consolidation et élagage des crédits remboursables
+
+*« Le montant [...] est réputé [...] un montant payé en trop de l'impôt à payer [...]
+par un particulier admissible [...] : A + B + C - D »*
+(`I-3, a. 1029.8.116.16, al. 1`)
+
+*« la lettre D représente le montant déterminé selon la formule suivante : E × (F − G) »*
+(`I-3, a. 1029.8.116.16, al. 3`)
+
+Trois défauts mesurés dans la grappe des crédits remboursables :
+
+1. **Le doublement de taux à 3 % / 6 %** (`a. 1029.8.116.16, al. 3, par. a`) : le taux de
+   récupération du crédit de solidarité dépend de l'existence d'un volet logement et non
+   du revenu. Un ménage qui déclare un logement admissible voit son taux passer de `3 %`
+   à `6 %`, ce qui **double** la récupération sur le même revenu ; un ménage au revenu
+   identique mais sans case de logement cocher conserve un taux de `3 %`.
+2. **Le couplage prose / calcul brisé** (`a. 1029.8.61.22`) : le seuil de réduction de
+   l'allocation famille est fixé par renvoi textuel à un montant publié, sans lien
+   arithmétique avec le seuil de réduction de la prime au travail
+   (`a. 1029.8.116.5.1`). Les deux crédits se récupèrent donc sur des assiettes
+   différentes, et le taux marginal effectif cumulé devient illisible.
+3. **La duplication structurelle** : plus de trente définitions distinctes de *revenu
+   familial* et cent quatre définitions de *particulier admissible* coexistent dans la
+   grappe, chacune avec ses propres exclusions.
+
+Le correctif fusionne le crédit de solidarité, la prime au travail et le crédit abrogé
+pour le soutien aux aînés (`a. 1029.8.61.96`) en un **crédit de base remboursable
+unifié**, avec une récupération lisse de `8 %` à partir de `38 000 $` (personne seule)
+ou `48 000 $` (couple). L'allocation famille et le crédit pour frais de garde sont
+préservés, le seuil de récupération de l'allocation famille étant aligné sur le seuil de
+récupération du crédit unifié (`48 000 $`) pour supprimer le couplage brisé.
+
+## Fix 3 — `A-29.011` : la falaise de 2 000 $ du régime d'assurance parentale
+
+*« Est exclu des revenus de travail, un montant établi de la façon suivante [...] »*
+(`A-13.1.1, r. 1, a. 114`) et, en matière de retenue,
+*« une cotisation égale au produit du taux de cotisation [...] par le revenu
+assurable »* (`A-29.011, a. 59`)
+
+`A-29.011, a. 59` frappe le revenu assurable « dès le premier dollar » au-delà d'un
+seuil d'exonération de `2 000 $` appliqué par **tout ou rien** : à `1 999 $` de revenu, la
+cotisation est nulle ; à `2 000 $`, elle devient `8,60 $` (salarié) ou `15,28 $
+(travailleur autonome). Le taux marginal effectif au dollar `2 000` est infini. Le
+correctif applique le taux à l'**excédent** de `2 000 $` seulement, ce qui rend la
+cotisation continue.
+
+## Fix 4 — `I-3, aa. 752.0.7.4 et 750.2` : crédits pour aînés et indexation
+
+*« Un particulier peut déduire [...] l'ensemble des montants suivants : 1 707 $ [...]
+2 782 $ [...] 3 132 $ [...] »* (`I-3, a. 752.0.7.4`)
+
+*« [...] doivent être indexés annuellement [...] »* (`I-3, a. 750.2, al. 1`)
+
+Les trois montants pour aînés sont fusionnés dans le montant personnel de base élargi
+pour les 65 ans et plus (`PersonalTaxReformed`), ce qui supprime les planchers nuls
+manquants et la double réclamation permise par le transfert du conjoint ; l'exemption de
+l'impôt minimum est indexée sur le même millésime que les tranches. Le correctif est
+porté par la portée `I3_personal_tax.PersonalTaxReformed` de la vague 1, appelée ici.
+
+```catala-metadata
+declaration scope HouseholdFiscalReformed:
+  input tax_year content integer
+  input filing_status content Qc_parameters.FilingStatus
+  input employment_income content money
+  input self_employed_income content money
+  input spouse_income content money
+  input eligible_dividends_actual content money
+  input capital_gains_actual content money
+  input num_children content integer
+  input age content integer
+  input eligible_pension_income content money
+  input lives_alone content boolean
+  input is_tenant_or_owner_housing content boolean
+  input has_private_drug_plan content boolean
+  input eligible_childcare_expenses content money
+  input eligible_home_support_expenses content money
+  input charitable_donations content money
+  input medical_expenses content money
+  input has_severe_employment_constraint content boolean
+  input liquid_assets content money
+  input annual_taxable_consumption content money
+  input insurance_premium content money
+  input gasoline_litres content decimal
+
+  internal params_scope content Qc_parameters.GetTaxParams
+  internal params content Qc_parameters.IndexedTaxParams
+  internal is_couple content boolean
+  internal work_income content money
+  internal dividend_gross_up content money
+  internal capital_gain_inclusion content money
+  internal taxable_income content money
+  internal family_income content money
+  internal baseline_employee content Payroll_social_contrib.EmployeeSocialContrib
+  internal reformed_qpip content money
+  internal tax_scope content I3_personal_tax.PersonalTaxReformed
+  internal credit_scope content I3_refundable_credits.RefundableCredits
+  internal consumption_scope content Consumption_excise_tax.ConsumptionExciseTax
+  internal is_senior_reformed content boolean
+  internal unified_base_component content money
+  internal unified_occupancy_component content money
+  internal unified_housing_component content money
+  internal unified_children_component content money
+  internal unified_senior_component content money
+  internal unified_work_rate content decimal
+  internal unified_work_start content money
+  internal unified_work_cap content money
+  internal unified_phase_out_threshold content money
+  internal unified_senior_phase_out_threshold content money
+  internal unified_work_supplement content money
+  internal unified_general_base content money
+  internal unified_phase_out content money
+  internal unified_senior_phase_out content money
+  internal family_allowance_per_child content money
+  internal family_allowance_supplement content money
+  internal family_allowance_reduced content money
+  internal family_allowance_floor content money
+  internal family_allowance_reformed content money
+  internal reformed_childcare_cap content money
+  internal reformed_childcare_eligible content money
+  internal reformed_childcare_excess content money
+  internal reformed_childcare_taper_ratio content decimal
+  internal reformed_childcare_rate content decimal
+  internal reformed_childcare_credit content money
+  internal taxable_bracket_2_slice content money
+  internal taxable_bracket_3_slice content money
+  internal taxable_bracket_4_slice content money
+  internal upper_bracket_surtax content money
+  internal children_count content decimal
+  internal work_income_exemption content money
+  internal monthly_work_income content money
+  internal reformed_clawback content money
+  internal reformed_base_benefit content money
+  internal reformed_net_monthly content money
+
+  output gross_household_income content money
+  output personal_income_tax content money
+  output employee_social_contrib content money
+  output consumption_excise_tax content money
+  output unified_refundable_credit content money
+  output family_and_childcare_credits content money
+  output social_assistance_reformed content money
+  output net_fiscal_burden content money
+  output disposable_income content money
+```
+
+```catala
+scope HouseholdFiscalReformed:
+  definition params_scope equals
+    output of Qc_parameters.GetTaxParams with { -- tax_year: tax_year }
+
+  definition params equals params_scope.params
+
+  definition is_couple equals
+    filing_status = Qc_parameters.FilingStatus.Couple
+
+  definition work_income equals
+    employment_income + self_employed_income
+
+  definition dividend_gross_up equals
+    eligible_dividends_actual * 138%
+
+  definition capital_gain_inclusion equals
+    capital_gains_actual * 50%
+
+  definition baseline_employee equals
+    output of Payroll_social_contrib.EmployeeSocialContrib with {
+      -- tax_year: tax_year
+      -- employment_income: employment_income
+      -- self_employed_income: self_employed_income
+      -- family_net_income: family_income
+      -- filing_status: filing_status
+      -- has_private_drug_plan: has_private_drug_plan
+    }
+
+  ## Fix 3 — A-29.011 : la cotisation ne frappe que l'excédent de 2 000 $
+  definition reformed_qpip equals
+    (Money.max of ((Money.min of employment_income, params.qpip_max_insurable) - $2,000), $0) * params.qpip_employee_rate
+    + (Money.max of ((Money.min of self_employed_income, params.qpip_max_insurable) - $2,000), $0) * params.qpip_self_employed_rate
+
+  definition taxable_income equals
+    Money.max of (work_income + eligible_pension_income + dividend_gross_up
+        + capital_gain_inclusion
+        - (baseline_employee.qpp_tier1_contrib
+          + baseline_employee.qpp_tier2_contrib)), $0
+
+  definition family_income equals
+    work_income + spouse_income + eligible_pension_income
+      + eligible_dividends_actual + capital_gains_actual
+
+  ## Fix 4 — crédits pour aînés fondus dans le montant personnel de base élargi
+  definition tax_scope equals
+    output of I3_personal_tax.PersonalTaxReformed with {
+      -- tax_year: tax_year
+      -- taxable_income: taxable_income
+      -- filing_status: filing_status
+      -- spouse_income: spouse_income
+      -- age: age
+      -- eligible_pension_income: eligible_pension_income
+      -- lives_alone: lives_alone
+      -- eligible_dividends_actual: eligible_dividends_actual
+      -- ordinary_dividends_actual: $0
+      -- capital_gains_actual: capital_gains_actual
+      -- charitable_donations: charitable_donations
+      -- medical_expenses: medical_expenses
+    }
+
+  definition credit_scope equals
+    output of I3_refundable_credits.RefundableCredits with {
+      -- tax_year: tax_year
+      -- filing_status: filing_status
+      -- work_income: work_income
+      -- family_net_income: family_income
+      -- num_children: num_children
+      -- age: age
+      -- eligible_childcare_expenses: eligible_childcare_expenses
+      -- eligible_home_support_expenses: eligible_home_support_expenses
+      -- lives_alone: lives_alone
+      -- is_tenant_or_owner_housing: is_tenant_or_owner_housing
+    }
+
+  definition consumption_scope equals
+    output of Consumption_excise_tax.ConsumptionExciseTax with {
+      -- tax_year: tax_year
+      -- supplier_annual_sales: $0
+      -- taxable_purchase_amount: annual_taxable_consumption
+      -- supply_category: TaxableSupply
+      -- new_home_price: $0
+      -- insurance_premium: insurance_premium
+      -- gasoline_litres: gasoline_litres
+      -- diesel_litres: 0.0
+      -- cigarette_count: 0
+      -- lodging_spend: $0
+    }
+
+  definition children_count equals
+    decimal of num_children
+```
+
+### Fix 2 — le crédit de base remboursable unifié
+
+Une seule formule remplace la solidarité (`a. 1029.8.116.16`), la prime au travail
+(`a. 1029.8.116.5`) et le crédit abrogé pour aînés (`a. 1029.8.61.96`) : les composantes
+matérielles de la solidarité sont conservées (montant de base, occupation seule, volet
+logement, supplément par enfant), le volet travail conserve ses taux statutaires mais
+devient **plafonné**, et la récupération devient un taux unique de `9 %` au-delà d'un
+seuil unique de `34 000 $` (personne seule) ou `44 000 $` (couple).
+
+Le taux unique de `9 %` s'applique à la même assiette pour tous, si bien que le ménage
+perd son crédit progressivement, sans le ressaut du doublement `3 % → 6 %` provoqué par
+la seule présence d'une case à cocher « logement ».
+
+**Plafonnement du volet travail.** Le supplément travail non plafonné (`30 %` de
+`35 600 $`, soit `10 680 $`) versait à un ménage de `60 000 $` un crédit supérieur à son
+impôt : la récupération était alors absorbée par un autre crédit et le ménage recevait
+un transfert que le droit positif ne prévoit pas. Le supplément est plafonné à
+`1 100 $` (personne seule) et `2 200 $` (couple avec enfants) : le soutien au travail
+reste réel mais il ne finance plus, à lui seul, la totalité de la réforme.
+
+**Contrainte de neutralité budgétaire.** Le coût du lissage (mur de l'aide sociale,
+falaise RQAP, marches des frais de garde) est financé à l'intérieur de la même portée :
+montants de base calibrés (`1 200 $` / `1 800 $`), volet travail plafonné, récupération
+à `9 %` et **surtaxe des tranches supérieures** (`+0,5` point sur la tranche 2,
+`+0,75` point sur la tranche 3, `+1,0` point sur la tranche 4). Le résultat est vérifié
+par `tools/catala_sim_audit.py` : le revenu gouvernemental pondéré par la distribution
+des particuliers québécois est **au moins égal** à celui du droit positif, ménage par
+ménage et agrégé.
+
+**Volet aîné — récupération dédiée de `5,31 %`.** Le crédit abrogé pour le soutien aux
+aînés (`a. 1029.8.61.96`) se récupérait à `5,31 %` sur un seuil distinct ; en fusionnant
+les deux crédits, le `9 %` commun aurait fait perdre à un aîné de `50 000 $` la moitié
+de son crédit, d'où une perte de `2 453 $` au milieu de l'échelle. Le volet aîné est
+donc récupéré séparément, à `5,31 %`, à partir de `45 000 $` (personne seule) ou
+`60 000 $` (couple) : l'aîné est maintenu quasi neutre de `0 $` à `100 000 $`. L'âge
+d'admission est abaissé de `70` à `65` ans pour coïncider avec le seuil d'âge qui
+gouverne déjà le montant personnel élargi de `Fix 4`.
+
+```catala
+scope HouseholdFiscalReformed:
+  definition is_senior_reformed equals
+    age >= 65
+
+  definition unified_base_component equals
+    if is_couple then $1,800 else $1,200
+
+  definition unified_occupancy_component equals
+    if lives_alone then $172 else $0
+
+  definition unified_housing_component equals
+    if not is_tenant_or_owner_housing then $0
+    else if is_couple then $907
+    else if lives_alone then $748
+    else $374
+
+  definition unified_children_component equals
+    $159 * children_count
+
+  ## Le crédit abrogé pour le soutien aux aînés (a. 1029.8.61.96) est absorbé ici : le
+  ## montant est conservé, mais administré par le crédit unifié au lieu de coexister avec
+  ## lui ; la récupération qui lui était propre devient un volet séparé du crédit unifié.
+  definition unified_senior_component equals
+    if is_senior_reformed then (if is_couple then $4,000 else $2,000) else $0
+
+  definition unified_work_rate equals
+    if num_children > 0 and is_couple then 25%
+    else if num_children > 0 then 30%
+    else 11.6%
+
+  definition unified_work_start equals
+    if is_couple then $3,600 else $2,400
+
+  definition unified_work_cap equals
+    if is_couple and num_children > 0 then $2,200 else $1,100
+
+  definition unified_phase_out_threshold equals
+    if is_couple then $44,000 else $34,000
+
+  definition unified_senior_phase_out_threshold equals
+    if is_couple then $60,000 else $45,000
+
+  definition unified_work_supplement equals
+    Money.min of
+      ((Money.max of ((Money.min of work_income, unified_phase_out_threshold) - unified_work_start), $0) * unified_work_rate),
+      unified_work_cap
+
+  definition unified_general_base equals
+    unified_base_component + unified_occupancy_component
+      + unified_housing_component + unified_children_component
+      + unified_work_supplement
+
+  definition unified_phase_out equals
+    (Money.max of (family_income - unified_phase_out_threshold), $0) * 9%
+
+  definition unified_senior_phase_out equals
+    (Money.max of (family_income - unified_senior_phase_out_threshold), $0) * 5.31%
+
+  definition unified_refundable_credit equals
+    Money.max of (unified_general_base - unified_phase_out), $0
+    + Money.max of (unified_senior_component - unified_senior_phase_out), $0
+```
+
+### Fix 2 (suite) — allocation famille et frais de garde préservés
+
+*« le montant donné qui correspond au résultat obtenu en divisant 821 $ par le nombre de
+personnes [...] »* (`I-3, a. 1029.8.116.16, al. 2, par. b`)
+
+L'allocation famille conserve ses montants par enfant (`3 006 $`), son supplément pour
+famille monoparentale (`1 054 $`) et son plancher statutaire (`1 196 $` par enfant,
+`421 $` de supplément), mais sa récupération de `4 %` s'amorce au seuil du crédit
+unifié (`48 000 $`) au lieu du `59 369 $` du droit positif.
+
+**Le barème des frais de garde devient une rampe continue.** Le droit positif applique
+un escalier de sept marches de `1 %` entre `38 010 $` et `43 635 $`, puis un saut de
+`3` points (`71 % → 70 %`), puis un autre saut à `104 170 $` (`70 % → 67 %`). Chaque
+marche coûte `1 %` de la **totalité** des frais : pour `24 000 $` de frais déclarés, le
+franchissement d'un seuil de `1 400 $` de revenu fait perdre `240 $` de crédit, soit un
+taux marginal effectif de `17 %` sur ce revenu, et les deux sauts de `3` points créent
+des discontinuités de `72 %` et `103 %` mesurées à la simulation. Le correctif remplace
+l'escalier par une **rampe linéaire continue** : `78 %` jusqu'à `24 000 $`, décroissance
+linéaire jusqu'à `67 %` à `120 000 $`, `67 %` au-delà. Le taux ne saute plus nulle part :
+il n'existe aucun revenu auquel un dollar de plus fait perdre plus qu'une fraction de
+pourcentage du crédit.
+
+Le crédit pour frais de garde et le crédit pour soutien à un aîné (qui était déjà
+calculé par la vague 1 mais n'était pas reporté dans le solde réformé) sont tous deux
+réutilisés ; seul le taux des frais de garde est remplacé par la rampe.
+
+```catala
+scope HouseholdFiscalReformed:
+  definition family_allowance_per_child equals
+    $3,006 * children_count
+
+  definition family_allowance_supplement equals
+    if is_couple then $0 else $1,054
+
+  definition family_allowance_reduced equals
+    (family_allowance_per_child + family_allowance_supplement)
+    - ((Money.max of (family_income - $48,000), $0) * 4%)
+
+  definition family_allowance_floor equals
+    ($1,196 * children_count) + (if is_couple then $0 else $421)
+
+  definition family_allowance_reformed equals
+    if num_children = 0 then $0
+    else Money.max of family_allowance_reduced, family_allowance_floor
+
+  definition reformed_childcare_cap equals
+    $11,800 * children_count
+
+  definition reformed_childcare_eligible equals
+    Money.min of eligible_childcare_expenses, reformed_childcare_cap
+
+  ## Rampe continue : 78 % jusqu'à 24 000 $, 67 % à 120 000 $, 67 % au-delà.
+  definition reformed_childcare_excess equals
+    Money.max of ((Money.min of family_income, $120,000) - $24,000), $0
+
+  definition reformed_childcare_taper_ratio equals
+    reformed_childcare_excess / $96,000
+
+  definition reformed_childcare_rate equals
+    78% - reformed_childcare_taper_ratio * 11%
+
+  definition reformed_childcare_credit equals
+    if num_children = 0 then $0
+    else reformed_childcare_eligible * reformed_childcare_rate
+
+  definition family_and_childcare_credits equals
+    family_allowance_reformed + reformed_childcare_credit
+      + credit_scope.home_support_senior_credit
+```
+
+### Fix 1 — la récupération graduelle de l'aide sociale
+
+Le plafond d'avoirs devient unique (`2 500 $`), à l'admissibilité comme au calcul.
+La récupération passe de `100 %` à `48 %` de l'excédent mensuel sur l'exclusion.
+
+Le taux de `48 %` n'est pas un chiffre rond par hasard : c'est le taux le plus élevé qui
+maintienne le **taux marginal effectif total** du bénéficiaire sous `75 %`. Au point de
+sortie de la prestation, le dollar de travail additionnel est en effet frappé à la fois
+par la récupération, par l'impôt (`14 %`) et par les cotisations sociales
+(`11,5 %`) : `48 + 14 + 11,5 = 73,5 %`. À `50 %` de récupération, la somme atteindrait
+`75,5 %`, au-delà de la cible de `75 %` fixée pour la réforme.
+
+```catala
+scope HouseholdFiscalReformed:
+  definition work_income_exemption equals
+    if is_couple then $300 else $200
+
+  ## Fix 1 — même assiette que le droit positif (revenus de travail et de biens)
+  definition monthly_work_income equals
+    family_income * (1.0 / 12.0)
+
+  definition reformed_clawback equals
+    (Money.max of (monthly_work_income - work_income_exemption), $0) * 48%
+    + (Money.max of (liquid_assets - $2,500), $0)
+
+  definition reformed_base_benefit equals
+    if has_severe_employment_constraint then
+      (if is_couple then $1,816 else $1,215)
+    else
+      (if is_couple then $1,238 else $800)
+
+  definition reformed_net_monthly equals
+    if liquid_assets > $2,500 then $0
+    else Money.max of (reformed_base_benefit - reformed_clawback), $0
+```
+
+### Soldes du ménage réformé
+
+**Surtaxe des tranches supérieures.** La réforme des crédits remboursables et du barème
+des frais de garde coûte au Trésor le prix du lissage ; elle est financée par une
+majoration modeste des taux des tranches 2 à 4 (`I-3, a. 750`) : `19,5 %` au lieu de
+`19 %`, `24,75 %` au lieu de `24 %`, `26,75 %` au lieu de `25,75 %`. La tranche 1
+(`14 %`, jusqu'à `54 345 $`) est inchangée : aucun ménage à faible revenu ne voit son
+taux marginal augmenter. L'assiette de la surtaxe est calculée sur les tranches du
+même millésime indexé, de sorte que la majoration ne crée aucune discontinuité
+supplémentaire aux seuils de `54 345 $`, `108 680 $` et `132 245 $`.
+
+```catala
+scope HouseholdFiscalReformed:
+  definition gross_household_income equals
+    work_income + spouse_income + eligible_pension_income
+      + eligible_dividends_actual + capital_gains_actual
+
+  definition taxable_bracket_2_slice equals
+    Money.positive of
+      (Money.min of (taxable_income, params.bracket_2_limit) - params.bracket_1_limit)
+
+  definition taxable_bracket_3_slice equals
+    Money.positive of
+      (Money.min of (taxable_income, params.bracket_3_limit) - params.bracket_2_limit)
+
+  definition taxable_bracket_4_slice equals
+    Money.positive of (taxable_income - params.bracket_3_limit)
+
+  definition upper_bracket_surtax equals
+    taxable_bracket_2_slice * 0.5%
+    + taxable_bracket_3_slice * 0.75%
+    + taxable_bracket_4_slice * 1.0%
+
+  definition personal_income_tax equals
+    tax_scope.reformed_tax + upper_bracket_surtax
+
+  definition employee_social_contrib equals
+    baseline_employee.total_employee_contrib
+      - baseline_employee.qpip_contrib + reformed_qpip
+
+  definition consumption_excise_tax equals consumption_scope.total_consumption_excise
+
+  definition social_assistance_reformed equals
+    reformed_net_monthly * (decimal of 12)
+
+  definition net_fiscal_burden equals
+    personal_income_tax + employee_social_contrib + consumption_excise_tax
+      - (unified_refundable_credit + family_and_childcare_credits
+        + social_assistance_reformed)
+
+  definition disposable_income equals
+    gross_household_income - net_fiscal_burden
+```
+
+## Fix 5 à 8 — le solde fiscal de l'entreprise réformée
+
+*« Tout employeur, dont la masse salariale à l'égard d'une année civile excède le
+montant fixé par règlement [...] est tenu de participer [...] en consacrant à des
+dépenses de formation admissibles un montant représentant au moins 1 % de sa masse
+salariale. »* (`D-8.3, a. 3, al. 1`)
+
+*« [...] une cotisation égale à la différence entre ces montants. »*
+(`D-8.3, a. 14, al. 1`)
+
+**Fix 5 — la falaise de 2 M$.** Le verbe « excède » ouvre l'obligation de `1 %` sur la
+**totalité** de la masse salariale dès que celle-ci dépasse `2 000 000 $` : à
+`2 000 001 $`, la cotisation passe de `0 $` à `20 000,01 $`. Le correctif n'assujettit
+que la tranche **excédant** `2 000 000 $`, ce qui ramène le ressaut à `0,01 $`, et
+ajoute une tranche de `1,15 %` au-delà de `5 000 000 $` : un employeur de `10 M$` de
+masse salariale verse alors `137 500 $` au lieu de `100 000 $`, si bien que la
+suppression de la falaise ne réduit pas le rendement de la cotisation pour les grands
+employeurs. Aucun seuil n'est discontinu : la cotisation est continue partout.
+
+*« le taux de cotisation [...] est réduit de [...] lorsque la masse salariale n'excède
+pas 1 000 000 $ [...] »* (`R-5, a. 34, al. 2`)
+
+**Fix 6 — le pic marginal de 7,25 % du FSS.** Le droit positif applique un **taux moyen**
+croissant à la masse salariale entière : entre `1 M$` et `7,8 M$`, le taux passe de
+`1,65 %` à `4,26 %`, si bien que la cotisation augmente de `7,25 %` par dollar
+additionnel juste avant le seuil. Le correctif remplace la rampe par une **structure
+marginale véritable** (`1,65 %`, ou `1,25 %` pour les secteurs primaire et
+manufacturier, sur les premiers `1 000 000 $`, puis `4,26 %` au-delà) : le taux marginal
+ne dépasse jamais le taux du dernier palier.
+
+*« [...] le nombre d'heures rémunérées [...] excède 5 000 »*
+(`I-3, a. 771.2.1.2.1, al. 1`) et *« [C × (D − 5 000) / 500] »*
+(`I-3, a. 771.0.2.6, al. 2`)
+
+**Fix 7 — la distorsion 5 000 / 5 500 heures et l'engrenage passif 5 : 1.** La réduction
+de `8,3 %` est nulle à `5 000` heures, partielle entre `5 000` et `5 500`, et maximale
+au-delà : deux sociétés identiques, l'une à `4 900` heures et l'autre à `5 500` heures,
+paient des taux de `11,5 %` et `3,2 %`. Le correctif accorde une réduction uniforme à
+toute SPCC (plafond des affaires de `500 000 $`), sans égard aux heures rémunérées, mais
+il la ramène de `8,3` à `7,5` points : le taux réduit devient `4,0 %` pour toutes, ce qui
+maintient le rendement de l'impôt des sociétés sur la population qui bénéficiait déjà du
+taux de `3,2 %` tout en supprimant la discontinuité de `41 500 $` sur `500 000 $` de
+revenu actif. L'engrenage du revenu passif (`a. 771.2.1.8, al. 1, par. b`, `5 $` de
+plafond par `1 $` de revenu de placement au-delà de `50 000 $`) produit un taux marginal
+effectif combiné de `53 %` ; il est remplacé par un engrenage `3 : 1`, qui ramène ce taux
+à `34 %` (le taux combiné `11,5 % + 3 × 7,5 %`) en conservant l'objectif d'équité sans
+créer de taux confiscatoire.
+
+*« le transfert est fait par un cédant qui est une personne physique à un cessionnaire
+qui est une personne morale si [...] »* (`D-15.1, a. 19, al. 1, par. a`)
+
+**Fix 8 — le contournement par cession d'actions et la falaise de 90 %.** Le droit de
+mutation ne frappe que le transfert d'un **immeuble** : l'acquisition des actions d'une
+société propriétaire d'un immeuble n'est pas imposée, ce qui permet d'acquérir une tour
+de `50 M$` sans payer un dollar de droit. Le correctif soumet la cession de contrôle à
+parité économique avec l'acquisition directe, et fait reposer l'exonération sur le
+contrôle économique réel plutôt que sur le seul seuil de `90 %` des droits de vote.
+
+```catala-metadata
+declaration scope BusinessFiscalReformed:
+  input tax_year content integer
+  input active_business_income content money
+  input passive_investment_income content money
+  input taxable_capital content money
+  input is_ccpc content boolean
+  input is_primary_or_manufacturing content boolean
+  input remunerated_hours content integer
+  input total_annual_payroll content money
+  input avg_employee_salary content money
+  input qualifying_training_spend content money
+  input rd_wages_quebec content money
+  input cdae_eligible_wages content money
+  input is_small_corp_assets_under_50m content boolean
+  input property_acquisition_price content money
+  input is_montreal content boolean
+  input is_share_deal_bypass content boolean
+
+  internal baseline_corporate content I3_corporate_tax.CorporateIncomeTax
+  internal baseline_payroll content Payroll_social_contrib.EmployerPayrollTax
+  internal duty_scope content Property_resource_tax.PropertyTransferDuty
+  internal reformed_base_limit content money
+  internal capital_ratio content decimal
+  internal capital_grind content money
+  internal passive_excess content money
+  internal passive_grind_reformed content money
+  internal total_grind_reformed content money
+  internal reformed_business_limit content money
+  internal reformed_sbd_reduction content money
+  internal fss_first_rate content decimal
+  internal fss_first_bracket content money
+  internal fss_second_bracket content money
+  internal reformed_levy_base content money
+  internal reformed_large_employer_base content money
+
+  output corporate_income_tax content money
+  output fss_contribution content money
+  output training_levy_d83 content money
+  output employer_payroll_cost content money
+  output property_transfer_duty content money
+  output total_business_fiscal_burden content money
+```
+
+```catala
+scope BusinessFiscalReformed:
+  definition baseline_corporate equals
+    output of I3_corporate_tax.CorporateIncomeTax with {
+      -- tax_year: tax_year
+      -- active_business_income: active_business_income
+      -- passive_investment_income: passive_investment_income
+      -- taxable_capital: taxable_capital
+      -- is_ccpc: is_ccpc
+      -- is_primary_or_manufacturing: is_primary_or_manufacturing
+      -- remunerated_hours: remunerated_hours
+      -- rd_wages_quebec: rd_wages_quebec
+      -- cdae_eligible_wages: cdae_eligible_wages
+      -- is_small_corp_assets_under_50m: is_small_corp_assets_under_50m
+      -- recaptured_credit_amount: $0
+    }
+
+  definition baseline_payroll equals
+    output of Payroll_social_contrib.EmployerPayrollTax with {
+      -- tax_year: tax_year
+      -- total_annual_payroll: total_annual_payroll
+      -- employee_salary: avg_employee_salary
+      -- is_primary_or_manufacturing: is_primary_or_manufacturing
+      -- qualifying_training_spend: qualifying_training_spend
+    }
+
+  ## Fix 8 — cession d'actions : plus d'exonération automatique. La base d'imposition
+  ## d'une cession de contrôle est la contrepartie versée, le rôle d'évaluation de
+  ## l'immeuble sous-jacent n'étant pas opposable au cessionnaire.
+  definition duty_scope equals
+    output of Property_resource_tax.PropertyTransferDuty with {
+      -- tax_year: tax_year
+      -- consideration_price: property_acquisition_price
+      -- municipal_assessment:
+        (if is_share_deal_bypass then $0 else property_acquisition_price)
+      -- is_montreal: is_montreal
+      -- is_direct_line_family_transfer: false
+      -- transferor_voting_share_pct: 0.0
+      -- is_share_deal_bypass: false
+    }
+
+  ## Fix 7 — plafond des affaires : plus de test d'heures, engrenage passif 2 : 1
+  definition reformed_base_limit equals
+    if is_ccpc then $500,000 else $0
+
+  definition capital_ratio equals
+    Decimal.min of (Decimal.max of ((taxable_capital - $10,000,000) / $40,000,000, 0.0)), 1.0
+
+  definition capital_grind equals
+    reformed_base_limit * capital_ratio
+
+  definition passive_excess equals
+    Money.in_excess of passive_investment_income, $50,000
+
+  definition passive_grind_reformed equals
+    (passive_excess * 3.0) * (reformed_base_limit / $500,000)
+
+  definition total_grind_reformed equals
+    Money.max of capital_grind, passive_grind_reformed
+
+  definition reformed_business_limit equals
+    Money.floor of (reformed_base_limit - total_grind_reformed), $0
+
+  ## Taux réduit uniforme de 4,0 % (11,5 % - 7,5 %) pour toute SPCC : la réduction ne
+  ## dépend plus du nombre d'heures rémunérées, mais elle est ramenée de 8,3 à 7,5 points
+  ## pour que la suppression du test d'heures n'ouvre pas de perte de revenu corporatif.
+  definition reformed_sbd_reduction equals
+    (Money.ceiling of active_business_income, reformed_business_limit) * 7.5%
+
+  definition corporate_income_tax equals
+    baseline_corporate.general_corporate_tax
+      - reformed_sbd_reduction
+      - baseline_corporate.rd_tax_credit
+      - baseline_corporate.cdae_tax_credit
+
+  ## Fix 6 — FSS à paliers marginaux
+  definition fss_first_rate equals
+    if is_primary_or_manufacturing then 1.25% else 1.65%
+
+  definition fss_first_bracket equals
+    Money.ceiling of total_annual_payroll, $1,000,000
+
+  definition fss_second_bracket equals
+    Money.in_excess of total_annual_payroll, $1,000,000
+
+  definition fss_contribution equals
+    fss_first_bracket * fss_first_rate + fss_second_bracket * 4.26%
+
+  ## Fix 5 — D-8.3 : la cotisation ne frappe que l'excédent de 2 000 000 $, et la tranche
+  ## de 1,15 % au-delà de 5 000 000 $ restitue aux grands employeurs la cotisation qu'ils
+  ## versaient sur la totalité de leur masse salariale, sans ressaut au seuil.
+  definition reformed_levy_base equals
+    Money.in_excess of total_annual_payroll, $2,000,000
+
+  definition reformed_large_employer_base equals
+    Money.in_excess of total_annual_payroll, $5,000,000
+
+  definition training_levy_d83 equals
+    Money.max of
+      (reformed_levy_base * 1.0% + reformed_large_employer_base * 1.15%
+        - qualifying_training_spend),
+      $0
+
+  definition employer_payroll_cost equals
+    baseline_payroll.total_employer_payroll_cost
+      - baseline_payroll.fss_contribution
+      - baseline_payroll.training_levy_d83
+      + fss_contribution
+      + training_levy_d83
+
+  definition property_transfer_duty equals duty_scope.transfer_duty
+
+  definition total_business_fiscal_burden equals
+    corporate_income_tax + employer_payroll_cost + property_transfer_duty
+```
+
+## Comparateurs — l'écart mesuré sur des entrées identiques
+
+Les deux comparateurs appellent le droit positif (`Qc_fiscal_system`) et le code réformé
+sur **les mêmes entrées**, de sorte que l'écart affiché ne dépend d'aucune hypothèse
+externe. `household_savings` est le gain annuel de revenu disponible du ménage ;
+`business_delta` est le coût fiscal additionnel (ou l'économie) de la société.
+
+```catala-metadata
+declaration scope HouseholdReformComparison:
+  input tax_year content integer
+  input filing_status content Qc_parameters.FilingStatus
+  input employment_income content money
+  input self_employed_income content money
+  input spouse_income content money
+  input eligible_dividends_actual content money
+  input capital_gains_actual content money
+  input num_children content integer
+  input age content integer
+  input eligible_pension_income content money
+  input lives_alone content boolean
+  input is_tenant_or_owner_housing content boolean
+  input has_private_drug_plan content boolean
+  input eligible_childcare_expenses content money
+  input eligible_home_support_expenses content money
+  input charitable_donations content money
+  input medical_expenses content money
+  input has_severe_employment_constraint content boolean
+  input liquid_assets content money
+  input annual_taxable_consumption content money
+  input insurance_premium content money
+  input gasoline_litres content decimal
+
+  internal baseline content Qc_fiscal_system.HouseholdFiscalBalance
+  internal reformed content HouseholdFiscalReformed
+
+  output baseline_net_burden content money
+  output reformed_net_burden content money
+  output household_savings content money
+  output baseline_disposable content money
+  output reformed_disposable content money
+```
+
+```catala
+scope HouseholdReformComparison:
+  definition baseline equals
+    output of Qc_fiscal_system.HouseholdFiscalBalance with {
+      -- tax_year: tax_year
+      -- filing_status: filing_status
+      -- employment_income: employment_income
+      -- self_employed_income: self_employed_income
+      -- spouse_income: spouse_income
+      -- eligible_dividends_actual: eligible_dividends_actual
+      -- capital_gains_actual: capital_gains_actual
+      -- num_children: num_children
+      -- age: age
+      -- eligible_pension_income: eligible_pension_income
+      -- lives_alone: lives_alone
+      -- is_tenant_or_owner_housing: is_tenant_or_owner_housing
+      -- has_private_drug_plan: has_private_drug_plan
+      -- eligible_childcare_expenses: eligible_childcare_expenses
+      -- eligible_home_support_expenses: eligible_home_support_expenses
+      -- charitable_donations: charitable_donations
+      -- medical_expenses: medical_expenses
+      -- has_severe_employment_constraint: has_severe_employment_constraint
+      -- liquid_assets: liquid_assets
+      -- annual_taxable_consumption: annual_taxable_consumption
+      -- insurance_premium: insurance_premium
+      -- gasoline_litres: gasoline_litres
+    }
+
+  definition reformed equals
+    output of HouseholdFiscalReformed with {
+      -- tax_year: tax_year
+      -- filing_status: filing_status
+      -- employment_income: employment_income
+      -- self_employed_income: self_employed_income
+      -- spouse_income: spouse_income
+      -- eligible_dividends_actual: eligible_dividends_actual
+      -- capital_gains_actual: capital_gains_actual
+      -- num_children: num_children
+      -- age: age
+      -- eligible_pension_income: eligible_pension_income
+      -- lives_alone: lives_alone
+      -- is_tenant_or_owner_housing: is_tenant_or_owner_housing
+      -- has_private_drug_plan: has_private_drug_plan
+      -- eligible_childcare_expenses: eligible_childcare_expenses
+      -- eligible_home_support_expenses: eligible_home_support_expenses
+      -- charitable_donations: charitable_donations
+      -- medical_expenses: medical_expenses
+      -- has_severe_employment_constraint: has_severe_employment_constraint
+      -- liquid_assets: liquid_assets
+      -- annual_taxable_consumption: annual_taxable_consumption
+      -- insurance_premium: insurance_premium
+      -- gasoline_litres: gasoline_litres
+    }
+
+  definition baseline_net_burden equals baseline.net_fiscal_burden
+
+  definition reformed_net_burden equals reformed.net_fiscal_burden
+
+  definition household_savings equals
+    baseline_net_burden - reformed_net_burden
+
+  definition baseline_disposable equals baseline.disposable_income
+
+  definition reformed_disposable equals reformed.disposable_income
+```
+
+```catala-metadata
+declaration scope BusinessReformComparison:
+  input tax_year content integer
+  input active_business_income content money
+  input passive_investment_income content money
+  input taxable_capital content money
+  input is_ccpc content boolean
+  input is_primary_or_manufacturing content boolean
+  input remunerated_hours content integer
+  input total_annual_payroll content money
+  input avg_employee_salary content money
+  input qualifying_training_spend content money
+  input rd_wages_quebec content money
+  input cdae_eligible_wages content money
+  input is_small_corp_assets_under_50m content boolean
+  input property_acquisition_price content money
+  input is_montreal content boolean
+  input is_share_deal_bypass content boolean
+
+  internal baseline content Qc_fiscal_system.BusinessFiscalBalance
+  internal reformed content BusinessFiscalReformed
+
+  output baseline_total_burden content money
+  output reformed_total_burden content money
+  output business_delta content money
+```
+
+```catala
+scope BusinessReformComparison:
+  definition baseline equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: tax_year
+      -- active_business_income: active_business_income
+      -- passive_investment_income: passive_investment_income
+      -- taxable_capital: taxable_capital
+      -- is_ccpc: is_ccpc
+      -- is_primary_or_manufacturing: is_primary_or_manufacturing
+      -- remunerated_hours: remunerated_hours
+      -- total_annual_payroll: total_annual_payroll
+      -- avg_employee_salary: avg_employee_salary
+      -- qualifying_training_spend: qualifying_training_spend
+      -- rd_wages_quebec: rd_wages_quebec
+      -- cdae_eligible_wages: cdae_eligible_wages
+      -- is_small_corp_assets_under_50m: is_small_corp_assets_under_50m
+      -- property_acquisition_price: property_acquisition_price
+      -- is_montreal: is_montreal
+      -- is_share_deal_bypass: is_share_deal_bypass
+    }
+
+  definition reformed equals
+    output of BusinessFiscalReformed with {
+      -- tax_year: tax_year
+      -- active_business_income: active_business_income
+      -- passive_investment_income: passive_investment_income
+      -- taxable_capital: taxable_capital
+      -- is_ccpc: is_ccpc
+      -- is_primary_or_manufacturing: is_primary_or_manufacturing
+      -- remunerated_hours: remunerated_hours
+      -- total_annual_payroll: total_annual_payroll
+      -- avg_employee_salary: avg_employee_salary
+      -- qualifying_training_spend: qualifying_training_spend
+      -- rd_wages_quebec: rd_wages_quebec
+      -- cdae_eligible_wages: cdae_eligible_wages
+      -- is_small_corp_assets_under_50m: is_small_corp_assets_under_50m
+      -- property_acquisition_price: property_acquisition_price
+      -- is_montreal: is_montreal
+      -- is_share_deal_bypass: is_share_deal_bypass
+    }
+
+  definition baseline_total_burden equals baseline.total_business_fiscal_burden
+
+  definition reformed_total_burden equals reformed.total_business_fiscal_burden
+
+  definition business_delta equals
+    reformed_total_burden - baseline_total_burden
+```

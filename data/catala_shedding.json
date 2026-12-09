@@ -1,0 +1,2163 @@
+{
+ "corpus_coverage": [
+  {
+   "corpus_id": "I-3",
+   "title": "Loi sur les impôts",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/I-3.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 8778,
+   "live_articles": 6212,
+   "repealed_articles": 2566,
+   "status_breakdown": {
+    "repealed": 2545,
+    "replaced": 21
+   },
+   "live_words": 622151,
+   "catala_module": "I3_personal_tax, I3_refundable_credits, I3_corporate_tax"
+  },
+  {
+   "corpus_id": "T-0.1",
+   "title": "Loi sur la taxe de vente du Québec",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/T-0.1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 2080,
+   "live_articles": 1722,
+   "repealed_articles": 358,
+   "status_breakdown": {
+    "repealed": 284,
+    "spent": 74
+   },
+   "live_words": 126309,
+   "catala_module": "Consumption_excise_tax"
+  },
+  {
+   "corpus_id": "I-1",
+   "title": "Loi concernant l’impôt sur la vente en détail",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/I-1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 142,
+   "live_articles": 106,
+   "repealed_articles": 36,
+   "status_breakdown": {
+    "repealed": 33,
+    "replaced": 2,
+    "spent": 1
+   },
+   "live_words": 7564,
+   "catala_module": "Consumption_excise_tax"
+  },
+  {
+   "corpus_id": "I-2",
+   "title": "Loi concernant l’impôt sur le tabac",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/I-2.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 125,
+   "live_articles": 90,
+   "repealed_articles": 35,
+   "status_breakdown": {
+    "repealed": 33,
+    "replaced": 1,
+    "spent": 1
+   },
+   "live_words": 6882,
+   "catala_module": "Consumption_excise_tax"
+  },
+  {
+   "corpus_id": "T-1",
+   "title": "Loi concernant la taxe sur les carburants",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/T-1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 146,
+   "live_articles": 113,
+   "repealed_articles": 33,
+   "status_breakdown": {
+    "repealed": 31,
+    "replaced": 1,
+    "spent": 1
+   },
+   "live_words": 10664,
+   "catala_module": "Consumption_excise_tax"
+  },
+  {
+   "corpus_id": "T-4",
+   "title": "Loi concernant la taxe sur les télécommunications",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/T-4.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 17,
+   "live_articles": 13,
+   "repealed_articles": 4,
+   "status_breakdown": {
+    "repealed": 3,
+    "spent": 1
+   },
+   "live_words": 753,
+   "catala_module": "Consumption_excise_tax"
+  },
+  {
+   "corpus_id": "R-9",
+   "title": "Loi sur le régime de rentes du Québec",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/R-9.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 427,
+   "live_articles": 320,
+   "repealed_articles": 107,
+   "status_breakdown": {
+    "repealed": 88,
+    "replaced": 18,
+    "spent": 1
+   },
+   "live_words": 28313,
+   "catala_module": "Payroll_social_contrib"
+  },
+  {
+   "corpus_id": "A-29.011",
+   "title": "Loi sur l’assurance parentale",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/A-29.011.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 231,
+   "live_articles": 158,
+   "repealed_articles": 73,
+   "status_breakdown": {
+    "repealed": 55,
+    "replaced": 4,
+    "spent": 14
+   },
+   "live_words": 12070,
+   "catala_module": "Payroll_social_contrib"
+  },
+  {
+   "corpus_id": "R-5",
+   "title": "Loi sur la Régie de l’assurance maladie du Québec",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/R-5.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 174,
+   "live_articles": 141,
+   "repealed_articles": 33,
+   "status_breakdown": {
+    "repealed": 32,
+    "spent": 1
+   },
+   "live_words": 14669,
+   "catala_module": "Payroll_social_contrib"
+  },
+  {
+   "corpus_id": "A-29.01",
+   "title": "Loi sur l’assurance médicaments",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/A-29.01.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 187,
+   "live_articles": 137,
+   "repealed_articles": 50,
+   "status_breakdown": {
+    "notInForce": 1,
+    "repealed": 24,
+    "spent": 25
+   },
+   "live_words": 11304,
+   "catala_module": "Payroll_social_contrib"
+  },
+  {
+   "corpus_id": "D-8.3",
+   "title": "Loi favorisant le développement et la reconnaissance des compétences de la main-d’oeuvre",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/D-8.3.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 91,
+   "live_articles": 59,
+   "repealed_articles": 32,
+   "status_breakdown": {
+    "repealed": 12,
+    "spent": 20
+   },
+   "live_words": 3460,
+   "catala_module": "Payroll_social_contrib"
+  },
+  {
+   "corpus_id": "N-1.1",
+   "title": "Loi sur les normes du travail",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/N-1.1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 353,
+   "live_articles": 277,
+   "repealed_articles": 76,
+   "status_breakdown": {
+    "notInForce": 1,
+    "repealed": 57,
+    "replaced": 4,
+    "spent": 14
+   },
+   "live_words": 18827,
+   "catala_module": "Payroll_social_contrib, Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-15.1",
+   "title": "Loi concernant les droits sur les mutations immobilières",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/D-15.1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 61,
+   "live_articles": 55,
+   "repealed_articles": 6,
+   "status_breakdown": {
+    "repealed": 5,
+    "spent": 1
+   },
+   "live_words": 5511,
+   "catala_module": "Property_resource_tax"
+  },
+  {
+   "corpus_id": "I-0.4",
+   "title": "Loi sur l’impôt minier",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/I-0.4.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 269,
+   "live_articles": 153,
+   "repealed_articles": 116,
+   "status_breakdown": {
+    "repealed": 115,
+    "spent": 1
+   },
+   "live_words": 14890,
+   "catala_module": "Property_resource_tax"
+  },
+  {
+   "corpus_id": "F-2.1",
+   "title": "Loi sur la fiscalité municipale",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/F-2.1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 1007,
+   "live_articles": 553,
+   "repealed_articles": 454,
+   "status_breakdown": {
+    "renumbered": 1,
+    "repealed": 215,
+    "replaced": 16,
+    "spent": 222
+   },
+   "live_words": 52389,
+   "catala_module": "Property_resource_tax"
+  },
+  {
+   "corpus_id": "A-13.1.1",
+   "title": "Loi sur l’aide aux personnes et aux familles",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/A-13.1.1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 243,
+   "live_articles": 184,
+   "repealed_articles": 59,
+   "status_breakdown": {
+    "notInForce": 3,
+    "repealed": 15,
+    "spent": 41
+   },
+   "live_words": 12490,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-13.1.1,R.1",
+   "title": "Règlement sur l’aide aux personnes et aux familles",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-13.1.1,R.1.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 356,
+   "live_articles": 340,
+   "repealed_articles": 16,
+   "status_breakdown": {
+    "revoked": 16
+   },
+   "live_words": 26324,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001",
+   "title": "Loi sur les accidents du travail et les maladies professionnelles",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/A-3.001.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 800,
+   "live_articles": 552,
+   "repealed_articles": 248,
+   "status_breakdown": {
+    "repealed": 166,
+    "replaced": 8,
+    "spent": 74
+   },
+   "live_words": 39806,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2011)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2011",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2011).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2011",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2012)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2012",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2012).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2012",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2013)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2013",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2013).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2013",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2014)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2014",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2014).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2014",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2015)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2015",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2015).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2015",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2016)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2016",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2016).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2016",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2017)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2017",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2017).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2017",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2018)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2018",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2018).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2018",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2019)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2019",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2019).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2019",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2020)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2020",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2020).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2020",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2021)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2021",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2021).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2021",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2022)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2022",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2022).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2022",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2023)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2023",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2023).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2023",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2024)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2024",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2024).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2024",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2025)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2025",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2025).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2025",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.11(2026)",
+   "title": "Règlement sur les pourcentages applicables aux fins de fixer la cotisation des employeurs tenus personnellement au paiement des prestations pour l’année 2026",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.11(2026).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2026",
+   "total_articles": 4,
+   "live_articles": 3,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 76,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2011)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2011",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2011).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2011",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2012)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2012",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2012).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2012",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2013)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2013",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2013).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2013",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2014)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2014",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2014).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2014",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2015)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2015",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2015).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2015",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2016)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2016",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2016).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2016",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2017)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2017",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2017).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2017",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2018)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2018",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2018).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2018",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2019)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2019",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2019).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2019",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2020)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2020",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2020).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2020",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2021)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2021",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2021).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2021",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2022)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2022",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2022).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2022",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2023)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2023",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2023).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2023",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 254,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2024)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2024",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2024).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2024",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2025)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2025",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2025).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2025",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-3.001,R.15(2026)",
+   "title": "Règlement sur la table des indemnités de remplacement du revenu payables en vertu de la Loi sur les accidents du travail et les maladies professionnelles et des indemnités payables en vertu de la Loi sur les accidents du travail pour l’année 2026",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/A-3.001,R.15(2026).json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": "2026",
+   "total_articles": 5,
+   "live_articles": 4,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 256,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-25",
+   "title": "Loi sur l’assurance automobile",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/A-25.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 348,
+   "live_articles": 278,
+   "repealed_articles": 70,
+   "status_breakdown": {
+    "notInForce": 1,
+    "repealed": 55,
+    "replaced": 13,
+    "spent": 1
+   },
+   "live_words": 19072,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2",
+   "title": "Loi sur les décrets de convention collective",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/D-2.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 93,
+   "live_articles": 89,
+   "repealed_articles": 4,
+   "status_breakdown": {
+    "repealed": 3,
+    "spent": 1
+   },
+   "live_words": 5000,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "A-6.002",
+   "title": "Loi sur l’administration fiscale",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/A-6.002.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 519,
+   "live_articles": 448,
+   "repealed_articles": 71,
+   "status_breakdown": {
+    "repealed": 70,
+    "spent": 1
+   },
+   "live_words": 44859,
+   "catala_module": "Tax_admin_penalties"
+  },
+  {
+   "corpus_id": "L-0.1,R.2",
+   "title": "Règlement sur les frais exigibles par La Financière agricole du Québec",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/L-0.1,R.2.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 24,
+   "live_articles": 24,
+   "repealed_articles": 0,
+   "status_breakdown": {},
+   "live_words": 1310,
+   "catala_module": "Tax_admin_penalties"
+  },
+  {
+   "corpus_id": "T-11.011",
+   "title": "Loi sur la transparence et l’éthique en matière de lobbyisme",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/T-11.011.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 80,
+   "live_articles": 72,
+   "repealed_articles": 8,
+   "status_breakdown": {
+    "repealed": 3,
+    "spent": 5
+   },
+   "live_words": 3804,
+   "catala_module": "Tax_admin_penalties"
+  },
+  {
+   "corpus_id": "V-6.1",
+   "title": "Loi sur les villages nordiques et l’Administration régionale Kativik",
+   "kind": "statute",
+   "corpus_file": "build/rlrq/lc/V-6.1.json",
+   "asof": 20261015,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 502,
+   "live_articles": 485,
+   "repealed_articles": 17,
+   "status_breakdown": {
+    "renumbered": 1,
+    "repealed": 13,
+    "replaced": 1,
+    "spent": 2
+   },
+   "live_words": 28623,
+   "catala_module": "Tax_admin_penalties"
+  },
+  {
+   "corpus_id": "D-2,R.1",
+   "title": "Décret sur les agents de sécurité",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.1.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 81,
+   "live_articles": 68,
+   "repealed_articles": 13,
+   "status_breakdown": {
+    "replaced": 5,
+    "revoked": 8
+   },
+   "live_words": 4498,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.10",
+   "title": "Décret sur l’industrie des services automobiles de la région de Montréal",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.10.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 106,
+   "live_articles": 83,
+   "repealed_articles": 23,
+   "status_breakdown": {
+    "replaced": 20,
+    "revoked": 3
+   },
+   "live_words": 5956,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.11",
+   "title": "Décret sur l’industrie des services automobiles des régions de Québec et de Lévis",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.11.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 157,
+   "live_articles": 76,
+   "repealed_articles": 81,
+   "status_breakdown": {
+    "replaced": 6,
+    "revoked": 19,
+    "spent": 56
+   },
+   "live_words": 5253,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.12",
+   "title": "Décret sur l’installation d’équipement pétrolier",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.12.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 83,
+   "live_articles": 74,
+   "repealed_articles": 9,
+   "status_breakdown": {
+    "revoked": 9
+   },
+   "live_words": 3278,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.13",
+   "title": "Décret sur l’industrie des matériaux de construction",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.13.json",
+   "asof": 20260430,
+   "doc_status": "A",
+   "edition": null,
+   "total_articles": 143,
+   "live_articles": 0,
+   "repealed_articles": 143,
+   "status_breakdown": {
+    "repealed": 143
+   },
+   "live_words": 0,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.14",
+   "title": "Décret sur l’industrie de la menuiserie métallique de la région de Montréal",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.14.json",
+   "asof": 20251130,
+   "doc_status": "A",
+   "edition": null,
+   "total_articles": 59,
+   "live_articles": 0,
+   "repealed_articles": 59,
+   "status_breakdown": {
+    "repealed": 59
+   },
+   "live_words": 0,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.15",
+   "title": "Décret sur le personnel d’entretien d’édifices publics de la région de Montréal",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.15.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 84,
+   "live_articles": 79,
+   "repealed_articles": 5,
+   "status_breakdown": {
+    "renumbered": 3,
+    "replaced": 1,
+    "revoked": 1
+   },
+   "live_words": 4674,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.16.1",
+   "title": "Décret sur le personnel de l’industrie de la signalisation routière du Québec",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.16.1.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 56,
+   "live_articles": 55,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 3209,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.16",
+   "title": "Décret sur le personnel d’entretien d’édifices publics de la région de Québec",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.16.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 96,
+   "live_articles": 87,
+   "repealed_articles": 9,
+   "status_breakdown": {
+    "replaced": 1,
+    "revoked": 7,
+    "spent": 1
+   },
+   "live_words": 4453,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.17",
+   "title": "Règlement général visant à encadrer les règlements d’un comité paritaire",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.17.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 66,
+   "live_articles": 65,
+   "repealed_articles": 1,
+   "status_breakdown": {
+    "spent": 1
+   },
+   "live_words": 3683,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.2",
+   "title": "Décret sur l’industrie du camionnage de la région de Montréal",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.2.json",
+   "asof": 20140930,
+   "doc_status": "A",
+   "edition": null,
+   "total_articles": 89,
+   "live_articles": 0,
+   "repealed_articles": 89,
+   "status_breakdown": {
+    "repealed": 89
+   },
+   "live_words": 0,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.3",
+   "title": "Décret sur l’industrie du camionnage de la région de Québec",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.3.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 129,
+   "live_articles": 123,
+   "repealed_articles": 6,
+   "status_breakdown": {
+    "replaced": 2,
+    "revoked": 4
+   },
+   "live_words": 7087,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.4",
+   "title": "Décret sur les coiffeurs de la région de l’Outaouais",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.4.json",
+   "asof": 20200715,
+   "doc_status": "A",
+   "edition": null,
+   "total_articles": 67,
+   "live_articles": 0,
+   "repealed_articles": 67,
+   "status_breakdown": {
+    "repealed": 67
+   },
+   "live_words": 0,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.5",
+   "title": "Décret sur l’enlèvement des déchets solides de la région de Montréal",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.5.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 66,
+   "live_articles": 63,
+   "repealed_articles": 3,
+   "status_breakdown": {
+    "revoked": 3
+   },
+   "live_words": 3039,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.6",
+   "title": "Décret sur l’industrie des services automobiles des régions d’Arthabaska, Granby, Sherbrooke et Thetford Mines",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.6.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 90,
+   "live_articles": 81,
+   "repealed_articles": 9,
+   "status_breakdown": {
+    "replaced": 7,
+    "revoked": 2
+   },
+   "live_words": 5204,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.7",
+   "title": "Décret sur l’industrie des services automobiles de Chapais, de Chibougamau, du Lac Saint-Jean et du Saguenay",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.7.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 90,
+   "live_articles": 78,
+   "repealed_articles": 12,
+   "status_breakdown": {
+    "replaced": 7,
+    "revoked": 5
+   },
+   "live_words": 5202,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.8",
+   "title": "Décret sur l’industrie des services automobiles des régions de Drummond et de la Mauricie",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.8.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 75,
+   "live_articles": 66,
+   "repealed_articles": 9,
+   "status_breakdown": {
+    "replaced": 6,
+    "revoked": 3
+   },
+   "live_words": 4386,
+   "catala_module": "Social_benefits_labour"
+  },
+  {
+   "corpus_id": "D-2,R.9",
+   "title": "Décret sur l’industrie des services automobiles des régions Lanaudière-Laurentides",
+   "kind": "regulation",
+   "corpus_file": "build/rlrq/rc/D-2,R.9.json",
+   "asof": 20260701,
+   "doc_status": "J",
+   "edition": null,
+   "total_articles": 97,
+   "live_articles": 80,
+   "repealed_articles": 17,
+   "status_breakdown": {
+    "replaced": 17
+   },
+   "live_words": 5618,
+   "catala_module": "Social_benefits_labour"
+  }
+ ],
+ "shedding_proposals": [
+  {
+   "id": "i3_personal_tax:SHED-776.41.14-STUDENT-TRANSFER",
+   "title": "a. 776.41.14 — student transfer",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 3,
+   "measured_words_affected": 335,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "The maximum transferable amount is 14% x $12,638 = $1,769.32 per student. Replacing the per-session formula with a single flat amount of $12,638 transferred at 14% (the current maximum) would keep the maximum benefit identical, remove the 18-month interpolation and the A - B - C computation, and cost nothing at the cap while removing an entire class of proration disputes.",
+   "rationale": "The credit is a per-session computation ($12,638 for two sessions, $12,638 - $3,537 for one) that depends on the student's own tax, on amounts deducted under 752.0.0.4 to 752.0.0.6 and on monthly proration for 18-year-olds. It duplicates the tuition credit of 752.0.18.10 and requires the parent and the student to file jointly-supported forms.",
+   "replaces_with": "The credit is a per-session computation ($12,638 for two sessions, $12,638 - $3,537 for one) that depends on the student's own tax, on amounts deducted under 752.0.0.4 to 752.0.0.6 and on monthly proration for 18-year-olds. It duplicates the tuition credit of 752.0.18.10 and requires the parent and the student to file jointly-supported forms.",
+   "measurement_basis": "3 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_personal_tax_findings.json"
+  },
+  {
+   "id": "i3_personal_tax:SHED-752.0.7.4-SENIOR-AMOUNTS",
+   "title": "a. 752.0.7.4 — senior amounts",
+   "type": "policy_simplification",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 3,
+   "measured_words_affected": 196,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Consolidating the three amounts into an expanded basic personal amount for filers aged 65 and over ($18,952 + $7,621 = $26,573), granting it per individual and abolishing the clawback is verified by the test TestReformSeniorConsolidation: a senior living alone with $30,000 of income and $10,000 of pension income pays exactly the same $479.78 under both regimes (no windfall at the bottom), while a senior with $60,000 pays $688.93 less (the 2.625% surtax removed). The reform therefore shifts about $689 per high-income senior into a single flat per-person amount and removes three conditions, one cross-reference and one clawback, with no change for the poorest seniors.",
+   "rationale": "Three eligibility tracks, five conditions on the domestic establishment, a cross-referenced pension-income definition (752.0.8), an aggregation of the spouse's amounts with no allocation rule, and a family-income clawback all serve a maximum credit of 14% x $7,621 = $1,066.94 per spouse. The clawback adds 2.625% to the marginal rate, and the article gives no rule on which spouse claims it.",
+   "replaces_with": "Three eligibility tracks, five conditions on the domestic establishment, a cross-referenced pension-income definition (752.0.8), an aggregation of the spouse's amounts with no allocation rule, and a family-income clawback all serve a maximum credit of 14% x $7,621 = $1,066.94 per spouse. The clawback adds 2.625% to the marginal rate, and the article gives no rule on which spouse claims it.",
+   "measurement_basis": "3 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_personal_tax_findings.json"
+  },
+  {
+   "id": "i3_personal_tax:SHED-752.0.10.6-FIRST-TIER",
+   "title": "a. 752.0.10.6 — first tier",
+   "type": "policy_simplification",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 35,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Abolishing the tier and applying 24%/25.75% from the first dollar costs at most $8 per filer with donations (verified: a $1,000 donation at $60,000 of income yields $240 instead of $232, a $8 difference, test TestReformCharitableFirstTier) and removes one rate, one threshold and one branch from the computation. Repealing paragraphs a to d of the first paragraph has no fiscal effect at all for years after 2016.",
+   "rationale": "The 20% first tier changes the credit by 4 percentage points on the first $200, i.e. at most $8 per return, at the price of a third rate, an extra threshold and a three-branch computation. The four historical schedules of paragraphs a to d are spent and only add reading cost.",
+   "replaces_with": "The 20% first tier changes the credit by 4 percentage points on the first $200, i.e. at most $8 per return, at the price of a third rate, an extra threshold and a three-branch computation. The four historical schedules of paragraphs a to d are spent and only add reading cost.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_personal_tax_findings.json"
+  },
+  {
+   "id": "i3_personal_tax:SHED-752.0.10.0.3-WORK-CREDIT-SENIORS",
+   "title": "a. 752.0.10.0.3 — work credit seniors",
+   "type": "policy_simplification",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 69,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Folding the maximum $1,750 into the age-65 amount of article 752.0.7.4 would cost at most $1,750 x 14% = $245 per senior otherwise entitled to the cap, i.e. about $0.1% of personal income tax revenue, and would remove a formula that can invert into a $15,295 tax increase.",
+   "rationale": "The credit tops out at 14% x $12,500 = $1,750, requires a separate eligible-work-income computation, and as drafted becomes negative (see finding I3-752.0.10.0.3-NEGATIVE). A flat age-65 amount reaches the same policy objective with one condition instead of four.",
+   "replaces_with": "The credit tops out at 14% x $12,500 = $1,750, requires a separate eligible-work-income computation, and as drafted becomes negative (see finding I3-752.0.10.0.3-NEGATIVE). A flat age-65 amount reaches the same policy objective with one condition instead of four.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_personal_tax_findings.json"
+  },
+  {
+   "id": "i3_personal_tax:SHED-752.0.1-DEPENDANT-SESSIONS",
+   "title": "a. 752.0.1 — dependant sessions",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 42,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Paragraph d: maximum $990.36 per child (14% x $3,537 x 2); paragraph f: $721.56 per dependant (14% x $5,154). Replacing both with a single per-dependant amount of $5,154 would keep the maximum benefit for the ordinary case, remove the session-by-session tracking and delete eight repealed paragraphs from the statute.",
+   "rationale": "Paragraph d's target population is nearly empty and requires per-session attestations; paragraph f's five-condition test duplicates the dependency test used elsewhere in the Act. The section survives with two live paragraphs out of twelve.",
+   "replaces_with": "Paragraph d's target population is nearly empty and requires per-session attestations; paragraph f's five-condition test duplicates the dependency test used elsewhere in the Act. The section survives with two live paragraphs out of twelve.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_personal_tax_findings.json"
+  },
+  {
+   "id": "i3_personal_tax:SHED-752.0.7.4-SOCIAL-ASSISTANCE-PRORATION",
+   "title": "a. 752.0.7.4 — social assistance proration",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 0,
+   "measured_words_affected": 0,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "The proration changes the credit by 14% x $3,307 / 12 = $38.58 per month of overlap per filer; replacing it with a single annual condition (benefit received on 31 December) keeps the same annual cost for the typical case and removes the monthly reconciliation.",
+   "rationale": "These paragraphs encode the interaction between the tax system and last-resort social assistance month by month, inside a credit whose maximum is $1,066.94, and they require the administration to reconcile monthly welfare records with annual tax data.",
+   "replaces_with": "These paragraphs encode the interaction between the tax system and last-resort social assistance month by month, inside a credit whose maximum is $1,066.94, and they require the administration to reconcile monthly welfare records with annual tax data.",
+   "measurement_basis": "1 article(s) déjà comptés par une proposition antérieure, retirés d'ici; aucun article numéroté résolu dans le corpus; portée purement rédactionnelle",
+   "source_file": "catala/notes/i3_personal_tax_findings.json"
+  },
+  {
+   "id": "i3_refundable_credits:S1",
+   "title": "Sortir les 32 articles de versements anticipes de la Loi",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 32,
+   "measured_words_affected": 4553,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "32 des 66 articles de la serie 1029.8.116.* (48 %) portent sur les avances et versements, non sur le droit au credit.",
+   "rationale": "32 des 66 articles de la serie 1029.8.116.* (48 %) portent sur les avances et versements, non sur le droit au credit.",
+   "replaces_with": "Transferer l'ensemble du regime des avances dans un reglement (comme le fait deja la Loi pour les seuils) et ne conserver dans la Loi que la formule annuelle et la date d'exigibilite. Gain : 32 articles sur 66, soit 48 % de la serie.",
+   "measurement_basis": "32 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_refundable_credits_findings.json"
+  },
+  {
+   "id": "i3_refundable_credits:S2",
+   "title": "Sortir les 42 articles d'administration de Retraite Quebec",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 60,
+   "measured_words_affected": 6437,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "42 des 130 articles de la serie 1029.8.61.* (32 %) mentionnent Retraite Quebec et portent sur l'administration, les ententes, les emprunts et la reddition de comptes, non sur le calcul des prestations.",
+   "rationale": "42 des 130 articles de la serie 1029.8.61.* (32 %) mentionnent Retraite Quebec et portent sur l'administration, les ententes, les emprunts et la reddition de comptes, non sur le calcul des prestations.",
+   "replaces_with": "Deplacer ces articles dans la Loi sur Retraite Quebec (RLRQ, c. R-26.3), qui leur fournit deja au deuxieme alinea de l'article 1029.8.61.50 le fondement de leurs pouvoirs. Gain : 42 articles sur 130.",
+   "measurement_basis": "60 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_refundable_credits_findings.json"
+  },
+  {
+   "id": "i3_refundable_credits:S3",
+   "title": "Une seule section de definitions pour les six credits",
+   "type": "structural_consolidation",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 6,
+   "measured_words_affected": 230,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "4 definitions de conjoint admissible, 4 de particulier admissible, 4 de revenu familial, 4 de residence, 4 de non-residence. 104 articles de la Loi emploient la seule expression particulier admissible.",
+   "rationale": "4 definitions de conjoint admissible, 4 de particulier admissible, 4 de revenu familial, 4 de residence, 4 de non-residence. 104 articles de la Loi emploient la seule expression particulier admissible.",
+   "replaces_with": "Une section unique de definitions (au debut du chapitre III.1) pour conjoint admissible, particulier admissible, enfant a charge admissible, revenu familial, annee de reference et detention de plus de 183 jours, avec une seule regle de citoyennete. Gain estime : une vingtaine d'articles supprimes et surtout l'elimination des divergences de fond entre credits.",
+   "measurement_basis": "6 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_refundable_credits_findings.json"
+  },
+  {
+   "id": "i3_refundable_credits:S4",
+   "title": "Un seul mecanisme d'indexation et un seul avis a la Gazette",
+   "type": "structural_consolidation",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 68,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Deux avis annuels distincts pour des montants mathematiquement lies, plus des montants imprimes non indexes dans le meme chapitre (2 400 $, 3 600 $, 60 135 $, 100 000 $, 19 500 $) et des montants indexes a des millesimes differents (39 160 $ date d'environ 2022, 2 515 $ date d'environ 2019 : les deux atteignent 2026 par des facteurs de 1,105 et de 1,195).",
+   "rationale": "Deux avis annuels distincts pour des montants mathematiquement lies, plus des montants imprimes non indexes dans le meme chapitre (2 400 $, 3 600 $, 60 135 $, 100 000 $, 19 500 $) et des montants indexes a des millesimes differents (39 160 $ date d'environ 2022, 2 515 $ date d'environ 2019 : les deux atteignent 2026 par des facteurs de 1,105 et de 1,195).",
+   "replaces_with": "Un article unique d'indexation (facteur unique applique a tous les montants du chapitre) et un avis unique a la Gazette. Gain : suppression de deux articles et de deux millesimes divergents, et surtout possibilite de verifier la coherence des seuils par calcul.",
+   "measurement_basis": "1 article(s) déjà comptés par une proposition antérieure, retirés d'ici",
+   "source_file": "catala/notes/i3_refundable_credits_findings.json"
+  },
+  {
+   "id": "i3_refundable_credits:S5",
+   "title": "Fusionner la prime au travail et l'allocation famille",
+   "type": "policy_simplification",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 22,
+   "measured_words_affected": 2277,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Les deux credits partagent la meme assiette (revenu familial), le meme objet (soutenir le revenu des familles), et leurs seuils sont explicitement lies par l'article 1029.8.61.22. Leur superposition cree 10 % + 4 % = 14 % de recuperation cumulee sur la meme tranche de revenu, en plus des 19 % d'impot.",
+   "rationale": "Les deux credits partagent la meme assiette (revenu familial), le meme objet (soutenir le revenu des familles), et leurs seuils sont explicitement lies par l'article 1029.8.61.22. Leur superposition cree 10 % + 4 % = 14 % de recuperation cumulee sur la meme tranche de revenu, en plus des 19 % d'impot.",
+   "replaces_with": "Une prestation unique a deux composantes (composante travail, composante enfant), avec un seul taux de recuperation et un seul seuil, comme le fait le systeme federal avec la Prestation canadienne pour enfants et l'Allocation canadienne pour les travailleurs. Gain : environ 70 articles remplaces par une dizaine.",
+   "measurement_basis": "72 article(s) déjà comptés par une proposition antérieure, retirés d'ici",
+   "source_file": "catala/notes/i3_refundable_credits_findings.json"
+  },
+  {
+   "id": "i3_refundable_credits:S6",
+   "title": "Renumeroter la zone morte 1029.8.61.61 a 1029.8.61.96",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 0,
+   "measured_words_affected": 0,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "36 numeros d'articles entierement abroges, plus 9 sous-numeros abroges avant une nouvelle serie qui commence a 96.10.",
+   "rationale": "36 numeros d'articles entierement abroges, plus 9 sous-numeros abroges avant une nouvelle serie qui commence a 96.10.",
+   "replaces_with": "Renumeroter la serie et supprimer les numeros morts, ou adopter une clause de renumerotage automatique a chaque abrogation complete d'un article.",
+   "measurement_basis": "0 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_refundable_credits_findings.json"
+  },
+  {
+   "id": "i3_corporate_tax:Dizaines de crédits sectoriels I-3, a. 1029.8.36.* (multimédia, CDAE, biotechnologies, technologies de ",
+   "title": "Dizaines de crédits sectoriels I-3, a. 1029.8.36.* (multimédia, CDAE, biotechnologies, technologies de l'information, nouvelle économie, installation admissible, financement admissible)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 85,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Mêmes définitions recopiées avec variantes, mêmes attestations, même plafond par employé; la consolidation réduit de plusieurs centaines d'articles le chapitre I-3 et supprime l'arbitrage entre sections.",
+   "replaces_with": "Consolider en un crédit unique de main-d'œuvre admissible, à taux paramétré par secteur et plafond global par employé.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_corporate_tax_findings.json"
+  },
+  {
+   "id": "i3_corporate_tax:Impôts de la partie III visant des crédits abrogés (aa. 1129.45.0.2 à 1129.45.0.9)",
+   "title": "Impôts de la partie III visant des crédits abrogés (aa. 1129.45.0.2 à 1129.45.0.9)",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 8,
+   "measured_words_affected": 1064,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Plusieurs centaines de citations maintenues par renvoi à des crédits éteints; le calcul de l'impôt net devient indéterminable pour le contribuable.",
+   "replaces_with": "Déplacer vers un régime historique (annexe de droit transitoire) avec date de péremption, et ne conserver au corps de la Loi que la recapture des crédits en vigueur.",
+   "measurement_basis": "8 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_corporate_tax_findings.json"
+  },
+  {
+   "id": "i3_corporate_tax:Rampe (D - 5 000) / 500 de l'article 771.0.2.6, al. 1, b, ii",
+   "title": "Rampe (D - 5 000) / 500 de l'article 771.0.2.6, al. 1, b, ii",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "I-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 43,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "La lettre E est à taux nul depuis le 31 décembre 2020: elle n'a plus d'effet et alourdit la formule. Les dispositions transitoires par jours concernent des années révolues.",
+   "replaces_with": "Élargir la plage de phase-in et supprimer la lettre E (désormais nulle depuis 2021) ainsi que les dispositions transitoires par proportion de jours antérieurs à 2018.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/i3_corporate_tax_findings.json"
+  },
+  {
+   "id": "payroll_social_contrib:Six assiettes et huit seuils répartis sur six lois (R-9, A-29.011, R-5, A-29.01, D-8.3, N-1.1)",
+   "title": "Six assiettes et huit seuils répartis sur six lois (R-9, A-29.011, R-5, A-29.01, D-8.3, N-1.1)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "R-9",
+    "A-29.011",
+    "R-5",
+    "A-29.01",
+    "D-8.3",
+    "N-1.1"
+   ],
+   "measured_articles_affected": 0,
+   "measured_words_affected": 0,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Les six prélèvements frappent la même matière (la rémunération) avec des bornes incohérentes : 3 500 $ d'exemption au RRQ, 2 000 $ de plancher à la RQAP, aucun plancher au CNT, 103 000 $ de plafond à la RQAP et au CNT, 74 600 $ et 85 000 $ au RRQ, 1 M$ et 7,8 M$ au FSS, 2 M$ à la formation. Une assiette et un plafond uniques supprimeraient quatre des six interactions croisées et rendraient la charge calculable en une seule formule.",
+   "replaces_with": "Unifier en un seul « Barème des cotisations de paie du Québec » : une assiette annuelle par personne (le salaire assujetti), un plafond commun (le maximum des gains assurables), un taux salarial unique, un taux patronal unique, et un seul seuil d'assujettissement par employeur. Les spécificités (palier 2 du RRQ, volet formation, volet médicaments) deviennent des lignes du barème plutôt que des lois distinctes.",
+   "measurement_basis": "aucun article numéroté résolu dans le corpus; portée purement rédactionnelle",
+   "source_file": "catala/notes/payroll_social_contrib_findings.json"
+  },
+  {
+   "id": "payroll_social_contrib:Échelle annuelle des taux de cotisation de base du RRQ (R-9, a. 44.1, al. 1 à 4: 52 taux de 1966 ",
+   "title": "Échelle annuelle des taux de cotisation de base du RRQ (R-9, a. 44.1, al. 1 à 4: 52 taux de 1966 à 2017, puis clause d'équilibre)",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "R-9"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 378,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Les taux antérieurs à 2018 sont sans effet pour tout calcul courant, occupent la majorité du texte de l'article et empêchent une formalisation exacte du calcul rétroactif. La clause d'équilibre délègue de toute façon le taux à une publication administrative.",
+   "replaces_with": "Remplacer l'énumération historique par un paramètre unique « taux de cotisation de base de l'année », publié par Retraite Québec, accompagné de la clause d'ajustement de l'a. 44.1, al. 4 modélisée comme une entrée (taux d'équilibre publié).",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/payroll_social_contrib_findings.json"
+  },
+  {
+   "id": "payroll_social_contrib:Rampe quadratique du FSS (R-5, a. 34, al. 2 et 3, paramètres A, B, C, D, E)",
+   "title": "Rampe quadratique du FSS (R-5, a. 34, al. 2 et 3, paramètres A, B, C, D, E)",
+   "type": "policy_simplification",
+   "chapters": [
+    "R-5"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 535,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "La rampe actuelle produit un taux marginal de 7,25 % pour un taux affiché de 4,26 % et un coude de 1,65 % à 2,03 % au premier seuil. Un barème par tranche conserve le même rendement pour une masse salariale médiane tout en éliminant la distorsion au seuil.",
+   "replaces_with": "Remplacer la formule A + (B × C) appliquée à la masse entière par un barème progressif par tranche : taux nuls ou réduits sous 1 M$, taux marginal croissant par tranche jusqu'au seuil, taux de tête au-delà. Le taux affiché devient le taux marginal, et le taux moyen ne dépasse jamais 4,26 %.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/payroll_social_contrib_findings.json"
+  },
+  {
+   "id": "payroll_social_contrib:Falaise de 2 000 000 $ de la cotisation de formation (D-8.3, a. 3, al. 1)",
+   "title": "Falaise de 2 000 000 $ de la cotisation de formation (D-8.3, a. 3, al. 1)",
+   "type": "policy_simplification",
+   "chapters": [
+    "D-8.3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 51,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "La cotisation reste identique au-delà de 2 M$ tout en supprimant une falaise de 20 000,01 $ sur un dollar de paie et le gain du morcellement en entités sous le seuil (1 % de la masse du groupe par année).",
+   "replaces_with": "Remplacer le seuil d'assujettissement (« excède ») par une franchise : 1 % × max(0, masse salariale − 2 000 000 $). Supprimer corrélativement l'exception textuelle qui en fait un interrupteur et ajouter une règle d'agrégation par groupe associé.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/payroll_social_contrib_findings.json"
+  },
+  {
+   "id": "payroll_social_contrib:Falaise de 2 000 $ de la RQAP (A-29.011, a. 54) et absence d'exemption de base",
+   "title": "Falaise de 2 000 $ de la RQAP (A-29.011, a. 54) et absence d'exemption de base",
+   "type": "policy_simplification",
+   "chapters": [
+    "A-29.011"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 49,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Le régime est le seul des six à exonérer entièrement sous un seuil nominal, ce qui crée une cotisation nulle puis un saut de 8,60 $ par personne. Une franchise unique partagée avec le RRQ supprimerait le saut et l'érosion du seuil non indexé.",
+   "replaces_with": "Aligner la RQAP sur la structure du RRQ : une exemption de base unique et progressive (franchise), partagée par tous les régimes de paie, indexée sur le maximum des gains assurables.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/payroll_social_contrib_findings.json"
+  },
+  {
+   "id": "payroll_social_contrib:Prime du régime général d'assurance médicaments (R-5, a. 37.6; A-29.01, aa. 23 et 28.1)",
+   "title": "Prime du régime général d'assurance médicaments (R-5, a. 37.6; A-29.01, aa. 23 et 28.1)",
+   "type": "policy_simplification",
+   "chapters": [
+    "R-5",
+    "A-29.01"
+   ],
+   "measured_articles_affected": 3,
+   "measured_words_affected": 180,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "La formule actuelle masque l'exemption dans des « taux moyens » fixés par règlement, ce qui rend la prime invérifiable à partir du seul texte de la loi, et produit un saut de 755 $ par personne au seuil conjugal de 32 315 $.",
+   "replaces_with": "Calculer la prime par personne sur un revenu individuel (ou familial divisé par le nombre d'adultes), avec un barème unique indexé sur le maximum des gains assurables et un plafond unique par personne. Remplacer la formule C [(A × B) + (D × E)] par une assiette explicite et un taux unique.",
+   "measurement_basis": "3 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/payroll_social_contrib_findings.json"
+  },
+  {
+   "id": "payroll_social_contrib:Interaction RRQ / RQAP / CNT sur les plafonds (74 600 $, 85 000 $, 103 000 $)",
+   "title": "Interaction RRQ / RQAP / CNT sur les plafonds (74 600 $, 85 000 $, 103 000 $)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "R-9"
+   ],
+   "measured_articles_affected": 0,
+   "measured_words_affected": 0,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Trois plafonds pour la même personne créent trois points d'arrêt différents sur la même fiche de paie et empêchent un calcul en une passe. Les écarts (74 600 $ / 85 000 $ / 103 000 $) ne correspondent à aucune différence de risque assuré.",
+   "replaces_with": "Un seul maximum des gains assurables pour les trois régimes, avec le palier 2 du RRQ exprimé comme une tranche supplémentaire de ce maximum plutôt que comme un second plafond autonome.",
+   "measurement_basis": "aucun chapitre nommé dans la note: chapitre de rattachement du module retenu (R-9); aucun article numéroté résolu dans le corpus; portée purement rédactionnelle",
+   "source_file": "catala/notes/payroll_social_contrib_findings.json"
+  },
+  {
+   "id": "property_resource_tax:Double barème de la taxe de bienvenue (D-15.1, a. 2, al. 1 et al. 3, plus les tranches de la chart",
+   "title": "Double barème de la taxe de bienvenue (D-15.1, a. 2, al. 1 et al. 3, plus les tranches de la charte C-11.4)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "D-15.1",
+    "C-11.4"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 165,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Les tranches provinciales et montréalaises partagent la même structure; seule l'échelle des taux diffère. Un paramètre municipal par tranche reproduit exactement les deux barèmes et supprime l'exception textuelle de l'a. 2, al. 3.",
+   "replaces_with": "Remplacer les sept tranches par un barème unique à taux marginal paramétré par municipalité, avec un seul plafond national et une seule table d'indexation.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/property_resource_tax_findings.json"
+  },
+  {
+   "id": "property_resource_tax:Double impôt minier (I-0.4, aa. 29.1 et 30.1) comparé par l'a. 5",
+   "title": "Double impôt minier (I-0.4, aa. 29.1 et 30.1) comparé par l'a. 5",
+   "type": "structural_consolidation",
+   "chapters": [
+    "I-0.4"
+   ],
+   "measured_articles_affected": 3,
+   "measured_words_affected": 112,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Les deux impôts n'ont ni la même assiette (valeur à la tête du puits contre valeur brute) ni la même unité de mesure (production contre marge), et le contribuable doit calculer les deux pour retenir le plus élevé. Une assiette unique avec deux composantes rendrait l'a. 5 inutile.",
+   "replaces_with": "Fusionner en un impôt unique sur la valeur de production avec un crédit pour impôt sur le profit, ou en un impôt sur le profit assorti d'un plancher calculé sur la même assiette.",
+   "measurement_basis": "3 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/property_resource_tax_findings.json"
+  },
+  {
+   "id": "property_resource_tax:Coefficients de l'a. 244.40 de la F-2.1 (listes nominatives de villes et seuil de 5 000 habitants)",
+   "title": "Coefficients de l'a. 244.40 de la F-2.1 (listes nominatives de villes et seuil de 5 000 habitants)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "F-2.1"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 120,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Onze cas particuliers pour une seule variable d'ajustement, dont un seuil démographique sans lien avec la capacité fiscale réelle.",
+   "replaces_with": "Remplacer la liste nominative et le seuil démographique par un coefficient unique modulé selon la part non résidentielle de la rolls.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/property_resource_tax_findings.json"
+  },
+  {
+   "id": "property_resource_tax:Énumération des exonérations de la D-15.1 (a. 19, huit paragraphes, et a. 20, seize paragraphes)",
+   "title": "Énumération des exonérations de la D-15.1 (a. 19, huit paragraphes, et a. 20, seize paragraphes)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "D-15.1"
+   ],
+   "measured_articles_affected": 2,
+   "measured_words_affected": 542,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Les paragraphes a à d de l'a. 19 répètent le même seuil de 90 % appliqué à des combinaisons de personnes différentes; un test unique sur le contrôle économique les remplace tous.",
+   "replaces_with": "Regrouper en trois familles (transferts sans changement de contrôle économique, transferts familiaux, transferts d'intérêt public) avec un test économique unique de 90 % de la valeur, et renvoyer les cas nominatifs à un règlement.",
+   "measurement_basis": "2 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/property_resource_tax_findings.json"
+  },
+  {
+   "id": "property_resource_tax:Entrée tax_year de la portée PropertyTransferDuty",
+   "title": "Entrée tax_year de la portée PropertyTransferDuty",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "D-15.1"
+   ],
+   "measured_articles_affected": 0,
+   "measured_words_affected": 0,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Elle est acceptée sans influencer le calcul, ce que le compilateur signale; une entrée inerte dans une interface publique invite à l'erreur d'interprétation.",
+   "replaces_with": "Conserver l'entrée mais l'alimenter par une table d'indexation annuelle, ou la retirer et documenter l'exercice de référence.",
+   "measurement_basis": "aucun chapitre nommé dans la note: chapitre de rattachement du module retenu (D-15.1); aucun article numéroté résolu dans le corpus; portée purement rédactionnelle",
+   "source_file": "catala/notes/property_resource_tax_findings.json"
+  },
+  {
+   "id": "social_benefits_labour:Règlements de décrets D-2 reproduisant mot pour mot N-1.1 a. 82, al. 2",
+   "title": "Règlements de décrets D-2 reproduisant mot pour mot N-1.1 a. 82, al. 2",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "D-2",
+    "N-1.1",
+    "D-2,R.1",
+    "D-2,R.10",
+    "D-2,R.11",
+    "D-2,R.13",
+    "D-2,R.14",
+    "D-2,R.15",
+    "D-2,R.16",
+    "D-2,R.2",
+    "D-2,R.3",
+    "D-2,R.4",
+    "D-2,R.6",
+    "D-2,R.7",
+    "D-2,R.8",
+    "D-2,R.9"
+   ],
+   "measured_articles_affected": 12,
+   "measured_words_affected": 1644,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Les décrets rééditent les quatre paliers d'avis mot pour mot alors que la Loi sur les normes du travail s'applique de plein droit et fixe un plancher (a. 82, al. 4 : l'article ne prive d'aucun droit conféré par une autre loi). Abroger les répliques et renvoyer à l'article 82.",
+   "replaces_with": "Les décrets rééditent les quatre paliers d'avis mot pour mot alors que la Loi sur les normes du travail s'applique de plein droit et fixe un plancher (a. 82, al. 4 : l'article ne prive d'aucun droit conféré par une autre loi). Abroger les répliques et renvoyer à l'article 82.",
+   "measurement_basis": "12 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/social_benefits_labour_findings.json"
+  },
+  {
+   "id": "social_benefits_labour:Règlements de décrets D-2 reproduisant la majoration de 50 % de N-1.1 a. 55",
+   "title": "Règlements de décrets D-2 reproduisant la majoration de 50 % de N-1.1 a. 55",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "D-2",
+    "N-1.1",
+    "D-2,R.10",
+    "D-2,R.11",
+    "D-2,R.12",
+    "D-2,R.13",
+    "D-2,R.15",
+    "D-2,R.16.1",
+    "D-2,R.2",
+    "D-2,R.3",
+    "D-2,R.4",
+    "D-2,R.5",
+    "D-2,R.6",
+    "D-2,R.7",
+    "D-2,R.8",
+    "D-2,R.9"
+   ],
+   "measured_articles_affected": 19,
+   "measured_words_affected": 1734,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Même motif de duplication : la majoration de 50 %, son exclusion des primes horaires et la substitution par un congé payé sont copiées mot pour mot. Un seul renvoi à l'article 55 supprime les copies.",
+   "replaces_with": "Même motif de duplication : la majoration de 50 %, son exclusion des primes horaires et la substitution par un congé payé sont copiées mot pour mot. Un seul renvoi à l'article 55 supprime les copies.",
+   "measurement_basis": "19 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/social_benefits_labour_findings.json"
+  },
+  {
+   "id": "social_benefits_labour:Règlements de décrets D-2 reproduisant l'indemnité de vacances de 4 % / 6 % de N-1.1 a. 74",
+   "title": "Règlements de décrets D-2 reproduisant l'indemnité de vacances de 4 % / 6 % de N-1.1 a. 74",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "D-2",
+    "N-1.1",
+    "D-2,R.10",
+    "D-2,R.11",
+    "D-2,R.16",
+    "D-2,R.16.1",
+    "D-2,R.4",
+    "D-2,R.6",
+    "D-2,R.7",
+    "D-2,R.8",
+    "D-2,R.9"
+   ],
+   "measured_articles_affected": 24,
+   "measured_words_affected": 1890,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Le taux et son seuil de trois ans sont redits dans chaque décret ; un renvoi unique à l'article 74 suffit.",
+   "replaces_with": "Le taux et son seuil de trois ans sont redits dans chaque décret ; un renvoi unique à l'article 74 suffit.",
+   "measurement_basis": "24 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/social_benefits_labour_findings.json"
+  },
+  {
+   "id": "social_benefits_labour:16 règlements annuels A-3.001, r. 15 et 16 règlements annuels A-3.001, r. 11 (2011-2026)",
+   "title": "16 règlements annuels A-3.001, r. 15 et 16 règlements annuels A-3.001, r. 11 (2011-2026)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "A-3.001,R.15",
+    "A-3.001,R.11"
+   ],
+   "measured_articles_affected": 112,
+   "measured_words_affected": 5310,
+   "whole_texts_removable": [
+    "A-3.001,R.11(2011)",
+    "A-3.001,R.11(2012)",
+    "A-3.001,R.11(2013)",
+    "A-3.001,R.11(2014)",
+    "A-3.001,R.11(2015)",
+    "A-3.001,R.11(2016)",
+    "A-3.001,R.11(2017)",
+    "A-3.001,R.11(2018)",
+    "A-3.001,R.11(2019)",
+    "A-3.001,R.11(2020)",
+    "A-3.001,R.11(2021)",
+    "A-3.001,R.11(2022)",
+    "A-3.001,R.11(2023)",
+    "A-3.001,R.11(2024)",
+    "A-3.001,R.11(2025)",
+    "A-3.001,R.15(2011)",
+    "A-3.001,R.15(2012)",
+    "A-3.001,R.15(2013)",
+    "A-3.001,R.15(2014)",
+    "A-3.001,R.15(2015)",
+    "A-3.001,R.15(2016)",
+    "A-3.001,R.15(2017)",
+    "A-3.001,R.15(2018)",
+    "A-3.001,R.15(2019)",
+    "A-3.001,R.15(2020)",
+    "A-3.001,R.15(2021)",
+    "A-3.001,R.15(2022)",
+    "A-3.001,R.15(2023)",
+    "A-3.001,R.15(2024)",
+    "A-3.001,R.15(2025)"
+   ],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Consolider en trois instruments : un règlement de méthode (situations familiales, tranches de 100 $, départage de l'al. 4), une annexe portant la table par année, et un instrument pour les pourcentages d'employeur. La Loi délègue déjà la table à la Commission, donc la réédition annuelle n'ajoute aucun contenu normatif.",
+   "replaces_with": "Consolider en trois instruments : un règlement de méthode (situations familiales, tranches de 100 $, départage de l'al. 4), une annexe portant la table par année, et un instrument pour les pourcentages d'employeur. La Loi délègue déjà la table à la Commission, donc la réédition annuelle n'ajoute aucun contenu normatif.",
+   "measurement_basis": "portée familles: A-3.001,R.15 (16 éditions), A-3.001,R.11 (16 éditions)",
+   "source_file": "catala/notes/social_benefits_labour_findings.json"
+  },
+  {
+   "id": "social_benefits_labour:A-13.1.1, r. 1, aa. 52, 53 et 131 (trois normes d'avoirs liquides)",
+   "title": "A-13.1.1, r. 1, aa. 52, 53 et 131 (trois normes d'avoirs liquides)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "A-13.1.1,R.1"
+   ],
+   "measured_articles_affected": 3,
+   "measured_words_affected": 482,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Remplacer les trois tables par une règle unique : un plafond d'entrée, une exclusion de calcul, et l'énoncé explicite du caractère mensuel ou unique de l'essai. Tel qu'écrit, le règlement permet une épargne qu'il taxe ensuite à 100 %.",
+   "replaces_with": "Remplacer les trois tables par une règle unique : un plafond d'entrée, une exclusion de calcul, et l'énoncé explicite du caractère mensuel ou unique de l'essai. Tel qu'écrit, le règlement permet une épargne qu'il taxe ensuite à 100 %.",
+   "measurement_basis": "3 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/social_benefits_labour_findings.json"
+  },
+  {
+   "id": "social_benefits_labour:A-13.1.1, r. 1, a. 114 (exclusion forfaitaire de 200 $ / 300 $) contre a. 154.1 (supplément de 25",
+   "title": "A-13.1.1, r. 1, a. 114 (exclusion forfaitaire de 200 $ / 300 $) contre a. 154.1 (supplément de 25 %)",
+   "type": "policy_simplification",
+   "chapters": [
+    "A-13.1.1,R.1"
+   ],
+   "measured_articles_affected": 2,
+   "measured_words_affected": 191,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Deux mécanismes d'incitation au travail coexistent : une exclusion forfaitaire suivie d'un mur à 100 %, et un supplément de 25 % sur les gains au-delà de la même exclusion. Exprimer l'incitation comme une seule formule à décroissance, de sorte que le taux marginal soit continu et visible.",
+   "replaces_with": "Deux mécanismes d'incitation au travail coexistent : une exclusion forfaitaire suivie d'un mur à 100 %, et un supplément de 25 % sur les gains au-delà de la même exclusion. Exprimer l'incitation comme une seule formule à décroissance, de sorte que le taux marginal soit continu et visible.",
+   "measurement_basis": "2 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/social_benefits_labour_findings.json"
+  },
+  {
+   "id": "tax_admin_penalties:A-6.002, a. 59.2, al. 1 (15 % for failing to withhold) vs al. 2, para. c (15 % in all other cases)",
+   "title": "A-6.002, a. 59.2, al. 1 (15 % for failing to withhold) vs al. 2, para. c (15 % in all other cases)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "A-6.002"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 147,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Both enact the same 15 % rate on the same base. Al. 1 can be folded into al. 2's residual branch, leaving one 15 % rule instead of two parallel ones.",
+   "replaces_with": "Both enact the same 15 % rate on the same base. Al. 1 can be folded into al. 2's residual branch, leaving one 15 % rule instead of two parallel ones.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/tax_admin_penalties_findings.json"
+  },
+  {
+   "id": "tax_admin_penalties:A-6.002, a. 59.2, al. 3 and al. 4 (carve-out for chapter III of title III of book IX of part I of th",
+   "title": "A-6.002, a. 59.2, al. 3 and al. 4 (carve-out for chapter III of title III of book IX of part I of the Loi sur les impôts and for I-3 a. 1185.1; QST a. 512 doubling)",
+   "type": "structural_consolidation",
+   "chapters": [
+    "A-6.002",
+    "I-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 58,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Unmodelled in this pass. Al. 3 is a statutory exception that belongs as an `exception` on the remittance_rate label; al. 4 is a distinct regime (double the tax) that should not share the a. 59.2 percentage machinery at all.",
+   "replaces_with": "Unmodelled in this pass. Al. 3 is a statutory exception that belongs as an `exception` on the remittance_rate label; al. 4 is a distinct regime (double the tax) that should not share the a. 59.2 percentage machinery at all.",
+   "measurement_basis": "1 article(s) déjà comptés par une proposition antérieure, retirés d'ici",
+   "source_file": "catala/notes/tax_admin_penalties_findings.json"
+  },
+  {
+   "id": "tax_admin_penalties:A-6.002, a. 59.2, al. 2 (three day bands)",
+   "title": "A-6.002, a. 59.2, al. 2 (three day bands)",
+   "type": "policy_simplification",
+   "chapters": [
+    "A-6.002",
+    "N-1"
+   ],
+   "measured_articles_affected": 0,
+   "measured_words_affected": 0,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "The 7 % / 11 % / 15 % bands are a step function of one integer. Either replace the three bands by a single formula clamped to a documented table, or (better) enact progressive bands that do not jump 4 points for a single day (AN-1).",
+   "replaces_with": "The 7 % / 11 % / 15 % bands are a step function of one integer. Either replace the three bands by a single formula clamped to a documented table, or (better) enact progressive bands that do not jump 4 points for a single day (AN-1).",
+   "measurement_basis": "1 article(s) déjà comptés par une proposition antérieure, retirés d'ici; aucun article numéroté résolu dans le corpus; portée purement rédactionnelle",
+   "source_file": "catala/notes/tax_admin_penalties_findings.json"
+  },
+  {
+   "id": "tax_admin_penalties:T-11.011, a. 9, al. 1, par. 9 (four enumeration brackets)",
+   "title": "T-11.011, a. 9, al. 1, par. 9 (four enumeration brackets)",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "T-11.011",
+    "F-2"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 16,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "The four brackets are fully determined by three thresholds ($10,000 / $50,000 / $100,000). Replacing the enumeration by 'three thresholds with half-open brackets' removes the ConflictError of BF-2 with zero change in information content.",
+   "replaces_with": "The four brackets are fully determined by three thresholds ($10,000 / $50,000 / $100,000). Replacing the enumeration by 'three thresholds with half-open brackets' removes the ConflictError of BF-2 with zero change in information content.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/tax_admin_penalties_findings.json"
+  },
+  {
+   "id": "tax_admin_penalties:L-0.1,R.2, a. 4, al. 3 (threshold pair '<' / 'excédant')",
+   "title": "L-0.1,R.2, a. 4, al. 3 (threshold pair '<' / 'excédant')",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "L-0.1,R.2"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 167,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "One-character simplification: '< 5 000 000 $' -> '<= 5 000 000 $'. The 0.1 % surcharge completes the schedule for all amounts above the threshold.",
+   "replaces_with": "One-character simplification: '< 5 000 000 $' -> '<= 5 000 000 $'. The 0.1 % surcharge completes the schedule for all amounts above the threshold.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/tax_admin_penalties_findings.json"
+  },
+  {
+   "id": "tax_admin_penalties:V-6.1, a. 217 (residency threshold and $300 ceiling)",
+   "title": "V-6.1, a. 217 (residency threshold and $300 ceiling)",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "V-6.1",
+    "F-3"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 97,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Two clauses to shed or tighten: (i) the '< 3 mois' / '> 3 mois' pair becomes '>= 3 mois' for the exemption (BF-3); (ii) the 'ne dépassant pas 300 $' ceiling plus the ministerial power to fix a higher amount can be replaced by a single indexed maximum, as elsewhere in the corpus.",
+   "replaces_with": "Two clauses to shed or tighten: (i) the '< 3 mois' / '> 3 mois' pair becomes '>= 3 mois' for the exemption (BF-3); (ii) the 'ne dépassant pas 300 $' ceiling plus the ministerial power to fix a higher amount can be replaced by a single indexed maximum, as elsewhere in the corpus.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/tax_admin_penalties_findings.json"
+  },
+  {
+   "id": "tax_admin_penalties:A-6.002, a. 59, al. 2 and al. 3 (partnership reporting; ownership certificate $50)",
+   "title": "A-6.002, a. 59, al. 2 and al. 3 (partnership reporting; ownership certificate $50)",
+   "type": "zero_effect_shedding",
+   "chapters": [
+    "A-6.002"
+   ],
+   "measured_articles_affected": 1,
+   "measured_words_affected": 156,
+   "whole_texts_removable": [],
+   "fiscal_distributional_effect": "Non quantifié : aucun effet budgétaire chiffré fourni.",
+   "rationale": "Out of model: al. 2 shifts liability between a partner and the partnership for the same omission (already covered by al. 1's penalty), and al. 3 is a flat $50 disconnected from the daily computation. Both can be shed from a penalties-and-interest model that keeps only al. 1.",
+   "replaces_with": "Out of model: al. 2 shifts liability between a partner and the partnership for the same omission (already covered by al. 1's penalty), and al. 3 is a flat $50 disconnected from the daily computation. Both can be shed from a penalties-and-interest model that keeps only al. 1.",
+   "measurement_basis": "1 article(s) en vigueur mesurés dans le corpus",
+   "source_file": "catala/notes/tax_admin_penalties_findings.json"
+  }
+ ],
+ "summary": {
+  "generated_by": "tools/aggregate_catala_findings.py",
+  "corpus_root": "build/rlrq/{lc,rc}/*.json",
+  "corpus_asof_primary": 20260701,
+  "corpus_asof_other_snapshots": [
+   20140930,
+   20200715,
+   20251130,
+   20260430,
+   20261015
+  ],
+  "corpus_documents_measured": 74,
+  "corpus_totals": {
+   "live_articles": 13771,
+   "repealed_articles": 5060,
+   "live_words": 1187894,
+   "covered_statutes": 22,
+   "covered_regulations": 52
+  },
+  "coverage_annual_editions": {
+   "documents": 32,
+   "live_articles": 112,
+   "live_words": 5310,
+   "note": "A-3.001, r. 11 et r. 15 sont réédités chaque année: chaque édition est un document distinct du corpus, donc comptée séparément. Elle porte la même table normative et n'ajoute aucun contenu nouveau."
+  },
+  "findings_total": 79,
+  "findings_by_severity": {
+   "critical": 8,
+   "high": 24,
+   "medium": 42,
+   "low": 5
+  },
+  "findings_by_category": {
+   "catala_conflict_error": 2,
+   "catala_empty_error": 2,
+   "clawback_trap": 1,
+   "cliff_notch": 18,
+   "dead_law": 8,
+   "drafting_error": 18,
+   "loophole": 24,
+   "unindexed_threshold": 6
+  },
+  "findings_by_module": {
+   "Consumption_excise_tax": 8,
+   "I3_corporate_tax": 9,
+   "I3_personal_tax": 12,
+   "I3_refundable_credits": 10,
+   "Payroll_social_contrib": 13,
+   "Property_resource_tax": 9,
+   "Social_benefits_labour": 9,
+   "Tax_admin_penalties": 9
+  },
+  "findings_fixed_in_qc_reformed": 4,
+  "shedding_by_type": {
+   "zero_effect_shedding": {
+    "proposals": 17,
+    "articles": 165,
+    "words": 18556,
+    "whole_texts": 0,
+    "whole_texts_list": []
+   },
+   "structural_consolidation": {
+    "proposals": 13,
+    "articles": 132,
+    "words": 7319,
+    "whole_texts": 30,
+    "whole_texts_list": [
+     "A-3.001,R.11(2011)",
+     "A-3.001,R.11(2012)",
+     "A-3.001,R.11(2013)",
+     "A-3.001,R.11(2014)",
+     "A-3.001,R.11(2015)",
+     "A-3.001,R.11(2016)",
+     "A-3.001,R.11(2017)",
+     "A-3.001,R.11(2018)",
+     "A-3.001,R.11(2019)",
+     "A-3.001,R.11(2020)",
+     "A-3.001,R.11(2021)",
+     "A-3.001,R.11(2022)",
+     "A-3.001,R.11(2023)",
+     "A-3.001,R.11(2024)",
+     "A-3.001,R.11(2025)",
+     "A-3.001,R.15(2011)",
+     "A-3.001,R.15(2012)",
+     "A-3.001,R.15(2013)",
+     "A-3.001,R.15(2014)",
+     "A-3.001,R.15(2015)",
+     "A-3.001,R.15(2016)",
+     "A-3.001,R.15(2017)",
+     "A-3.001,R.15(2018)",
+     "A-3.001,R.15(2019)",
+     "A-3.001,R.15(2020)",
+     "A-3.001,R.15(2021)",
+     "A-3.001,R.15(2022)",
+     "A-3.001,R.15(2023)",
+     "A-3.001,R.15(2024)",
+     "A-3.001,R.15(2025)"
+    ]
+   },
+   "policy_simplification": {
+    "proposals": 10,
+    "articles": 35,
+    "words": 3583,
+    "whole_texts": 0,
+    "whole_texts_list": []
+   }
+  },
+  "shedding_totals": {
+   "proposals": 40,
+   "articles": 332,
+   "words": 29458,
+   "whole_texts": 30,
+   "articles_pct_of_live": 2.41,
+   "words_pct_of_live": 2.48
+  },
+  "shedding_no_double_counting": {
+   "method": "chaque article du corpus est attribué à une seule proposition, dans l'ordre des sources; un article déjà revendiqué est retiré de la proposition suivante",
+   "asserted_in_finalize_proposals": "SystemExit si la somme des articles par proposition diffère du nombre d'articles en vigueur distincts revendiqués",
+   "per_proposal_sum_equals_distinct_live_articles": true,
+   "sum_of_type_articles_equals_total": true,
+   "structural_consolidation_reported_separately": "les trois catégories sont disjointes; zero_effect_shedding et policy_simplification ne se recouvrent jamais"
+  },
+  "cross_checks_with_worker_claims": {
+   "checked": 18,
+   "agreeing": 18,
+   "disagreeing": []
+  }
+ }
+}

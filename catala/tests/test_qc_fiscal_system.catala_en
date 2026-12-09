@@ -1,0 +1,1631 @@
+> Using Qc_fiscal_system
+
+> Using Qc_reformed
+
+> Using Qc_parameters
+
+# Tests d'intégration du système fiscal québécois (année d'imposition 2026)
+
+Ces tests exercent la **chaîne complète** de `Qc_fiscal_system` (droit positif) et de
+`Qc_reformed` (code réformé) : cotisations sociales, impôt sur le revenu, crédits
+remboursables, aide financière de dernier recours, taxes à la consommation, impôt des
+sociétés, FSS, formation et droits de mutation. Chaque cas est calculé deux fois sur des
+entrées identiques, et l'écart entre les deux exécutions est l'objet même du test : les
+valeurs attendues ont été obtenues par exécution du programme, puis figées.
+
+Les huit distorsions sont couvertes par au moins un test chacune :
+
+1. `A-13.1.1` — mur de 100 % de l'aide sociale (tests 1 à 5) ;
+2. `A-29.011` — falaise de 2 000 $ du régime d'assurance parentale (tests 6 à 8) ;
+3. `I-3, a. 1029.8.*` — consolidation des crédits remboursables (tests 3, 4, 11) ;
+4. `I-3, aa. 752.0.7.4 et 750.2` — crédits pour aînés (tests 12 et 13) ;
+5. `D-8.3` — falaise de 2 M$ (tests 14 à 16) ;
+6. `R-5` — pic marginal de 7,25 % du FSS (tests 17 et 18) ;
+7. `I-3, aa. 771.0.2.6 et 771.2.1.8` — heures et revenu passif (tests 19, 20, 23, 24) ;
+8. `D-15.1` — cession d'actions (tests 21 et 22).
+
+## Test 1 — L'adulte seul au travail déclaré, revenu annuel de 3 600 $ (droit positif)
+
+Un adulte seul, locataire, sans enfant, déclare `300 $` de revenu de travail par mois.
+L'exclusion de `200 $` de `A-13.1.1, r. 1, a. 114` laisse `100 $` imposables au taux de
+`100 %` : la prestation tombe de `800 $` à `700 $` par mois, soit `8 400 $` par année.
+Les crédits remboursables ajoutent `1 423,20 $` (solidarité `1 284 $` + prime au travail
+`139,20 $`) et le revenu disponible atteint `13 404,52 $`.
+
+```catala
+#[test]
+declaration scope TestWelfareBaselineLow:
+  output res content Qc_fiscal_system.HouseholdFiscalBalance
+
+scope TestWelfareBaselineLow:
+  definition res equals
+    output of Qc_fiscal_system.HouseholdFiscalBalance with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $3,600
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.gross_household_income = $3,600)
+  assertion (res.personal_income_tax = $0)
+  assertion (res.employee_social_contrib = $18.68)
+  assertion (res.consumption_excise_tax = $0)
+  assertion (res.refundable_credits = $1,423.20)
+  assertion (res.social_assistance = $8,400)
+  assertion (res.disposable_income = $13,404.52)
+```
+
+## Test 2 — Le même adulte seul qui triple son travail (droit positif)
+
+Le revenu de travail passe de `3 600 $` à `10 800 $`, soit `7 200 $` de travail
+additionnel. La prestation tombe de `8 400 $` à `1 200 $` : chaque dollar gagné est
+repris à `100 %`, à l'exclusion du gain de prime au travail (`835,20 $`) et de la
+cotisation additionnelle (`261,36 $`). Le revenu disponible ne progresse que de
+`573,84 $` — un taux de rétention effectif de `8 %` sur `7 200 $` de travail : c'est le
+mur de l'aide sociale.
+
+```catala
+#[test]
+declaration scope TestWelfareBaselineHigh:
+  output res content Qc_fiscal_system.HouseholdFiscalBalance
+
+scope TestWelfareBaselineHigh:
+  definition res equals
+    output of Qc_fiscal_system.HouseholdFiscalBalance with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $10,800
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.social_assistance = $1,200)
+  assertion (res.disposable_income = $13,978.36)
+```
+
+## Test 3 — Le même adulte seul sous le code réformé (récupération de 50 %)
+
+La récupération graduelle de `Fix 1` retient `48 %` de l'excédent mensuel sur
+l'exclusion : `48 $` sur `100 $` par mois, soit `752 $` de prestation mensuelle et
+`9 024 $` par année. La cotisation d'assurance parentale devient continue (`Fix 3` :
+`1 600 $` assujettis au lieu de `3 600 $`) et le crédit unifié vaut `2 259,20 $`
+(`1 200 $` de base, `172 $` d'occupation seule, `748 $` de volet logement et `139,20 $`
+de volet travail, soit `11,6 %` de l'excédent sur `2 400 $`). Le revenu disponible
+atteint `14 873,12 $`, soit `1 468,60 $` de plus que le droit positif.
+
+```catala
+#[test]
+declaration scope TestWelfareReformedLow:
+  output res content Qc_reformed.HouseholdFiscalReformed
+
+scope TestWelfareReformedLow:
+  definition res equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $3,600
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.unified_refundable_credit = $2,259.20)
+  assertion (res.social_assistance_reformed = $9,024)
+  assertion (res.employee_social_contrib = $10.08)
+  assertion (res.disposable_income = $14,873.12)
+```
+
+## Test 4 — Le même adulte seul qui triple son travail (code réformé)
+
+La prestation tombe à `464 $` par mois (`800 $ - 48 % × 700 $`), soit `5 568 $` par
+année, au lieu de `1 200 $`. Le crédit unifié passe à `3 094,40 $` (le volet travail
+atteint `974,40 $`, soit `11,6 %` de l'excédent sur `2 400 $`) et le revenu disponible
+atteint `19 190,96 $` : le même `7 200 $` de travail additionnel qui rapportait
+`573,84 $` en rapporte désormais `4 317,84 $`, soit un taux de rétention de `60 %`.
+
+```catala
+#[test]
+declaration scope TestWelfareReformedHigh:
+  output res content Qc_reformed.HouseholdFiscalReformed
+
+scope TestWelfareReformedHigh:
+  definition res equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $10,800
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.unified_refundable_credit = $3,094.40)
+  assertion (res.social_assistance_reformed = $5,568)
+  assertion (res.disposable_income = $19,190.96)
+```
+
+## Test 5 — L'écart de revenu disponible au niveau de 10 800 $
+
+Le comparateur confirme que l'écart ne vient pas d'une hypothèse externe : mêmes
+entrées, deux exécutions. Le ménage réformé dispose de `5 212,60 $` de plus, dont
+`4 368 $` de prestation conservée (le `5 568 $` réformé au lieu du `1 200 $` du droit
+positif) et le reste en cotisations et en crédits.
+
+```catala
+#[test]
+declaration scope TestWelfareWallSmoothness:
+  output res content Qc_reformed.HouseholdReformComparison
+
+scope TestWelfareWallSmoothness:
+  definition res equals
+    output of Qc_reformed.HouseholdReformComparison with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $10,800
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.household_savings = $5,212.60)
+  assertion (res.reformed_disposable = $19,190.96)
+  assertion (res.baseline_disposable = $13,978.36)
+```
+
+## Test 6 — La falaise de 2 000 $ du régime d'assurance parentale (droit positif)
+
+À `1 999 $` de revenu de travail, aucune cotisation d'assurance parentale n'est due :
+les cotisations sociales sont nulles, le revenu disponible est de `12 883 $`. Le test
+suivant mesure le même contribuable à `2 000 $` : un dollar de revenu déclenche la
+cotisation sur le revenu **entier**, et le revenu disponible **baisse**.
+
+```catala
+#[test]
+declaration scope TestRqapCliffBaseline:
+  output res content Qc_fiscal_system.HouseholdFiscalBalance
+
+scope TestRqapCliffBaseline:
+  definition res equals
+    output of Qc_fiscal_system.HouseholdFiscalBalance with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $1,999
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.employee_social_contrib = $0)
+  assertion (res.disposable_income = $12,883)
+```
+
+## Test 7 — Le dollar de trop : 2 000 $ déclenchent 8,60 $ de cotisation (droit positif)
+
+À `2 000 $` pile, la cotisation salariale de `0,430 %` frappe l'intégralité du revenu
+assurable : `8,60 $` apparaissent d'un seul coup et le revenu disponible recule à
+`12 875,40 $`, c'est-à-dire **moins** qu'avec `1 999 $`. La correction applique le taux
+à l'excédent de `2 000 $`, ce qui donne `0 $` à `2 000 $` et `0 $` à `2 001 $` arrondi au
+cent, avec un gain de `8,60 $` sur le droit positif.
+
+```catala
+#[test]
+declaration scope TestRqapCliffReformed:
+  output res content Qc_fiscal_system.HouseholdFiscalBalance
+
+scope TestRqapCliffReformed:
+  definition res equals
+    output of Qc_fiscal_system.HouseholdFiscalBalance with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $2,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.employee_social_contrib = $8.60)
+  assertion (res.disposable_income = $12,875.40)
+```
+
+## Test 8 — Le code réformé supprime la falaise (comparateur)
+
+Même revenu de `2 000 $`, deux exécutions : le droit positif prélève `8,60 $` que le
+code réformé ne prélève pas. Le revenu disponible réformé (`13 720 $`, prestation
+réformée de `9 600 $`) est supérieur à celui du droit positif (`12 875,40 $`) au lieu
+de lui être inférieur ; l'écart de `844,60 $` est le prix du lissage de la falaise.
+
+```catala
+#[test]
+declaration scope TestRqapReformedNoCliff:
+  output res content Qc_reformed.HouseholdReformComparison
+
+scope TestRqapReformedNoCliff:
+  definition res equals
+    output of Qc_reformed.HouseholdReformComparison with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $2,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.household_savings = $844.60)
+  assertion (res.reformed_disposable = $13,720)
+  assertion (res.baseline_disposable = $12,875.40)
+```
+
+## Test 9 — Famille monoparentale, deux enfants, 45 000 $ (intégration complète)
+
+Chaîne complète : `I-3` (impôt de `3 617,67 $`), `R-9`/`A-29.011`/`A-29.01`
+(`2 276,50 $`), crédits remboursables (`21 532,80 $` = allocation famille `7 066 $`,
+frais de garde `8 400 $`, prime au travail `5 114 $`, solidarité `952,80 $`). Le
+revenu disponible dépasse le revenu de marché de `15 638,63 $`, la prime au travail
+étant encore en phase ascendante.
+
+```catala
+#[test]
+declaration scope TestSingleParent45k:
+  output res content Qc_fiscal_system.HouseholdFiscalBalance
+
+scope TestSingleParent45k:
+  definition res equals
+    output of Qc_fiscal_system.HouseholdFiscalBalance with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $45,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 2
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.personal_income_tax = $3,617.67)
+  assertion (res.employee_social_contrib = $2,276.50)
+  assertion (res.refundable_credits = $21,532.80)
+  assertion (res.total_taxes_and_contrib = $5,894.17)
+  assertion (res.disposable_income = $60,638.63)
+```
+
+## Test 10 — La même famille à 60 000 $ (récupérations superposées)
+
+L'impôt passe à `5 975,80 $` et les crédits reculent à `19 107,56 $` : la prime au
+travail est éteinte depuis `25 835 $` de revenu familial, l'allocation famille
+commence à se récupérer à `59 369 $` et le barème des frais de garde est descendu à
+`70 %`. Le revenu disponible augmente tout de même de `9 672,13 $`.
+
+```catala
+#[test]
+declaration scope TestSingleParent60k:
+  output res content Qc_fiscal_system.HouseholdFiscalBalance
+
+scope TestSingleParent60k:
+  definition res equals
+    output of Qc_fiscal_system.HouseholdFiscalBalance with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $60,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 2
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.refundable_credits = $19,107.56)
+  assertion (res.disposable_income = $70,310.76)
+```
+
+## Test 11 — La même famille sous le crédit unifié (Fix 2)
+
+Le crédit unifié vaut `2 002 $` (montant de base `1 200 $` + volet logement `374 $` +
+`159 $` par enfant + volet travail plafonné à `1 100 $`, moins `9 %` de l'excédent du
+revenu familial sur `34 000 $`). L'allocation famille (`7 066 $`) et les frais de garde
+(`9 071,25 $`, soit `75,59375 %` de `12 000 $` par la rampe continue) sont préservés :
+`16 137,25 $`. L'écart de revenu disponible est de `-3 385 $` pour le ménage, c'est-à-
+dire un gain de revenu pour le Trésor.
+
+```catala
+#[test]
+declaration scope TestSingleParentReformed45k:
+  output res content Qc_reformed.HouseholdFiscalReformed
+
+scope TestSingleParentReformed45k:
+  definition res equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $45,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 2
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.unified_refundable_credit = $2,002)
+  assertion (res.family_and_childcare_credits = $16,137.25)
+  assertion (res.disposable_income = $57,253.68)
+```
+
+## Test 12 — Couple de 72 ans, 40 000 $ de revenu de pension : consolidation neutre
+
+Le droit positif octroie `5 635 $` de crédits remboursables (solidarité `1 635 $` +
+crédit abrogé pour le soutien aux aînés `4 000 $`). Le crédit unifié en porte `6 707 $`
+(montant de base `1 800 $`, volet logement `907 $`, volet aîné `4 000 $`), sans aucune
+récupération avant `60 000 $` de revenu familial pour le volet aîné : le ménage de
+`72` ans conserve `1 072 $` de plus qu'au droit positif. Cet écart est le prix de la
+récupération dédiée de `5,31 %` demandée par `Fix 2` ; il est financé par la surtaxe des
+tranches supérieures, et il est nul à `0 $` de revenu. L'assiette mensuelle de l'aide
+sociale incluant les revenus de biens, aucune prestation de dernier recours n'est versée
+dans les deux exécutions, et l'impôt est nul dans les deux cas.
+
+```catala
+#[test]
+declaration scope TestSeniorCoupleParity:
+  output res content Qc_reformed.HouseholdReformComparison
+
+scope TestSeniorCoupleParity:
+  definition res equals
+    output of Qc_reformed.HouseholdReformComparison with {
+      -- tax_year: 2026
+      -- filing_status: Couple
+      -- employment_income: $0
+      -- self_employed_income: $0
+      -- spouse_income: $10,000
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 72
+      -- eligible_pension_income: $30,000
+      -- lives_alone: false
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.baseline_disposable = $44,928.51)
+  assertion (res.reformed_disposable = $46,000.51)
+  assertion (res.household_savings = $1,072)
+```
+
+## Test 13 — Personne seule de 72 ans, 22 000 $ de rente : parité des volets aînés
+
+Le droit positif octroie `3 284 $` de crédits remboursables (`1 284 $` de solidarité +
+`2 000 $` de volet aîné) ; le crédit unifié en porte `4 120 $` (base `1 200 $`, volet
+logement `748 $`, occupation seule `172 $`, volet aîné `2 000 $`) : la récupération ne
+s'amorce qu'à `45 000 $` pour le volet aîné et le revenu de `22 000 $` reste sous le
+seuil général de `34 000 $`. Le montant personnel élargi de `Fix 4`
+(`18 952 $ + 7 621 $`) ajoute `192 $` d'économie d'impôt dès que l'impôt devient
+positif, soit `1 028 $` de gain au total pour le ménage.
+
+```catala
+#[test]
+declaration scope TestSeniorSingleParity:
+  output res content Qc_reformed.HouseholdReformComparison
+
+scope TestSeniorSingleParity:
+  definition res equals
+    output of Qc_reformed.HouseholdReformComparison with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $0
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 72
+      -- eligible_pension_income: $22,000
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (res.baseline_disposable = $25,122.52)
+  assertion (res.reformed_disposable = $26,150.52)
+  assertion (res.household_savings = $1,028)
+```
+
+## Test 14 — La falaise de 2 M$ de la cotisation de formation (droit positif)
+
+À `2 000 000 $` de masse salariale, le verbe « excède » de `D-8.3, a. 3` n'est pas
+satisfait : la cotisation est nulle. Le coût fiscal total de la société est de
+`58 881,67 $` (impôt `16 000 $` sur `500 000 $` de revenu actif au taux réduit de
+`3,2 %`, FSS `40 676,47 $`).
+
+```catala
+#[test]
+declaration scope TestTrainingLevyCliffBaseline:
+  output res content Qc_fiscal_system.BusinessFiscalBalance
+
+scope TestTrainingLevyCliffBaseline:
+  definition res equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.training_levy_d83 = $0)
+  assertion (res.total_business_fiscal_burden = $58,881.67)
+```
+
+## Test 15 — Un dollar de masse salariale de plus : 20 000,01 $ de cotisation
+
+La cotisation de `1 %` frappe la **totalité** de la masse salariale dès que celle-ci
+excède `2 000 000 $` : `20 000,01 $` apparaissent pour un dollar de paie additionnelle,
+soit un taux marginal effectif de `2 000 001 %`. Le coût fiscal total bondit de
+`20 000,04 $`.
+
+```catala
+#[test]
+declaration scope TestTrainingLevyCliffBaselinePlusOne:
+  output res content Qc_fiscal_system.BusinessFiscalBalance
+
+scope TestTrainingLevyCliffBaselinePlusOne:
+  definition res equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $2,000,001
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.training_levy_d83 = $20,000.01)
+  assertion (res.fss_contribution = $40,676.50)
+  assertion (res.total_business_fiscal_burden = $78,881.71)
+```
+
+## Test 16 — Le code réformé ne frappe que l'excédent de 2 M$ (Fix 5)
+
+La cotisation devient `1 %` du seul excédent : `0,01 $`. Le coût fiscal total est de
+`81 305,25 $` contre `81 305,20 $` à `2 000 000 $` pile, soit un ressaut de `0,05 $`
+au lieu de `20 000,04 $`. L'écart restant (`0,0426 $`) est le FSS marginal de `4,26 %`
+sur le dollar additionnel. Le niveau absolu (`81 305,20 $`) dépasse celui du droit
+positif (`58 881,67 $`) parce que le taux réduit réformé est de `4,0 %` et non `3,2 %` :
+`20 000 $` d'impôt au lieu de `16 000 $`.
+
+```catala
+#[test]
+declaration scope TestTrainingLevyReformedPlusOne:
+  output res content Qc_reformed.BusinessFiscalReformed
+
+scope TestTrainingLevyReformedPlusOne:
+  definition res equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $2,000,001
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.training_levy_d83 = $0.01)
+  assertion (res.corporate_income_tax = $20,000)
+  assertion (res.total_business_fiscal_burden = $81,305.25)
+```
+
+## Test 17 — Le pic marginal de 7,25 % du FSS (Fix 6)
+
+La rampe du droit positif applique un **taux moyen** croissant à la masse salariale
+entière : entre `7 700 000 $` et `7 800 000 $`, la cotisation augmente de `7 215,44 $`,
+soit un taux marginal de `7,215 %` sur la tranche, très au-delà du taux affiché de
+`4,26 %` et presque le double de celui du palier. Le code réformé, à paliers marginaux
+véritables, ne prélève que `4,26 %` sur la même tranche (`4 260 $`). Le taux est mesuré
+sur la seule cotisation au FSS : le coût fiscal total inclut aussi la cotisation de
+formation de `1 %`, qui ajoute un point de taux marginal dans les deux régimes.
+
+```catala
+#[test]
+declaration scope TestFssMarginalRate:
+  output high_baseline content Qc_fiscal_system.BusinessFiscalBalance
+  output high_reformed content Qc_reformed.BusinessFiscalReformed
+  internal low_baseline content Qc_fiscal_system.BusinessFiscalBalance
+  internal low_reformed content Qc_reformed.BusinessFiscalReformed
+  internal baseline_marginal content decimal
+  internal reformed_marginal content decimal
+
+scope TestFssMarginalRate:
+  definition high_baseline equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,800,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition high_reformed equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,800,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition low_baseline equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,700,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition low_reformed equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,700,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition baseline_marginal equals
+    (high_baseline.fss_contribution - low_baseline.fss_contribution) / $100,000
+  definition reformed_marginal equals
+    (high_reformed.fss_contribution - low_reformed.fss_contribution) / $100,000
+  assertion (high_baseline.fss_contribution = $332,280)
+  assertion (low_baseline.fss_contribution = $325,064.56)
+  assertion (baseline_marginal > 7.0% and baseline_marginal < 7.3%)
+  assertion (high_reformed.fss_contribution = $306,180)
+  assertion (low_reformed.fss_contribution = $301,920)
+  assertion (reformed_marginal = 4.26%)
+```
+
+## Test 18 — Le seuil de 7,8 M$ au dollar près
+
+À `7 799 999 $`, le FSS du droit positif vaut `332 279,93 $` et le seuil de `4,26 %`
+n'est pas atteint ; à `7 800 000 $` il vaut `332 280 $`. Le taux marginal discret
+mesuré sur ce dollar est donc de `7 %` (`0,07 $`), chiffre qui ne peut s'expliquer que
+par la rampe du taux moyen. Le code réformé, lui, progresse de `0,04 $` par dollar, soit
+`4,26 %` — son taux marginal est exactement le taux du palier.
+
+```catala
+#[test]
+declaration scope TestFssBoundaryOneDollar:
+  output res content Qc_fiscal_system.BusinessFiscalBalance
+  internal reformed_at_boundary content Qc_reformed.BusinessFiscalReformed
+  internal reformed_below content Qc_reformed.BusinessFiscalReformed
+  internal baseline_below content Qc_fiscal_system.BusinessFiscalBalance
+
+scope TestFssBoundaryOneDollar:
+  definition res equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,800,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition baseline_below equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,799,999
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition reformed_at_boundary equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,800,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition reformed_below equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $7,799,999
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.fss_contribution = $332,280)
+  assertion (res.total_business_fiscal_burden = $428,485.20)
+  assertion ((res.fss_contribution - baseline_below.fss_contribution) = $0.07)
+  assertion ((reformed_at_boundary.fss_contribution - reformed_below.fss_contribution) = $0.04)
+```
+
+## Test 19 — La distorsion 4 900 / 5 500 heures de la déduction pour petites entreprises (Fix 7)
+
+Deux SPCC identiques — `500 000 $` de revenu actif, `2 000 000 $` de masse salariale —
+paient `57 500 $` d'impôt à `4 900` heures (taux de `11,5 %`, aucune réduction) et
+`16 000 $` à `5 500` heures (taux de `3,2 %`). Le code réformé accorde la même
+réduction, ramenée de `8,3` à `7,5` points, dans les deux cas : `20 000 $` de part et
+d'autre (`4,0 %`), sans égard aux heures rémunérées. L'abattement d'impôt ne dépend
+plus d'un seuil d'heures, et le taux réformé reste `4,0 %` au lieu de `3,2 %` pour que
+la disparition de la discontinuité de `41 500 $` ne coûte rien au Trésor.
+
+```catala
+#[test]
+declaration scope TestSbdHoursDistortion:
+  output res content Qc_fiscal_system.BusinessFiscalBalance
+  internal high_hours_baseline content Qc_fiscal_system.BusinessFiscalBalance
+  internal high_hours_reformed content Qc_reformed.BusinessFiscalReformed
+  internal low_hours_reformed content Qc_reformed.BusinessFiscalReformed
+
+scope TestSbdHoursDistortion:
+  definition res equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 4900
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition high_hours_baseline equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition high_hours_reformed equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  definition low_hours_reformed equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 4900
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.corporate_income_tax = $57,500)
+  assertion (res.total_business_fiscal_burden = $100,381.67)
+  assertion (high_hours_baseline.corporate_income_tax = $16,000)
+  assertion (high_hours_reformed.corporate_income_tax = $20,000)
+  assertion (low_hours_reformed.corporate_income_tax = $20,000)
+```
+
+## Test 20 — La SPCC à 4 900 heures sous le code réformé
+
+`20 000 $` d'impôt, soit `4,0 %` de `500 000 $` : la société de `4 900` heures obtient
+exactement le taux de celle de `5 500` heures. Le coût fiscal total est de
+`81 305,20 $`, dont `59 100 $` de FSS marginal et `2 205,20 $` de RRQ, RQAP et CNT
+patronaux.
+
+```catala
+#[test]
+declaration scope TestSbdHoursReformed:
+  output res content Qc_reformed.BusinessFiscalReformed
+
+scope TestSbdHoursReformed:
+  definition res equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 4900
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.corporate_income_tax = $20,000)
+  assertion (res.total_business_fiscal_burden = $81,305.20)
+```
+
+## Test 21 — Acquisition d'une tour de 50 M$ par cession d'actions (droit positif)
+
+`D-15.1` ne frappe que le transfert d'un **immeuble**. L'acquéreur qui achète les
+actions de la société propriétaire de la tour ne doit aucun droit de mutation : le coût
+fiscal total de l'opération est de `0 $`, sur une base d'imposition de `50 000 000 $`.
+La société n'a ni revenu, ni masse salariale, ni immeuble transféré directement.
+
+```catala
+#[test]
+declaration scope TestShareDealBaselineZero:
+  output res content Qc_fiscal_system.BusinessFiscalBalance
+
+scope TestShareDealBaselineZero:
+  definition res equals
+    output of Qc_fiscal_system.BusinessFiscalBalance with {
+      -- tax_year: 2026
+      -- active_business_income: $0
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 0
+      -- total_annual_payroll: $0
+      -- avg_employee_salary: $0
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $50,000,000
+      -- is_montreal: true
+      -- is_share_deal_bypass: true
+    }
+  assertion (res.property_transfer_duty = $0)
+  assertion (res.total_business_fiscal_burden = $0)
+```
+
+## Test 22 — La même tour sous le code réformé (Fix 8)
+
+La cession de contrôle est assujettie à parité économique avec l'acquisition directe :
+`748 110,50 $` de droits provinciaux (`D-15.1, a. 2` : `0,5 %`, `1 %`, `1,5 %`) et
+`1 946 500,50 $` de suppléments montréalais (`2 %`, `2,5 %`, `3,5 %`, `4 %`), soit
+`2 694 611 $`. Le contournement de `50 M$` coûte désormais plus de `2,6 M$`.
+
+```catala
+#[test]
+declaration scope TestShareDealReformedCloses:
+  output res content Qc_reformed.BusinessReformComparison
+
+scope TestShareDealReformedCloses:
+  definition res equals
+    output of Qc_reformed.BusinessReformComparison with {
+      -- tax_year: 2026
+      -- active_business_income: $0
+      -- passive_investment_income: $0
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 0
+      -- total_annual_payroll: $0
+      -- avg_employee_salary: $0
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $50,000,000
+      -- is_montreal: true
+      -- is_share_deal_bypass: true
+    }
+  assertion (res.baseline_total_burden = $0)
+  assertion (res.reformed_total_burden = $2,694,611)
+  assertion (res.business_delta = $2,694,611)
+```
+
+## Test 23 — L'engrenage du revenu passif : 5 : 1 contre 2 : 1 (Fix 7)
+
+Avec `150 000 $` de revenu de placement, le droit positif réduit le plafond des
+affaires de `5 $` par dollar excédant `50 000 $` : `500 000 $` d'abattement, plafond nul,
+impôt de `74 750 $` sur `650 000 $` au taux de `11,5 %`. Le code réformé retient
+`3 $` par dollar (`300 000 $` d'abattement), laisse `200 000 $` au taux réduit de
+`4,0 %` et ramène l'impôt à `59 750 $`, soit `15 000 $` de moins : le taux marginal
+effectif de l'engrenage passif tombe de `53 %` à `34 %`. L'économie est plus que
+compensée par le FSS marginal sur la masse salariale de `2 M$` : le coût fiscal total
+du profil reste supérieur à celui du droit positif (`3 423,53 $`).
+
+```catala
+#[test]
+declaration scope TestPassiveIncomeGrind:
+  output res content Qc_reformed.BusinessReformComparison
+
+scope TestPassiveIncomeGrind:
+  definition res equals
+    output of Qc_reformed.BusinessReformComparison with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $150,000
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.baseline_total_burden = $117,631.67)
+  assertion (res.reformed_total_burden = $121,055.20)
+  assertion (res.business_delta = $3,423.53)
+```
+
+## Test 24 — Le calcul réformé de l'engrenage passif
+
+`650 000 $ × 11,5 % = 74 750 $`, moins la réduction de `7,5 %` sur les `200 000 $`
+encore couverts par le plafond des affaires (`500 000 $ - 3 × 100 000 $`), soit
+`15 000 $`, donne `59 750 $` d'impôt. Le FSS réformé est de `59 100 $` (`1,65 %` sur le
+premier million, `4,26 %` sur le second).
+
+```catala
+#[test]
+declaration scope TestPassiveIncomeReformedTax:
+  output res content Qc_reformed.BusinessFiscalReformed
+
+scope TestPassiveIncomeReformedTax:
+  definition res equals
+    output of Qc_reformed.BusinessFiscalReformed with {
+      -- tax_year: 2026
+      -- active_business_income: $500,000
+      -- passive_investment_income: $150,000
+      -- taxable_capital: $0
+      -- is_ccpc: true
+      -- is_primary_or_manufacturing: false
+      -- remunerated_hours: 5500
+      -- total_annual_payroll: $2,000,000
+      -- avg_employee_salary: $60,000
+      -- qualifying_training_spend: $0
+      -- rd_wages_quebec: $0
+      -- cdae_eligible_wages: $0
+      -- is_small_corp_assets_under_50m: true
+      -- property_acquisition_price: $0
+      -- is_montreal: false
+      -- is_share_deal_bypass: false
+    }
+  assertion (res.corporate_income_tax = $59,750)
+  assertion (res.fss_contribution = $59,100)
+```
+
+## Test 25 — La rampe des frais de garde ne saute plus (Fix 2)
+
+Le barème du droit positif perd `1 %` de la **totalité** des frais à chaque marche de
+`38 010 $` à `43 635 $`, puis `3` points d'un coup à `43 635 $` et encore `3` points à
+`104 170 $`. La rampe réformée (`78 %` jusqu'à `24 000 $`, `67 %` à `120 000 $`) rend le
+taux continu : à `104 170 $`, un dollar de revenu de plus ne fait perdre que `0,06 $` de
+crédit au lieu des `360 $` du saut de trois points ; à `120 000 $`, la rampe s'arrête
+sans discontinuité (`12 226 $` de crédits famille et garde de part et d'autre).
+
+```catala
+#[test]
+declaration scope TestChildcareRampContinuity:
+  output at_24k content Qc_reformed.HouseholdFiscalReformed
+  output at_120k content Qc_reformed.HouseholdFiscalReformed
+  output below_104170 content Qc_reformed.HouseholdFiscalReformed
+  output at_104170 content Qc_reformed.HouseholdFiscalReformed
+
+scope TestChildcareRampContinuity:
+  definition at_24k equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $24,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 2
+      -- age: 38
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_120k equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $120,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 2
+      -- age: 38
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition below_104170 equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $104,169
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 2
+      -- age: 38
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_104170 equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $104,170
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 2
+      -- age: 38
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $12,000
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (at_24k.family_and_childcare_credits = $16,426)
+  assertion (at_120k.family_and_childcare_credits = $12,226)
+  assertion (below_104170.family_and_childcare_credits = $13,076.92)
+  assertion (at_104170.family_and_childcare_credits = $13,076.86)
+  assertion ((below_104170.family_and_childcare_credits - at_104170.family_and_childcare_credits) = $0.06)
+```
+
+## Test 26 — Le seuil de récupération propre aux aînés (Fix 2)
+
+Le volet aîné du crédit unifié se récupère à `5,31 %` à partir de `45 000 $` (personne
+seule) et non au seuil général de `34 000 $` : à `45 000 $`, le crédit vaut `3 130 $` ;
+à `45 001 $`, `3 129,86 $`, soit `0,14 $` de moins par dollar au lieu du `9 %` général.
+À `60 000 $` de revenu de pension, l'aîné conserve `1 203,50 $` de crédit unifié en plus
+de son crédit pour soutien à un aîné (`2 400 $`), au lieu de perdre `2 453 $` au milieu
+de l'échelle sous la calibration précédente.
+
+```catala
+#[test]
+declaration scope TestSeniorPhaseOutThreshold:
+  output at_45k content Qc_reformed.HouseholdFiscalReformed
+  output at_45k_plus_one content Qc_reformed.HouseholdFiscalReformed
+  output at_60k content Qc_reformed.HouseholdFiscalReformed
+
+scope TestSeniorPhaseOutThreshold:
+  definition at_45k equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $0
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 72
+      -- eligible_pension_income: $45,000
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $6,000
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_45k_plus_one equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $0
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 72
+      -- eligible_pension_income: $45,001
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $6,000
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_60k equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $0
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 72
+      -- eligible_pension_income: $60,000
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $6,000
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (at_45k.unified_refundable_credit = $3,130)
+  assertion (at_45k_plus_one.unified_refundable_credit = $3,129.86)
+  assertion (at_60k.unified_refundable_credit = $1,203.50)
+  assertion (at_60k.family_and_childcare_credits = $2,400)
+```
+
+## Test 27 — La surtaxe des tranches supérieures finance le lissage (Fix 2)
+
+Les taux des tranches 2 à 4 passent à `19,5 %`, `24,75 %` et `26,75 %` ; la tranche 1
+reste à `14 %`. La surtaxe est continue aux seuils (`54 345 $`, `108 680 $`,
+`132 245 $`) puisqu'elle porte sur les tranches du même millésime indexé : à `140 000 $`
+de revenu de travail, l'impôt réformé est de `23 306,42 $` et à `200 000 $` de
+`39 356,42 $`, soit `1 128 $` de plus qu'au droit positif au dernier point.
+
+```catala
+#[test]
+declaration scope TestUpperBracketSurtax:
+  output at_54k content Qc_reformed.HouseholdFiscalReformed
+  output at_54k_plus_one content Qc_reformed.HouseholdFiscalReformed
+  output at_140k content Qc_reformed.HouseholdFiscalReformed
+  output at_200k content Qc_reformed.HouseholdFiscalReformed
+
+scope TestUpperBracketSurtax:
+  definition at_54k equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $54,344
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_54k_plus_one equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $54,345
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_140k equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $140,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_200k equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $200,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $0
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (at_54k.personal_income_tax = $4,919.29)
+  assertion (at_54k_plus_one.personal_income_tax = $4,919.43)
+  assertion (at_140k.personal_income_tax = $23,306.42)
+  assertion (at_200k.personal_income_tax = $39,356.42)
+```
+
+## Test 28 — Le plafond de 75 % du taux marginal effectif (Fix 1)
+
+Au point de sortie de l'aide sociale, le dollar de travail est frappé par la
+récupération (`48 %`), par l'impôt (`14 %`) et par les cotisations sociales
+(`11,5 %`) : `73,38 %` exactement, sous la cible de `75 %`. Sur la bande de `500 $` qui
+contient le point de sortie (`21 000 $` à `21 500 $`), la charge fiscale nette progresse
+de `366,90 $`, soit `73,38 %` — contre `91,7 %` au droit positif dans la même bande.
+
+```catala
+#[test]
+declaration scope TestReformedMetrCeiling:
+  output at_21000 content Qc_reformed.HouseholdFiscalReformed
+  output at_21500 content Qc_reformed.HouseholdFiscalReformed
+
+scope TestReformedMetrCeiling:
+  definition at_21000 equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $21,000
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $500
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  definition at_21500 equals
+    output of Qc_reformed.HouseholdFiscalReformed with {
+      -- tax_year: 2026
+      -- filing_status: Single
+      -- employment_income: $21,500
+      -- self_employed_income: $0
+      -- spouse_income: $0
+      -- eligible_dividends_actual: $0
+      -- capital_gains_actual: $0
+      -- num_children: 0
+      -- age: 35
+      -- eligible_pension_income: $0
+      -- lives_alone: true
+      -- is_tenant_or_owner_housing: true
+      -- has_private_drug_plan: false
+      -- eligible_childcare_expenses: $0
+      -- eligible_home_support_expenses: $0
+      -- charitable_donations: $0
+      -- medical_expenses: $0
+      -- has_severe_employment_constraint: false
+      -- liquid_assets: $500
+      -- annual_taxable_consumption: $0
+      -- insurance_premium: $0
+      -- gasoline_litres: 0.0
+    }
+  assertion (at_21000.social_assistance_reformed = $672)
+  assertion (at_21500.social_assistance_reformed = $432)
+  assertion ((at_21500.net_fiscal_burden - at_21000.net_fiscal_burden) = $366.90)
+  assertion ((at_21500.net_fiscal_burden - at_21000.net_fiscal_burden) < $375)
+```

@@ -1,0 +1,172 @@
+{
+  "scope": 9,
+  "title": "Tax Administration Penalties & Interest (A-6.002) and default-logic proofs of confirmed financial statutory boundary faults (L-0.1,R.2, V-6.1, T-11.011)",
+  "generated": "2026-12-08T22:46:38Z",
+  "toolchain": {
+    "catala": "1.3.2 (registry.gitlab.inria.fr/catala/ci-images:1.3.2-python)",
+    "driver": "tools/clerk",
+    "module": "catala/src/tax_admin_penalties.catala_en",
+    "tests": "catala/tests/test_tax_admin_penalties.catala_en",
+    "test_command": "cd catala && ../tools/clerk test --build-dir=_build_admin tests/test_tax_admin_penalties.catala_en",
+    "test_result": "29 / 29 test scopes passed, 0 failed (100 %); 0 errors",
+    "typecheck_command": "../tools/catala typecheck -I src src/tax_admin_penalties.catala_en",
+    "typecheck_result": "successful"
+  },
+
+  "verified_boundary_faults": [
+    {
+      "id": "BF-1",
+      "fault_kind": "EmptyError",
+      "statute": "L-0.1,R.2",
+      "citation": "Règlement sur les frais exigibles par La Financière agricole du Québec, a. 4, al. 3 (avec a. 2 pour le montant de 405 $)",
+      "verbatim": "Ces frais minimums s'appliquent pour tout montant cumulé de prêt, de prêt levier ou de marge de crédit à l'investissement inférieur à 5 000 000 $, auquel s'ajoute, le cas échéant, 0,1% de tout montant cumulé du prêt, du prêt levier ou de la marge de crédit à l'investissement excédant 5 000 000 $.",
+      "literal_scopes": "LoanFeeLiteral",
+      "fixed_scope": "LoanFeeFixed",
+      "boundary_input": { "loan_amount": "$5,000,000" },
+      "catala_error": "src/tax_admin_penalties.catala_en:50.11-22 During evaluation: no applicable rule to define this variable in this situation.",
+      "error_variable": "minimum_fee",
+      "cause": "The two statutory branch conditions are strict complements of one another (< and >). At exactly the threshold, the amount is neither 'inférieur à' nor 'excédant' the bound, so the regulation prescribes no quantum.",
+      "minimal_fix": "Make the first bound inclusive: loan_amount <= $5,000,000 -> $405 ; loan_amount > $5,000,000 -> $405 + 0.1% of the excess. One-character diff, pair becomes total on all of money.",
+      "fixed_behaviour_at_boundary": "$405 (minimum fee regime attaches, no excess surcharge)",
+      "interpretive_note": "A rider reading is linguistically available ('frais minimums ... auxquels s'ajoute, le cas échéant, 0,1 % de tout montant excédant 5 000 000 $'), under which the exact-equality case yields $405. The literal branch reading modelled here is the one the drafted comparators actually support, and it leaves the quantum undefined. Either way the drafting pair '<' / 'excédant' is defective: it offers no rule for the equality case.",
+      "blast_radius": "Any borrower with a cumulative loan/leveraged loan/investment credit margin of exactly $5,000,000 who claims minimum-fee entitlement under L-0.1,R.2 — the fee is not legally determined, so La Financière agricole has no basis to charge it."
+    },
+    {
+      "id": "BF-2",
+      "fault_kind": "ConflictError",
+      "statute": "T-11.011",
+      "citation": "Loi sur la transparence et l'éthique en matière de lobbyisme, a. 9, al. 1, par. 9",
+      "verbatim": "parmi les tranches de valeurs qui suivent, celle dans laquelle se situe le montant ou la valeur de ce qui a été reçu ou sera reçu en contrepartie de ses activités de lobbyisme : moins de 10 000 $, de 10 000 $ à 50 000 $, de 50 000 $ à 100 000 $ et 100 000 $ ou plus",
+      "literal_scopes": "LobbyingBracketLiteral",
+      "fixed_scope": "LobbyingBracketFixed",
+      "boundary_inputs": [{ "mandate_amount": "$50,000" }, { "mandate_amount": "$100,000" }],
+      "catala_errors": [
+        "src/tax_admin_penalties.catala_en:297.8-9 During evaluation: conflict between multiple valid consequences for assigning the same variable. (mandate_amount = $50,000 : brackets 2 and 3)",
+        "src/tax_admin_penalties.catala_en:302.8-9 During evaluation: conflict between multiple valid consequences for assigning the same variable. (mandate_amount = $100,000 : brackets 3 and 4)"
+      ],
+      "error_variable": "bracket_index",
+      "cause": "Both intermediate brackets are drafted with the closed form 'de X à Y', so each interior endpoint belongs to two brackets at once. $50,000 is simultaneously 'de 10 000 $ à 50 000 $' and 'de 50 000 $ à 100 000 $'; $100,000 is simultaneously 'de 50 000 $ à 100 000 $' and '100 000 $ ou plus'.",
+      "minimal_fix": "Half-open brackets: [0, 10 000[ -> 1 ; [10 000, 50 000[ -> 2 ; [50 000, 100 000[ -> 3 ; [100 000, inf[ -> 4. Conflict-free and total.",
+      "fixed_behaviour_at_boundary": "$50,000 -> bracket 3 ; $100,000 -> bracket 4 ; $10,000 -> bracket 2",
+      "blast_radius": "Every consultant-lobbyist whose mandate consideration lands exactly on $50,000 or $100,000 must select two mutually exclusive declarations for a single amount; the registry declaration is self-contradictory and the reported value is indeterminate."
+    },
+    {
+      "id": "BF-3",
+      "fault_kind": "EmptyError",
+      "statute": "V-6.1",
+      "citation": "Loi sur les villages nordiques et l'Administration régionale Kativik, a. 217",
+      "verbatim": "le conseil peut imposer et prélever une licence ou un permis annuel ne dépassant pas un montant de 300 $ ... sur les marchands faisant affaires sur le territoire de la municipalité et n'y résidant pas ou y résidant depuis moins de trois mois ... et ce, sans être tenu d'imposer une taxe ou permis à ceux qui y résident depuis plus de trois mois.",
+      "literal_scopes": "SalesTaxMerchantResidencyLiteral",
+      "fixed_scope": "SalesTaxMerchantResidencyFixed",
+      "boundary_input": { "residency_months": 3 },
+      "catala_error": "src/tax_admin_penalties.catala_en:66.11-29 During evaluation: no applicable rule to define this variable in this situation.",
+      "error_variables": ["licence_applicable", "maximum_licence_amount"],
+      "cause": "The charging power covers merchants residing 'depuis moins de trois mois'; the carve-out covers those residing 'depuis plus de trois mois'. A merchant residing for exactly three months falls in neither, so the by-law power is silent at the threshold.",
+      "minimal_fix": "Attach the three-month threshold to the exemption: residency_months < 3 -> applicable, $300 ; residency_months >= 3 -> not applicable, $0. The pair becomes total.",
+      "fixed_behaviour_at_boundary": "not applicable, $0 (silence resolved in favour of the taxpayer, as the power is permissive and taxing)",
+      "blast_radius": "A merchant trading on Kativik territory for exactly three months at the licence date is neither taxable nor exempt: any licence levied at that exact date lacks a statutory basis, and its $300 ceiling is equally undetermined."
+    }
+  ],
+
+  "a_6_002_anomalies": [
+    {
+      "id": "AN-1",
+      "kind": "day cliff (a. 59.2, al. 2)",
+      "detail": "The remittance penalty is a three-step step function on the number of days late, with inclusive upper bounds: delay <= 7 days -> 7 %, delay <= 14 days -> 11 %, otherwise 15 %. Going from 7 to 8 days late raises the rate by 4 percentage points for a single extra day.",
+      "quantified": "On $100,000 of unremitted tax: day 7 -> $7,000 ; day 8 -> $11,000 (+$4,000 for one day, +57 % of the penalty). Day 14 -> $11,000 ; day 15 -> $15,000 (+$4,000 again).",
+      "tests": ["TestRemittanceSevenDays", "TestRemittanceEightDaysCliff", "TestRemittanceFourteenDays", "TestRemittanceFifteenDaysCliff"]
+    },
+    {
+      "id": "AN-2",
+      "kind": "penalty stacking (aa. 59 + 59.2 + 59.3)",
+      "detail": "Article 59.1, al. 2 expressly forbids cumulating the tips penalty (a. 59.1) with the gross-negligence penalty (a. 59.3) for the same omission, but no provision limits the cumulation of a. 59, a. 59.2 and a. 59.3. Filing late, remitting late and grossly misreporting the same amount attracts all three rates on the same base, with no statutory ceiling.",
+      "quantified": "$100,000 unpaid, 12 months late filing, 20 days late remittance, gross negligence: 17 % + 15 % + 50 % = 82 % = $82,000, before any interest under a. 28 (which itself accrues on the unpaid amount, not on the reduced amount).",
+      "test": "TestPenaltyStacking"
+    },
+    {
+      "id": "AN-3",
+      "kind": "month plateau (a. 59 al. 2 / I-3 a. 1052 schedule)",
+      "detail": "The late-filing rate saturates at 12 months (17 %) for ordinary filers and at 20 months (50 %) for repeat filers. Beyond the cap, each additional month of non-filing costs nothing: months 13 to infinity are priced identically to month 12.",
+      "quantified": "months_late_filing = 12 and = 15 both give $17,000 on $100,000; = 20 and = 25 both give $50,000 for a repeat filer.",
+      "tests": ["TestTwelveMonthsLateFiling", "TestFifteenMonthsCapped", "TestRepeatFilerCapped"]
+    },
+    {
+      "id": "AN-4",
+      "kind": "article 59 as enacted is not a percentage schedule (specification vs verbatim mismatch)",
+      "detail": "A-6.002, a. 59, al. 1 enacts a flat per-day penalty: 'une pénalité de 25 $ par jour que dure l'omission, jusqu'à concurrence de 2 500 $'. It is not the '5 % + 1 % per month, capped at 17 %' schedule, and a. 59, al. 2 of A-6.002 is about partnerships, not a repeat-filer rate. The '5 % + 1 % / 10 % + 2 %' schedule belongs to the Loi sur les impôts (I-3, a. 1052) for income-tax returns. Both are modelled so neither is lost: TaxAdminPenalties carries the proportional schedule mandated by the specification (and therefore the I-3 a. 1052 regime), TaxAdminLateFilingDaily reproduces A-6.002 a. 59, al. 1 verbatim.",
+      "quantified": "A-6.002 a. 59, al. 1 caps at $2,500 from the 100th day onward, whereas the proportional schedule on $100,000 of unpaid tax reaches $6,000 at one month and $17,000 at twelve months — a $14,500 spread for the same conduct, on the same base, in the same Act.",
+      "tests": ["TestDailyPenaltyPartial", "TestDailyPenaltyCapped", "TestOneMonthLateFiling"]
+    },
+    {
+      "id": "AN-5",
+      "kind": "modelling divergence: $100 floor on a. 59.3",
+      "detail": "A-6.002, a. 59.3 enacts exactly 'une pénalité de 50% de la différence entre ces deux montants' with no minimum. The module applies Money.max of ($100, 50 % x difference), borrowing the '$100 par jour' minimum fine of a. 60 in order to avoid a nominal penalty for trivially small misstatements. The floor only binds below $200 of difference.",
+      "quantified": "difference = $120: bare 50 % gives $60, the modelled penalty is $100.",
+      "test": "TestGrossNegligenceFloor",
+      "action": "keep, or drop the floor to be strictly verbatim; the only observed effect is at differences under $200"
+    },
+    {
+      "id": "AN-6",
+      "kind": "delegated interest rate (a. 28)",
+      "detail": "Article 28 does not fix a rate: 'au taux déterminé selon les règles prévues par règlement'. The rate is set by A-6.002, r. 1 and republished quarterly. It is therefore an input (annual_interest_rate) rather than a constant, and interest is modelled as simple interest pro rata temporis over 365 days on the unpaid amount.",
+      "consequence": "Any result depends on the quarterly rate supplied by the caller; the module cannot be evaluated without it. Compounding (a. 28, al. 1 covers 'intérêts et pénalités' as an interest-bearing claim) is not modelled."
+    }
+  ],
+
+  "shedding_and_simplification_candidates": [
+    {
+      "target": "A-6.002, a. 59.2, al. 1 (15 % for failing to withhold) vs al. 2, para. c (15 % in all other cases)",
+      "candidate": "Both enact the same 15 % rate on the same base. Al. 1 can be folded into al. 2's residual branch, leaving one 15 % rule instead of two parallel ones.",
+      "risk": "low on the arithmetic, medium on the interpretive function: al. 1 catches non-withholding even where the amount was never due to be remitted within a delay."
+    },
+    {
+      "target": "A-6.002, a. 59.2, al. 3 and al. 4 (carve-out for chapter III of title III of book IX of part I of the Loi sur les impôts and for I-3 a. 1185.1; QST a. 512 doubling)",
+      "candidate": "Unmodelled in this pass. Al. 3 is a statutory exception that belongs as an `exception` on the remittance_rate label; al. 4 is a distinct regime (double the tax) that should not share the a. 59.2 percentage machinery at all.",
+      "risk": "modelling gap, not a text defect: without al. 3 the model over-penalises amounts due under those provisions."
+    },
+    {
+      "target": "A-6.002, a. 59.2, al. 2 (three day bands)",
+      "candidate": "The 7 % / 11 % / 15 % bands are a step function of one integer. Either replace the three bands by a single formula clamped to a documented table, or (better) enact progressive bands that do not jump 4 points for a single day (AN-1).",
+      "risk": "medium: revenue-neutral reform requires a rate-time integral, not a comparator swap."
+    },
+    {
+      "target": "T-11.011, a. 9, al. 1, par. 9 (four enumeration brackets)",
+      "candidate": "The four brackets are fully determined by three thresholds ($10,000 / $50,000 / $100,000). Replacing the enumeration by 'three thresholds with half-open brackets' removes the ConflictError of BF-2 with zero change in information content.",
+      "risk": "low"
+    },
+    {
+      "target": "L-0.1,R.2, a. 4, al. 3 (threshold pair '<' / 'excédant')",
+      "candidate": "One-character simplification: '< 5 000 000 $' -> '<= 5 000 000 $'. The 0.1 % surcharge completes the schedule for all amounts above the threshold.",
+      "risk": "low, but it moves $405 of fee matter: an equality case that currently yields nothing becomes chargeable."
+    },
+    {
+      "target": "V-6.1, a. 217 (residency threshold and $300 ceiling)",
+      "candidate": "Two clauses to shed or tighten: (i) the '< 3 mois' / '> 3 mois' pair becomes '>= 3 mois' for the exemption (BF-3); (ii) the 'ne dépassant pas 300 $' ceiling plus the ministerial power to fix a higher amount can be replaced by a single indexed maximum, as elsewhere in the corpus.",
+      "risk": "low for (i); medium for (ii), which removes a discretionary power."
+    },
+    {
+      "target": "A-6.002, a. 59, al. 2 and al. 3 (partnership reporting; ownership certificate $50)",
+      "candidate": "Out of model: al. 2 shifts liability between a partner and the partnership for the same omission (already covered by al. 1's penalty), and al. 3 is a flat $50 disconnected from the daily computation. Both can be shed from a penalties-and-interest model that keeps only al. 1.",
+      "risk": "low"
+    }
+  ],
+
+  "coverage": {
+    "test_scopes": 29,
+    "a_6_002_scopes": ["TaxAdminPenalties", "TaxAdminLateFilingDaily"],
+    "proof_scope_pairs": [
+      ["LoanFeeLiteral", "LoanFeeFixed"],
+      ["LobbyingBracketLiteral", "LobbyingBracketFixed"],
+      ["SalesTaxMerchantResidencyLiteral", "SalesTaxMerchantResidencyFixed"]
+    ],
+    "not_covered": [
+      "A-6.002 a. 59.0.0.1 (flat $250/$500/$1,000 for returns not filed per a. 37.1.2)",
+      "A-6.002 a. 59.1 (tips not attributed, 50 %, mutually exclusive with a. 59.3)",
+      "A-6.002 a. 59.4 (wilful tax evasion, 50 %)",
+      "A-6.002 a. 60 (penal offence, minimum fine of $100 per day)",
+      "A-6.002 a. 59.2, al. 1, 3 and 4 (withholding rate, statutory carve-outs, QST a. 512 doubling)",
+      "A-6.002 a. 28, al. 2-3 (interest on refunds, quarterly publication)",
+      "L-0.1,R.2 a. 4, al. 1-2 and aa. 5-6 (eligibility criteria for the minimum fees, 10-year period, age-45 limit)"
+    ]
+  }
+}
